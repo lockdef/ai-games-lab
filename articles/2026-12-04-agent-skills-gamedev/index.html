@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.2｜Agent Skillsでゲーム開発エージェントを「専門家」にする</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 · 2026-12-04（日本時間）</p>
+    <h1>技術記事 vol.2｜Agent Skillsでゲーム開発エージェントを「専門家」にする</h1>
+    <p class="lede">MCPで「つなぐ」の次は、スキルで「教える」。ゲーム開発スキル集・Scenario 3D OS・Unity Juice Skillsの仕組みと試し方を、図とコマンドで。</p>
+<nav><ul class="toc">
+  <li><a href="#sum">30秒まとめ</a></li>
+  <li><a href="#what">① Agent Skillsとは</a></li>
+  <li><a href="#router">② ゲーム開発スキル集を入れる</a></li>
+  <li><a href="#3dos">③ Scenario 3D OS（Blender/Unity）</a></li>
+  <li><a href="#juice">④ Unity Juice Skills</a></li>
+  <li><a href="#compare">⑤ 比較表</a></li>
+  <li><a href="#vrchat">⑥ VRChat / Unity目線</a></li>
+  <li><a href="#pits">⑦ 落とし穴</a></li>
+  <li><a href="#today">⑧ 今日試せること</a></li>
+  <li><a href="#refs">参考リンク</a></li>
+</ul></nav>
+<section id="sum"><h2>30秒まとめ</h2>
+<div class="metrics">
+<div class="metric"><div class="value">79</div><div class="label">ゲーム開発スキル</div><div class="detail">12エンジン対応＋ルーター</div></div>
+<div class="metric"><div class="value">98.7%</div><div class="label">正しいスキルを選んだ率</div><div class="detail">366件のブラインドテスト（README記載）</div></div>
+<div class="metric"><div class="value">63→97%</div><div class="label">Unityスキル有無</div><div class="detail">書面シナリオ評価（Scenario README記載）</div></div>
+<div class="metric"><div class="value">1行</div><div class="label">Juice.Hit()</div><div class="detail">ヒットストップ・揺れ・白フラッシュをまとめて</div></div>
+</div>
+<p>Agent Skills＝エージェントが必要な時だけ読む「専門家の手順書」。</p>
+<p>Claude Code・Cursor・Codexで同じSKILL.mdがそのまま使えます。</p>
+<figure>
+  <img src="https://raw.githubusercontent.com/gamedev-skills/awesome-gamedev-agent-skills/main/docs/assets/awesome-gamedev-agent-skills-banner.png" alt="awesome-gamedev-agent-skills バナー" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:2/1;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>awesome-gamedev-agent-skills（GitHub）</figcaption>
+</figure>
+</section>
+<section id="what"><h2>① Agent Skillsとは</h2>
+<p>小さなフォルダ（SKILL.md＋参考資料＋スクリプト）。説明文だけ常に見えて、本文は必要な時に読み込まれます。</p>
+<div class="pipeline">
+<div class="step"><strong>あなた</strong><span>「Godotで2段ジャンプ」</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>ルーター</strong><span>project.godot を見てGodotと判定</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>スキル読込</strong><span>godot-2d-movement＋platformer</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>実装</strong><span>バージョン固定のコード</span></div>
+</div>
+<p class="back-note">※ ルーターの動きは awesome-gamedev-agent-skills の README の説明どおり。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>MCPサーバー</th><th>Agent Skills</th></tr></thead><tbody><tr><td>役割</td><td>エンジンやツールを操作する「手」</td><td>どう作るかの「手順書・知識」</td></tr><tr><td>中身</td><td>常駐プロセス＋ツール定義</td><td>SKILL.md（Markdown）＋スクリプト</td></tr><tr><td>読み込み</td><td>接続中は常にツールが見える</td><td>必要な時だけ本文を読む</td></tr><tr><td>例</td><td>Unity-MCP、UE-MCP、Scenario MCP</td><td>godot-2d-movement、scenario-blender-uv-baking</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">組み合わせが基本</p><p>MCPで「つなぎ」、Skillsで「やり方」を教える。今日の話題はこの2層構成です。</p></div>
+</section>
+<section id="router"><h2>② ゲーム開発スキル集を入れる（awesome-gamedev-agent-skills）</h2>
+<figure>
+  <img src="https://pbs.twimg.com/media/HYl4oPDaIAEa2P1.jpg" alt="スキル集の紹介画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Xで紹介されたスキル集ランキング（@0xzouzou）</figcaption>
+</figure>
+<p>Godot・Unity・Unreal・three.js・Phaser・Robloxなど12エンジン、79スキル。Apache-2.0。</p>
+<h3>手順</h3>
+<ol class="steps-list"><li>Node.js 22.20以上を用意（skills CLIの要件）</li><li>ゲームのプロジェクトフォルダでコマンドを実行</li><li>エージェントを起動して、普通の言葉で頼む</li><li>スキル名は打たなくてOK（ルーターが選ぶ）</li></ol>
+<p>どのエージェントでも（自動判定）：</p>
+<pre><code>npx skills add gamedev-skills/awesome-gamedev-agent-skills</code></pre>
+<p>オプション：<code>--list</code> で事前確認、<code>-g</code> で全プロジェクト、<code>-a cursor</code> / <code>-a claude-code</code> で対象指定。</p>
+<p>Claude Code のプラグインとして入れる場合：</p>
+<pre><code>claude plugin marketplace add gamedev-skills/awesome-gamedev-agent-skills
+claude plugin install gamedev@awesome-gamedev-agent-skills</code></pre>
+<p>1エンジンだけなら小さく（ルーター＋エンジン）：</p>
+<pre><code>claude plugin install router@awesome-gamedev-agent-skills
+claude plugin install godot@awesome-gamedev-agent-skills    # or: unity · unreal · ebitengine · web-engines · other-engines</code></pre>
+<div class="callout warn"><p class="lead">入れすぎ注意</p><p>スキルが多いと説明文の一覧が上限で切れ、正しいスキルが選ばれにくくなります。Claude Codeでは上限がコンテキストの1%。skillListingBudgetFraction（例 0.02）で調整可（README記載）。</p></div>
+<h3>こう頼むと、こう読む</h3>
+<div class="table-wrap"><table><thead><tr><th>頼み方</th><th>読み込まれるスキル</th></tr></thead><tbody><tr><td>add a double jump to my Godot player</td><td>godot-2d-movement + platformer</td></tr><tr><td>make an inventory for my Unity RPG</td><td>unity-scriptableobjects + rpg + save-systems</td></tr><tr><td>procedural dungeon roguelike in Godot</td><td>godot-tilemap + procedural-gen + roguelike</td></tr><tr><td>make a cohesive pixel-art player, enemies, and tiles</td><td>create-game-assets + エンジン別インポーター</td></tr><tr><td>publish my game on itch with butler</td><td>itch-publish</td></tr></tbody></table></div>
+<h3>手で置く場合のフォルダ</h3>
+<div class="table-wrap"><table><thead><tr><th>エージェント</th><th>スキルの置き場所</th></tr></thead><tbody><tr><td>Claude Code</td><td>.claude/skills/</td></tr><tr><td>Codex · Gemini CLI · GitHub Copilot · Antigravity</td><td>.agents/skills/</td></tr><tr><td>Cursor</td><td>.cursor/skills/（.agents/skills/ も読む）</td></tr></tbody></table></div>
+</section>
+<section id="3dos"><h2>③ Scenario 3D OS（Blender / Unity をエージェントで動かす）</h2>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2128200665654583296/img/ESI86RjbUG_fD8-r.jpg" alt="Scenario 3D OS 紹介動画" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:5/4;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>「3D OS」紹介動画のサムネイル（@0xclayo、♥411）</figcaption>
+</figure>
+<p>scenario-labs/skills（MIT）。生成系スキル＋手元のDCC/エンジンを操る「Expert tools」の2本立て。</p>
+<div class="pipeline">
+<div class="step"><strong>Art</strong><span>絵コンテ・キャラデザ</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Modeling</strong><span>画像→3D・ハードサーフェス</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Look Dev</strong><span>PBR・ライティング</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Pipeline</strong><span>リトポ・UV・ベイク・書き出し</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Engine</strong><span>Unity / Unreal / Godot</span></div>
+</div>
+<p class="back-note">部門ごとに作業を次へ渡し、1枚のスケッチをゲーム用アセットまで運ぶ構成（X投稿の説明より）。</p>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2128245298329706496/img/aEeXa8EFnBZciLHp.jpg" alt="Blenderスキル デモ" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Blenderをエージェントが操作するデモ（@0xKense1）</figcaption>
+</figure>
+<h3>Blenderファミリーを入れる</h3>
+<ol class="steps-list"><li>Blender 5.2 LTS を用意（5.2.1で検証済み）</li><li>下のコマンドで15スキルをまとめて導入（専門スキルがリードの scripts/ を使うため一式で）</li><li>まず scenario-blender-expert（ルーター）から使う</li></ol>
+<pre><code>npx skills add scenario-labs/skills --skill scenario-blender-expert scenario-blender-animation scenario-blender-blockout scenario-blender-export scenario-blender-geometry-nodes scenario-blender-grease-pencil scenario-blender-hair scenario-blender-hard-surface scenario-blender-lighting-rendering scenario-blender-previs-storyboard scenario-blender-retopology scenario-blender-rigging scenario-blender-sculpting scenario-blender-texturing-shading scenario-blender-uv-baking</code></pre>
+<p>メニューから選ぶ場合（何も選ばれていない状態で開くので、選んでからEnter）：</p>
+<pre><code>npx skills add scenario-labs/skills</code></pre>
+<p>画像・3D生成など Scenario 系スキルを使うなら MCP も接続：</p>
+<pre><code>claude mcp add --transport http scenario https://mcp.scenario.com/mcp</code></pre>
+<div class="table-wrap"><table><thead><tr><th>ファミリー</th><th>数</th><th>対象</th><th>検証環境（README記載）</th></tr></thead><tbody><tr><td>Blender</td><td>15スキル</td><td>Blender 5.2 LTS</td><td>5.2.1でヘッドレステスト12本合格</td></tr><tr><td>Unity</td><td>14スキル</td><td>Unity 6.3 LTS</td><td>6000.3.21f1・macOS（Apple Silicon）のみ</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">Expert tools は Scenario MCP 不要</p><p>Blender/Unity系は手元のアプリを操作するもの。生成系（scenario-*）はScenarioアカウントとMCPが必要です。</p></div>
+<div class="callout warn"><p class="lead">Unityは macOS でのみ検証</p><p>README上、Unityファミリーのテストは macOS（Apple Silicon）だけ。Windowsでは動作未確認と考えて試しましょう。</p></div>
+</section>
+<section id="juice"><h2>④ Unity Juice Skills（ゲームの手触りを足す）</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/yayapipi/unity-juice-skills/main/docs/demo.png" alt="Juice Kit デモ" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Juice Kit のデモ場面（yayapipi/unity-juice-skills）</figcaption>
+</figure>
+<p>12スキル＋依存なしのC#キット（28スクリプト＋シェーダー2つ）。MIT。</p>
+<p>カメラシェイク・ヒットストップ・白フラッシュ・伸縮・パーティクル・効果音を、エージェントが「どこに足すか」判断。</p>
+<pre><code>Juice.Hit(enemy.gameObject, hitPoint);   // 頓幀＋鏡頭震動＋閃白＋彈一下＋火花＋音效</code></pre>
+<p>導入：Unityプロジェクトのフォルダでエージェントを開き、READMEの文をそのまま貼る（原文は中国語）：</p>
+<pre><code>請幫我安裝 Juice Skills：先 git clone https://github.com/yayapipi/unity-juice-skills ，再照裡面 INSTALL.md 的步驟，把 Skills 和 Juice Kit 裝進這個 Unity 專案。</code></pre>
+<p>または skills CLI（Node.js 22.20以上）：</p>
+<pre><code>npx skills add yayapipi/unity-juice-skills</code></pre>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2128471684227194880/img/aOIp494qoDu7iW8_.jpg" alt="unity juice skills 紹介" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>「tool of the day」として紹介された動画（@makersWIS）</figcaption>
+</figure>
+<div class="callout"><p class="lead">ブラウザで体験できる</p><p>READMEのオンラインデモ（ブロック崩し）で、演出を1つずつオフにして違いを確認できます。</p></div>
+</section>
+<section id="compare"><h2>⑤ 3つの比較</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>awesome-gamedev-agent-skills</th><th>Scenario skills（3D OS）</th><th>Unity Juice Skills</th></tr></thead><tbody><tr><td>得意</td><td>ゲームのコード全般</td><td>3Dアセット制作〜エンジン</td><td>ゲームフィール（演出）</td></tr><tr><td>規模</td><td>79スキル＋ルーター</td><td>生成系多数＋Expert tools</td><td>12スキル＋C#キット</td></tr><tr><td>エンジン</td><td>12エンジン</td><td>Blender/Maya/ZBrush/Unreal/Unity/Godot/Roblox</td><td>Unity</td></tr><tr><td>外部サービス</td><td>不要</td><td>生成系はScenario MCP（アカウント）</td><td>不要</td></tr><tr><td>ライセンス</td><td>Apache-2.0</td><td>MIT</td><td>MIT</td></tr><tr><td>★（12/4朝）</td><td>13,080</td><td>4,691</td><td>0</td></tr></tbody></table></div>
+</section>
+<section id="vrchat"><h2>⑥ VRChat / Unity 目線</h2>
+<div class="table-wrap"><table><thead><tr><th>やりたいこと</th><th>使えそうなスキル</th><th>メモ</th></tr></thead><tbody><tr><td>アバターのUV・ベイク</td><td>scenario-blender-uv-baking</td><td>Blender 5.2前提</td></tr><tr><td>リトポ・書き出し</td><td>scenario-blender-retopology / -export</td><td>FBX/GLBを書き出して再読込チェック</td></tr><tr><td>シェーダーの考え方</td><td>shader-programming</td><td>dissolve・outline・fresnel rimをGLSL/HLSLで解説</td></tr><tr><td>Unityのシェーダー</td><td>scenario-unity-shaders</td><td>URP向け（Shader Graph・HLSL）</td></tr></tbody></table></div>
+<div class="callout warn"><p class="lead">URP前提に注意</p><p>Scenarioのunityシェーダースキルは Unity 6.3 URP 向け。VRChatアバター用（Built-in RP）にはそのまま当てはまらないので、考え方の参考として使うのが安全です。</p></div>
+</section>
+<section id="pits"><h2>⑦ 落とし穴</h2>
+<div class="procon">
+  <div class="pro"><p class="lead">うれしい点</p><ul>
+    <li>エージェントを変えても同じSKILL.md</li>
+    <li>必要な時だけ読むので軽い</li>
+    <li>バージョン固定の手順で古いAPIを書きにくい</li>
+  </ul></div>
+  <div class="con"><p class="lead">気をつける点</p><ul>
+    <li>入れすぎると選択精度が落ちる</li>
+    <li>検証環境が限定的（Unityはmac）</li>
+    <li>評価数字は各READMEの自己申告</li>
+  </ul></div>
+</div>
+</section>
+<section id="today"><h2>⑧ 今日試せること</h2>
+<ol class="steps-list"><li>【5分】捨てプロジェクトで npx skills add gamedev-skills/awesome-gamedev-agent-skills --list を実行して中身を見る</li><li>【15分】Godotかthree.jsの小プロジェクトに入れて「2段ジャンプを足して」と頼む</li><li>【10分】Unity Juice Skills のオンラインデモで演出のオン・オフを比べる</li><li>【30分】Unityの練習プロジェクトにJuice Kitを入れて「命中時の手応えを足して」</li><li>【任意】Blender 5.2があれば Blenderファミリーを入れてUVベイクを頼んでみる</li></ol>
+</section>
+<section id="refs"><h2>参考リンク</h2>
+<div class="links">
+<a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills" rel="noopener"><strong>gamedev-skills/awesome-gamedev-agent-skills</strong><div class="site">GitHub · Apache-2.0</div></a>
+<a href="https://github.com/scenario-labs/skills" rel="noopener"><strong>scenario-labs/skills（Scenario Agent Skills / 3D OS）</strong><div class="site">GitHub · MIT</div></a>
+<a href="https://github.com/scenario-labs/skills/blob/main/skills/dcc/blender/README.md" rel="noopener"><strong>Blender Expert Skills（README）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/scenario-labs/skills/blob/main/skills/game-engines/unity/README.md" rel="noopener"><strong>Unity Expert Skills（README）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/yayapipi/unity-juice-skills" rel="noopener"><strong>yayapipi/unity-juice-skills</strong><div class="site">GitHub · MIT</div></a>
+<a href="https://agentskills.io" rel="noopener"><strong>Agent Skills 仕様</strong><div class="site">agentskills.io</div></a>
+<a href="https://x.com/0xclayo/status/2128200841190375668" rel="noopener"><strong>Someone just open-sourced a whole 3D studio（3D OS）</strong><div class="site">X · @0xclayo · 2026-12-03</div></a>
+<a href="https://www.youtube.com/watch?v=H99FMrGAFVU" rel="noopener"><strong>Unreal Engine MCP の活用法｜Unreal Fest Tokyo 2026</strong><div class="site">YouTube · Unreal Engine JP</div></a>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-04（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>

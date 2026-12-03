@@ -22,13 +22,15 @@ GitHub Pages でのプレイURL:
 
 新しい順。
 
-1. [2026-12-03｜AIエージェント×ゲーム開発 ビジュアルレポート vol.1](reports/2026-12-03/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-03/
+1. [2026-12-04｜AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-04](reports/2026-12-04/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-04/
+2. [2026-12-03｜AIエージェント×ゲーム開発 ビジュアルレポート vol.1](reports/2026-12-03/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-03/
 
 ## 技術記事
 
 新しい順。
 
-1. [2026-12-03｜技術記事 vol.1｜AIエージェントでゲームを作る実践ガイド](articles/2026-12-03-ai-agent-game-dev-guide/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-03-ai-agent-game-dev-guide/
+1. [2026-12-04｜技術記事 vol.2｜Agent Skillsでゲーム開発エージェントを「専門家」にする](articles/2026-12-04-agent-skills-gamedev/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-04-agent-skills-gamedev/
+2. [2026-12-03｜技術記事 vol.1｜AIエージェントでゲームを作る実践ガイド](articles/2026-12-03-ai-agent-game-dev-guide/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-03-ai-agent-game-dev-guide/
 
 ## このリポジトリの方針
 
