@@ -13,6 +13,18 @@ GitHub Pages でのプレイURL:
 - ラボ入口: https://lockdef.github.io/ai-games-lab/
 - Neon Dodge: https://lockdef.github.io/ai-games-lab/games/001-neon-dodge/
 
+## レポート
+
+新しい順。
+
+1. [2026-12-03｜AIエージェント×ゲーム開発 ビジュアルレポート vol.1](reports/2026-12-03/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-03/
+
+## 技術記事
+
+新しい順。
+
+1. [2026-12-03｜技術記事 vol.1｜AIエージェントでゲームを作る実践ガイド](articles/2026-12-03-ai-agent-game-dev-guide/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-03-ai-agent-game-dev-guide/
+
 ## このリポジトリの方針
 
 - ゲーム本体は Devin CLI（モデル SWE-2.1）がローカルに書き出し、チェックを通したものだけを載せます

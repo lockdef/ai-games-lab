@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.1｜AIエージェントでゲームを作る実践ガイド</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-03/">レポート vol.1</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+      
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 · 2026-12-03（日本時間）</p>
+    <h1>技術記事 vol.1｜AIエージェントでゲームを作る実践ガイド</h1>
+    <p class="lede">図・画像・コピペできるコマンド中心。読まなくても、見出しと図だけで流れが分かる作りです。</p>
+
+    <nav><ul class="toc">
+      <li><a href="#sum">30秒まとめ</a></li>
+      <li><a href="#studio">① AIゲームスタジオの仕組み</a></li>
+      <li><a href="#godot">② Godotにエージェントをつなぐ</a></li>
+      <li><a href="#unity">③ Unityにエージェントをつなぐ</a></li>
+      <li><a href="#loop">④ AIに試遊させて直すループ</a></li>
+      <li><a href="#vrchat">⑤ VRChat / Unity目線</a></li>
+      <li><a href="#pits">⑥ 落とし穴</a></li>
+      <li><a href="#today">⑦ 今日試せること</a></li>
+      <li><a href="#refs">参考リンク</a></li>
+    </ul></nav>
+
+<section id="sum"><h2>30秒まとめ</h2>
+
+      <div class="metrics">
+        <div class="metric"><div class="value">4工程</div><div class="label">企画→実装→テスト→公開</div><div class="detail">全部エージェントに任せる流れ</div></div>
+        <div class="metric"><div class="value">2つ</div><div class="label">つなぎ先</div><div class="detail">Godot AI / Unity CLI</div></div>
+        <div class="metric"><div class="value">1ループ</div><div class="label">試遊→診断→修正</div><div class="detail">「動く」から「楽しい」へ</div></div>
+      </div>
+      <div class="grid cols-3">
+
+<figure>
+  <img src="https://pbs.twimg.com/media/HYGpifhbsAA_9_Y.jpg:large" alt="OpenGameを紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:2048/1152;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>① ゲームスタジオ化</figcaption>
+</figure>
+<figure>
+  <img src="https://pbs.twimg.com/media/HYIWRRuaYAAiCv3.jpg:large" alt="Unity-MCPを紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1619/971;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>② エンジン連携</figcaption>
+</figure>
+<figure>
+  <img src="https://pbs.twimg.com/media/HYMXClwW4AAJCy7.jpg:large" alt="Play2Evolveを紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1600/960;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>③ AIが試遊</figcaption>
+</figure>
+</div>
+<div class="callout"><p class="lead">一言で</p><p>エージェントに「作らせる」だけでなく、「動かして確かめさせる」仕組みを足すのが今の勝ちパターンです。</p></div>
+</section>
+<section id="studio"><h2>① AIゲームスタジオの仕組み</h2>
+<div class="pipeline">
+<div class="step"><strong>企画</strong><span>テンプレ選び・リミックス</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>実装</strong><span>エージェントがコード・素材を生成</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>テスト</strong><span>自動チェック・自動プレイ</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>公開</strong><span>HTML5書き出し・共有リンク</span></div>
+</div>
+<p class="back-note">失敗ならテストから実装へ戻る。</p>
+<div class="grid cols-2">
+<figure>
+  <img src="https://i.ytimg.com/vi/09FsgpNJVpw/maxresdefault.jpg" alt="OpenGame紹介動画のサムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>OpenGame紹介動画（YouTube / Full Stack）</figcaption>
+</figure>
+<figure>
+  <img src="https://pbs.twimg.com/media/HXto107b0AAihO5.jpg:large" alt="OhMyGameを紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1122/1402;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>同系統のOSS「OhMyGame」を紹介するX投稿</figcaption>
+</figure>
+</div>
+<p>OpenGame（nexu-io/opengame）は、ゲームエンジンそのものではありません。</p>
+<p>手持ちのコーディングエージェントに、型・手順書・テスト機能を足す道具箱です。</p>
+<div class="table-wrap"><table><thead><tr><th>中身</th><th>内容</th></tr></thead><tbody><tr><td>テンプレ</td><td>25本の遊べる雛形（レース・シューティング・パズル等）</td></tr><tr><td>手順書</td><td>18冊（手触り・操作・QAなど）をエージェントが読む</td></tr><tr><td>MCPツール</td><td>12個（名前は openmotion_game_*）</td></tr><tr><td>自動テスト</td><td>50tickの動作確認、3種の自動プレイヤー、PC/スマホ両サイズの試遊</td></tr><tr><td>公開</td><td>ローカル出力、共有リンク、HTML5書き出し</td></tr></tbody></table></div>
+<p>導入は3通り。いちばん楽なのは、エージェントにこの一文を貼ること。</p>
+<pre><code>Follow https://github.com/nexu-io/opengame/blob/main/docs/opengame-setup.md to connect OpenGame to this agent and open the Game Studio template gallery.</code></pre>
+<p>自分で入れる場合：</p>
+<pre><code>npx skills add https://github.com/nexu-io/opengame/tree/skills --skill opengame</code></pre>
+<div class="callout warn"><p class="lead">盛りすぎ注意</p><p>紹介記事の検証では、テンプレは「100+」ではなく25本、3Dと書かれた6本のうち5本は2D描画でした。ウリ文句は割り引いて見るのが安全です。</p></div>
+</section>
+<section id="godot"><h2>② Godotにエージェントをつなぐ</h2>
+<figure>
+  <img src="https://pbs.twimg.com/media/HXkvmLcbIAAsWbu.jpg:large" alt="Godot 4.7向けスキル集を紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1280/400;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Godot 4.7対応スキル集（X / @aiaicreate）</figcaption>
+</figure>
+<p>2つの選択肢があります。まず比較表。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Godot AI</th><th>godot-mcp（Coding-Solo）</th></tr></thead><tbody><tr><td>動き方</td><td>開いているエディタを直接編集</td><td>コマンドラインでGodotを起動して実行</td></tr><tr><td>Godot</td><td>4.7以上</td><td>最低バージョンの記載なし</td></tr><tr><td>ツール数</td><td>46（120以上の操作）</td><td>14</td></tr><tr><td>向いてる人</td><td>目の前でシーンが変わってほしい</td><td>とにかく1コマンドで試したい</td></tr><tr><td>ライセンス</td><td>MIT</td><td>MIT</td></tr></tbody></table></div>
+
+      <ol class="steps-list">
+        <li><strong>uv を入れる</strong>Godot AIのサーバーを動かすために必要</li>
+        <li><strong>AssetLibで「Godot AI」を検索して導入</strong>または GitHub のリリースを addons/godot_ai/ に展開</li>
+        <li><strong>プラグインを有効化</strong>Project &gt; Project Settings &gt; Plugins &gt; Godot AI</li>
+        <li><strong>ドックで Configure を押す</strong>Claude Code / Codex の隣の Configure ボタン</li>
+        <li><strong>プロジェクトのフォルダでエージェントを起動</strong>シーンツリーの確認、ノード追加、GDScript、実行までできる</li>
+      </ol>
+
+<pre><code># uv を入れる（macOS / Linux）
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows PowerShell
+irm https://astral.sh/uv/install.ps1 | iex</code></pre>
+<p>もっと手軽に試すなら、Coding-Solo版は1行です。</p>
+<pre><code>claude mcp add godot -- npx @coding-solo/godot-mcp
+
+# 接続の確認
+claude mcp list
+
+# Codex の場合
+codex mcp add godot -- npx @coding-solo/godot-mcp</code></pre>
+<div class="callout"><p class="lead">ポイント</p><p>Coding-Solo版は2026年4月以降更新がなく、開いているエディタは操作できません。編集をその場で見たいならGodot AI向きです。</p></div>
+</section>
+<section id="unity"><h2>③ Unityにエージェントをつなぐ</h2>
+<div class="grid cols-2">
+<figure>
+  <img src="https://i.ytimg.com/vi/ppFshgFOgXU/maxresdefault.jpg" alt="Unity MCP is DEAD の動画サムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>「MCPよりCLI」の解説（YouTube / Code Monkey）</figcaption>
+</figure>
+<figure>
+  <img src="https://pbs.twimg.com/media/HYIWRRuaYAAiCv3.jpg:large" alt="Unity-MCPを紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1619/971;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Unity-MCP（X / @dextune）</figcaption>
+</figure>
+</div>
+<p>Unityには入口が複数あります。違いを表にしました。</p>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>対象</th><th>特徴</th></tr></thead><tbody><tr><td>Unity CLI＋公式プラグイン</td><td>Unity 6以降</td><td>公式。CLIが起動中のエディタを操作。旧エディタ内MCPより推奨</td></tr><tr><td>Unity-MCP（IvanMurzak）</td><td>Unity 2022.3以降</td><td>MCP・スキル・CLI。C#メソッドをツール化、ビルド後のゲーム内でも動く</td></tr><tr><td>MCP for Unity（CoplayDev）</td><td>2021.3 LTS〜6.x</td><td>古いUnity向け。48ツール</td></tr></tbody></table></div>
+<p>A）Unity 6：公式のCLIとプラグイン</p>
+<pre><code># Unity CLI（macOS / Linux）
+curl -fsSL https://unity.com/install.sh | bash
+unity --version
+unity auth login
+
+# 最新LTSを入れて、URPの3Dプロジェクトを作る
+unity install lts --yes --accept-eula
+unity projects create &quot;MyGame&quot; --path ~/UnityProjects \
+  --editor-version lts --template com.unity.template.urp-blank
+unity pipeline install --project-path ~/UnityProjects/MyGame</code></pre>
+<pre><code># Claude Code のセッション内で
+/plugin marketplace add Unity-Technologies/unity-agent-plugin
+/plugin install unity@unity-agent-plugin
+
+# 読み込み確認：/unity: と打つとスキル一覧が出る</code></pre>
+<p>エディタを開いたまま作業させると、シーンファイルを書き換えず、開いているシーンを直接編集します。</p>
+<p>B）Unity-MCP（IvanMurzak）：スクリプトやCIから</p>
+<pre><code>npm install -g unity-mcp-cli
+unity-mcp-cli install-plugin ./MyUnityProject   # Packages/manifest.json にプラグインを追加
+unity-mcp-cli open ./MyUnityProject             # Unityでプロジェクトを開く
+
+# Claude Code を設定（ローカル接続・アカウント不要）
+unity-mcp-cli setup-mcp claude-code ./MyUnityProject --transport stdio</code></pre>
+<p>エディタ内でインストーラ（.unitypackage）を入れてから、Window ▸ AI Game Dev で Configure する方法もあります。</p>
+<p>つながったら、まずはこう話しかけるだけ。</p>
+<pre><code>Create 3 cubes in a circle with radius 2
+Create metallic golden material and attach it to a new sphere
+Run the EditMode tests and fix what fails</code></pre>
+<div class="callout"><p class="lead">Node.js</p><p>unity-mcp-cli は Node.js 22.14以上が必要です。</p></div>
+</section>
+<section id="loop"><h2>④ AIに試遊させて直すループ</h2>
+<div class="pipeline">
+<div class="step"><strong>試遊</strong><span>エージェントが操作して記録</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>判定</strong><span>機能・見た目・遊び</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>診断</strong><span>原因を素材かコードに紐づけ</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>修正</strong><span>候補を作って再試遊で比較</span></div>
+</div>
+<p class="back-note">修正のあと、もう一度試遊へ戻る。</p>
+<div class="grid cols-2">
+<figure>
+  <img src="https://pbs.twimg.com/media/HYMXClwW4AAJCy7.jpg:large" alt="Play2Evolveを紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1600/960;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Play2Evolve：試遊を改善のフィードバックに</figcaption>
+</figure>
+<figure>
+  <img src="https://pbs.twimg.com/media/HYh5PM0a8AA-6FU.jpg:large" alt="Lumine 2を紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1484/1164;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Lumine 2：画面だけ見て3Aゲームを遊ぶ</figcaption>
+</figure>
+</div>
+<div class="table-wrap"><table><thead><tr><th></th><th>Play2Evolve</th><th>Lumine 2</th></tr></thead><tbody><tr><td>役割</td><td>作ったゲームを試遊して改良</td><td>既存ゲームを画面だけで遊ぶ</td></tr><tr><td>仕組み</td><td>初期化→改良→進化の3段階</td><td>720p映像を見てキーボード・マウスを出力</td></tr><tr><td>土台</td><td>Godot版とHTML版</td><td>Qwen3.5-9B、RTX 5090で動作</td></tr><tr><td>注意</td><td>リポジトリにライセンス未選択と明記</td><td>論文：Cyberpunk 2077を23.7時間でクリア</td></tr></tbody></table></div>
+<p>個人開発に持ち帰るなら、Lumineのような重い仕組みは不要です。</p>
+<p>狙いは「エージェントが毎回、自分で動かして確認する」ことだけ。</p>
+<p>そのための最小セット：Godotの場合、検証スクリプトを自動実行させます。</p>
+<pre><code># スクリプトの構文チェック
+godot --headless --path . --check-only --script res://player.gd
+
+# GUTテスト（失敗で終了コード1）
+godot --headless -d -s --path &quot;$PWD&quot; addons/gut/gut_cmdln.gd -gdir=res://test -gexit
+
+# 600フレームだけ起動して落ちないか確認
+godot --headless --path . --quit-after 600</code></pre>
+<p>Claude Codeなら、編集のたびに自動でチェックを走らせるフックが書けます。</p>
+<pre><code>{
+  &quot;hooks&quot;: {
+    &quot;PostToolUse&quot;: [
+      {
+        &quot;matcher&quot;: &quot;Edit|Write&quot;,
+        &quot;hooks&quot;: [
+          { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;\&quot;$CLAUDE_PROJECT_DIR\&quot;/check.sh&quot; }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+<p>check.sh は、上の3つのコマンドをまとめて、失敗時に終了コード2を返すスクリプトです。エージェントに作らせるのが早いです。</p>
+<p>そのまま使えるプロンプト例（出典記事のもの）：</p>
+<pre><code>Set up a headless check loop for this Godot project:
+1. add GUT from addons/ if it&#x27;s missing and create test/ with one passing test for the player scene
+2. create check.sh in the project root that runs: godot --headless --import, --check-only on every tracked .gd file outside addons/, GUT with -gexit and -gjunit_xml_file=test-results.xml, and a 600-frame headless smoke run that fails on any ERROR line in smoke.log
+3. make it exit 2 on any failure and print ALL CHECKS PASSED otherwise
+4. run it and show me the output
+Don&#x27;t change any gameplay code.</code></pre>
+<div class="callout warn"><p class="lead">大事</p><p>自動チェックが通っても「楽しい」とは限りません。最後は自分で遊んで、感想を言葉でエージェントに返しましょう。</p></div>
+</section>
+<section id="vrchat"><h2>⑤ VRChat / Unity目線</h2>
+<div class="grid cols-2">
+<figure>
+  <img src="https://i.ytimg.com/vi/DdIe9pIyoy0/maxresdefault.jpg" alt="AIでゲームを作り始めるガイド動画のサムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>入門ガイド（YouTube / Stefan 3D AI）</figcaption>
+</figure>
+<figure>
+  <img src="https://pbs.twimg.com/media/HYev_yiWcAE0yEi.jpg:large" alt="papercraftスキルを紹介するX投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1200/600;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>画風ごとスキル化する例（papercraft）</figcaption>
+</figure>
+</div>
+<p>アバター制作もUnityの上なので、③の仕組みがそのまま入口になります。</p>
+<ul>
+        <li>Unity-MCPの例にある「マテリアルを作って割り当てる」は、マテリアル整理の自動化に近い作業です。</li>
+        <li>「Find every enemy prefab without a Rigidbody and add one」のように、条件付きの一括処理も指示できます。</li>
+        <li>papercraftのように、画風や手順を「スキル」にまとめるやり方は、自作シェーダーの作法を覚えさせる発想に応用できそうです。</li>
+      </ul>
+<div class="callout warn"><p class="lead">未検証</p><p>VRChat SDKとの組み合わせは、今回の出典には確認できる記述がありませんでした。まず捨てプロジェクトで試すのがおすすめです。</p></div>
+</section>
+<section id="pits"><h2>⑥ 落とし穴</h2>
+
+      <div class="procon">
+        <div class="pro">
+          <h3>やること</h3>
+          <ul>
+            <li>1マイルストーンずつ作って、毎回テスト</li>
+            <li>短い設計メモとマイルストーンを先に書く</li>
+            <li>フックやスクリプトは中身を読んでから有効化</li>
+          </ul>
+        </div>
+        <div class="con">
+          <h3>やりがちな失敗</h3>
+          <ul>
+            <li>「動く」と言われて信じる（実際は起動しない）</li>
+            <li>宣伝のスターやテンプレ数をそのまま信じる</li>
+            <li>認証情報を入れたままリポジトリで自動実行させる</li>
+          </ul>
+        </div>
+      </div>
+
+<div class="grid cols-2">
+<figure>
+  <img src="https://i.ytimg.com/vi/47WjVPZklmU/maxresdefault.jpg" alt="Codex、Claude Code、Geminiで3Dゲームを作る動画のサムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>複数エージェントの使い分け例（YouTube / oceanads_dev）</figcaption>
+</figure>
+<figure>
+  <img src="https://i.ytimg.com/vi/KyoiCean9A8/maxresdefault.jpg" alt="Tripoを接続して別ゲームになる動画のサムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>素材生成AIとの組み合わせ（YouTube / オトアソブ生成AI）</figcaption>
+</figure>
+</div>
+<div class="callout"><p class="lead">豆知識</p><p>Godot AIはC#をテキストとして書くだけで、コンパイルはしません。C#中心なら別のサーバーを選ぶ必要があります。</p></div>
+</section>
+<section id="today"><h2>⑦ 今日試せること</h2>
+
+      <ol class="steps-list">
+        <li>【5分】Unity-MCPのREADMEを開いて、対応エージェントとUnityのバージョンを確認する</li>
+        <li>【15分】捨てプロジェクトにUnity-MCPを入れて「キューブを3つ円形に並べて」と頼む</li>
+        <li>【15分】Claude Codeで「Run the EditMode tests and fix what fails」を試す</li>
+        <li>【30分】Godotが手元にあるなら、Godot AIを入れて簡単なシーンを作らせる</li>
+        <li>【任意】OpenGameの導入用の一文をエージェントに貼って、テンプレギャラリーを眺める</li>
+      </ol>
+
+</section>
+<section id="refs"><h2>参考リンク</h2><div class="links">
+<a href="https://github.com/IvanMurzak/Unity-MCP" rel="noopener"><strong>IvanMurzak/Unity-MCP</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/nexu-io/opengame" rel="noopener"><strong>nexu-io/opengame</strong><div class="site">GitHub</div></a>
+<a href="https://vibegamer.io/zh/blog/opengame" rel="noopener"><strong>OpenGame（GitHub）実測：面向 Claude Code、Codex 和 DeepSeek 的开源 AI 游戏智能体</strong><div class="site">vibegamer.io · 2026-11-28</div></a>
+<a href="https://vibegamer.io/blog/godot-mcp" rel="noopener"><strong>Godot MCP: What It Is, the Best Godot MCP Servers, and How to Set One Up</strong><div class="site">vibegamer.io · 2026-11-26</div></a>
+<a href="https://kitrank.dev/how-to/how-to-make-a-godot-or-unity-game-with-ai.html" rel="noopener"><strong>How to make a Godot or Unity game with AI</strong><div class="site">kitrank.dev</div></a>
+<a href="https://arxiv.org/abs/2611.33457" rel="noopener"><strong>Playfulness as Feedback for Agentic Game Development</strong><div class="site">arXiv</div></a>
+<a href="https://github.com/showlab/Play2Evolve" rel="noopener"><strong>showlab/Play2Evolve</strong><div class="site">GitHub</div></a>
+<a href="https://arxiv.org/abs/2612.02332" rel="noopener"><strong>Lumine 2: An Open Generalist Agent for Completing Full-Length AAA Games</strong><div class="site">arXiv</div></a>
+<a href="https://github.com/LumineResearch/Lumine2" rel="noopener"><strong>LumineResearch/Lumine2</strong><div class="site">GitHub</div></a>
+<a href="https://www.youtube.com/watch?v=ppFshgFOgXU" rel="noopener"><strong>Unity MCP is DEAD! Use this instead!</strong><div class="site">YouTube / Code Monkey · 2026-09-24</div></a>
+</div></section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-03（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>

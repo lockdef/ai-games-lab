@@ -12,9 +12,10 @@
       background: radial-gradient(circle at 20% 10%, #2a1658, #070714 55%);
       color: #eef2ff;
     }
-    main { width: min(92vw, 520px); padding: 32px 28px; border: 1px solid #4c3d88;
+    main { width: min(92vw, 560px); padding: 32px 28px; border: 1px solid #4c3d88;
       border-radius: 20px; background: rgba(10, 10, 28, 0.72); }
     h1 { margin: 0 0 8px; letter-spacing: 0.08em; }
+    h2 { margin: 28px 0 10px; font-size: 0.95rem; letter-spacing: 0.08em; color: #c4b5fd; }
     p { line-height: 1.7; color: #c9c6e6; }
     a.card {
       display: block; margin-top: 20px; padding: 16px 18px; border-radius: 14px;
@@ -22,6 +23,15 @@
       color: #08101c; font-weight: 700;
     }
     a.muted { color: #9aa0d6; }
+    ul.list { list-style: none; padding: 0; margin: 0; }
+    ul.list li { margin: 0 0 10px; }
+    ul.list a {
+      display: block; padding: 12px 14px; border-radius: 12px;
+      text-decoration: none; color: #eef2ff; background: rgba(76, 61, 136, 0.35);
+      border: 1px solid #4c3d88;
+    }
+    ul.list a:hover { background: rgba(76, 61, 136, 0.55); }
+    ul.list .date { display: block; font-size: 0.78rem; color: #9aa0d6; }
   </style>
 </head>
 <body>
@@ -29,6 +39,27 @@
     <h1>AI GAMES LAB</h1>
     <p>AIゲーム制作の技術記事を読んで、Devin が作ったミニゲームを集めるラボです。</p>
     <a class="card" href="games/001-neon-dodge/">Neon Dodge（ネオンドッジ）を遊ぶ</a>
+
+    <h2>レポート</h2>
+    <ul class="list">
+      <li>
+        <a href="reports/2026-12-03/">
+          <span class="date">2026-12-03</span>
+          AIエージェント×ゲーム開発 ビジュアルレポート vol.1
+        </a>
+      </li>
+    </ul>
+
+    <h2>技術記事</h2>
+    <ul class="list">
+      <li>
+        <a href="articles/2026-12-03-ai-agent-game-dev-guide/">
+          <span class="date">2026-12-03</span>
+          技術記事 vol.1｜AIエージェントでゲームを作る実践ガイド
+        </a>
+      </li>
+    </ul>
+
     <p><a class="muted" href="https://github.com/lockdef/ai-games-lab">GitHub リポジトリ</a></p>
   </main>
 </body>
