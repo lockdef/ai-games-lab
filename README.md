@@ -7,11 +7,16 @@
 ## 遊べるゲーム
 
 1. [Ink Dodge（インクドッジ）](games/001-neon-dodge/) — 技術記事 vol.1 の「AIに試遊させて直すループ（試遊→判定→診断→修正）」を適用
+2. [灯籠ながし / Lantern Drift](games/002-lantern-drift/) — three.js の3Dピクセルアート（t3ssel8r / David Holland 系の手法）。AI試遊ループも適用
 
 GitHub Pages でのプレイURL:
 
 - ラボ入口: https://lockdef.github.io/ai-games-lab/
 - Ink Dodge: https://lockdef.github.io/ai-games-lab/games/001-neon-dodge/
+
+## ビジュアル手法ナレッジ
+
+調べた見た目の手法は [knowledge/visual/](knowledge/visual/) に1手法1ファイルで蓄積しています。
 
 ## レポート
 

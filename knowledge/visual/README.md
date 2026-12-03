@@ -1,0 +1,18 @@
+# ビジュアル手法ナレッジ（knowledge/visual）
+
+「AIが考えたAIスロップ脱却は結局AIっぽくなる」ので、見た目の判断は **ネットで調べた実在の手法** に基づけるための蓄積場所です。
+新しいゲームを作るたびに、調べた手法を1ファイル1手法で追加し、下の表を更新します。
+Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載せています（canvas id は ai-games-lab-build/knowledge_canvas.txt）。
+
+| 手法 | スタイル | 使用ゲーム | 主な出典 |
+|---|---|---|---|
+| [低解像度ピクセル3D＋カメラスナップ](pixelated-3d.md) | 3Dドット絵（t3ssel8r系） | 002 Lantern Drift | davidhol.land, three.js pixelation例 |
+| [深度・法線エッジの1px輪郭](edge-outline-depth-normal.md) | ドット絵3D / トゥーン | 002 Lantern Drift | davidhol.land, Maxime Heckel, Codrops |
+| [量子化トゥーン＋色相シフトランプ](toon-ramp-palette.md) | セル調 / 限定パレット | 002 Lantern Drift | byte888 URP本, Pixor, Lospec |
+| [ディザリング](dithering.md) | Obra Dinn 1bit / 限定色 | 002（遷移帯のみ） | Lucas Pope devlog, runevision |
+| [リソグラフ印刷風](risograph-halftone.md) | リソグラフ/zine | 001 Ink Dodge | devanshu.in, helios risograph |
+| [LUTカラーグレーディング](color-grading-lut.md) | 汎用 | 未使用 | three.js LUTPass |
+| [反転ハル輪郭](inverted-hull-outline.md) | セル調（高解像度） | 未使用 | MasterAllArts, three.js toon例 |
+
+## 共通の禁止事項（AIスロップの典型）
+紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。

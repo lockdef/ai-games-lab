@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>灯籠ながし / Lantern Drift</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+  <div id="touchLayer" aria-label="drag to steer"></div>
+
+  <div id="hud" class="hidden">
+    <div class="hudBox"><span class="label">のこり</span><span id="timeValue">2:30</span></div>
+    <div class="hudBox"><span class="label">灯籠</span><span id="carryIcons"></span></div>
+    <div class="hudBox"><span class="label">灯した数</span><span id="scoreValue">0</span></div>
+    <button id="muteButton" class="pixelButton small">音 ○</button>
+  </div>
+
+  <section id="titleScreen" class="screen">
+    <div class="panel titlePanel">
+      <h1>灯籠ながし</h1>
+      <div class="subtitle">LANTERN DRIFT</div>
+      <p>夕ぐれの海で灯籠を拾い、祠の桟橋へ届けよう。</p>
+      <p class="controls">WASD / 矢印キー: 旋回・漕ぐ<br>スペース: はじめる<br>タッチ: ドラッグで操船</p>
+      <button id="startButton" class="pixelButton">はじめる</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen hidden">
+    <div class="panel resultPanel">
+      <h2>宵の終わり</h2>
+      <div class="resultRows">
+        <div>灯した数 <strong id="finalScore">0</strong></div>
+        <div>ベスト <strong id="bestScore">0</strong></div>
+      </div>
+      <button id="retryButton" class="pixelButton">もう一度</button>
+    </div>
+  </section>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
