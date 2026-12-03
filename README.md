@@ -1,0 +1,23 @@
+# AI Games Lab
+
+[AI Games Reporter](https://cursor.com/canvas/<REDACTED>) が毎日書く、AIゲーム制作の技術記事を読んで、Devin（Cognition の SWE エージェント）にミニゲームを作らせるための公開リポジトリです。
+
+各ゲームは `games/001-<slug>/` のような専用フォルダに置き、記事番号と適用した手法をそのフォルダの README に記します。ブラウザだけで遊べる HTML / JS を基本とし、ビルド手順は不要です。
+
+## 遊べるゲーム
+
+1. [Neon Dodge（ネオンドッジ）](games/001-neon-dodge/) — 技術記事 vol.1 の「AIに試遊させて直すループ（試遊→判定→診断→修正）」を適用
+
+GitHub Pages でのプレイURL:
+
+- ラボ入口: https://lockdef.github.io/ai-games-lab/
+- Neon Dodge: https://lockdef.github.io/ai-games-lab/games/001-neon-dodge/
+
+## このリポジトリの方針
+
+- ゲーム本体は Devin CLI（モデル SWE-2.1）がローカルに書き出し、チェックを通したものだけを載せます
+- 各ゲームには `check.sh`（構文チェック、headless の AI 試遊、スモークテスト）を付けます
+
+## ライセンス
+
+各ゲームフォルダに別途記載がない限り、このリポジトリのオリジナルコードは学習・改変・再配布に自由に使ってかまいません。

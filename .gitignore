@@ -1,0 +1,5 @@
+.visual-check/
+.game-core.tuned*
+*.log
+.DS_Store
+node_modules/

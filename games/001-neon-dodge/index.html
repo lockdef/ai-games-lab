@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070816">
+  <title>Neon Dodge | ネオンドッジ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app" aria-label="ネオンドッジ">
+    <header class="hud" aria-live="polite">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>NEON DODGE</span>
+      </div>
+      <div class="meters">
+        <div class="meter">
+          <span class="meter-label">スコア</span>
+          <strong id="score">0</strong>
+        </div>
+        <div class="meter">
+          <span class="meter-label">ベスト</span>
+          <strong id="best">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="ゲーム画面">
+      <canvas id="gameCanvas" width="480" height="720">
+        このゲームにはCanvas対応ブラウザが必要です。
+      </canvas>
+
+      <div id="overlay" class="overlay">
+        <div class="overlay-panel">
+          <p class="eyebrow">反射神経アーケード</p>
+          <h1 id="overlayTitle">ネオンドッジ</h1>
+          <p id="overlayMessage" class="overlay-message">
+            落ちてくるネオンをかわして、できるだけ長く生き残ろう。
+          </p>
+          <div id="resultLine" class="result-line" hidden>
+            <span>今回 <strong id="finalScore">0</strong></span>
+            <span>ベスト <strong id="finalBest">0</strong></span>
+          </div>
+          <p id="newBestBadge" class="new-best" hidden>新記録！</p>
+          <button id="startButton" class="primary-button" type="button">スタート</button>
+          <div class="howto" aria-label="操作方法">
+            <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></span>
+            <span>または画面をドラッグ</span>
+            <span><kbd>Space</kbd> で再スタート</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="controls">
+      <button id="restartButton" class="ghost-button" type="button">リスタート</button>
+      <button id="muteButton" class="ghost-button" type="button" aria-pressed="false">音 ON</button>
+    </footer>
+  </main>
+
+  <noscript>このゲームを遊ぶにはJavaScriptを有効にしてください。</noscript>
+  <script src="game-core.js" defer></script>
+  <script src="main.js" defer></script>
+</body>
+</html>
