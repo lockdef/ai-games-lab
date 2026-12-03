@@ -7,6 +7,7 @@ export const WORLD = {
   delivery: { x: 15.2, z: -7.8, r: 3.0 },
   islands: [
     { x: -23, z: 10, r: 8.4, shrine: false },
+    { x: -16, z: -16, r: 3.8, shrine: false },
     { x: -2, z: 17, r: 5.7, shrine: false },
     { x: -3, z: -17, r: 6.5, shrine: false },
     { x: 24, z: -10, r: 7.2, shrine: true }
@@ -18,6 +19,14 @@ export const WORLD = {
     { x: 11, z: 8, r: 1.25 },
     { x: -18, z: -15, r: 1.15 },
     { x: 19, z: 2, r: 1.0 }
+  ],
+  decorRocks: [
+    { x: -27, z: -1, r: 0.62 },
+    { x: -9, z: -10, r: 0.72 },
+    { x: 2, z: 2, r: 0.66 },
+    { x: 14, z: -13, r: 0.74 },
+    { x: 18, z: 9, r: 0.8 },
+    { x: -30, z: 17, r: 0.7 }
   ]
 };
 
@@ -70,7 +79,7 @@ export function createGame(seed = 1) {
     },
     lanterns: [], events: [], nextLanternId: 1, spawnTimer: 0
   };
-  for (let i = 0; i < 17; i++) {
+  for (let i = 0; i < 24; i++) {
     const p = spawnPoint(state);
     state.lanterns.push(makeLantern(state, p.x, p.z));
   }
@@ -199,7 +208,7 @@ export function step(state, input = {}, dt = 1 / 60) {
 
   state.spawnTimer -= dt;
   const floating = state.lanterns.filter(l => l.state === 'water').length;
-  if (state.spawnTimer <= 0 && floating < 14) {
+  if (state.spawnTimer <= 0 && floating < 20) {
     const p = spawnPoint(state);
     state.lanterns.push(makeLantern(state, p.x, p.z));
     state.spawnTimer = 2.5;

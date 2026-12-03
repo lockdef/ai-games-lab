@@ -3,7 +3,8 @@ import * as THREE from 'three';
 export class PixelCamera {
   constructor(aspect = 16 / 9) {
     this.viewHeight = 20;
-    this.pitch = THREE.MathUtils.degToRad(35);
+    this.pitchDeg = 35;
+    this.pitch = THREE.MathUtils.degToRad(this.pitchDeg);
     this.yaw = THREE.MathUtils.degToRad(45);
     this.distance = 58;
     this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 120);
@@ -26,6 +27,19 @@ export class PixelCamera {
     this.camera.updateProjectionMatrix();
     this.texelX = w / 320;
     this.texelY = h / 180;
+  }
+
+  setFraming(pitchDeg, viewHeight, distance) {
+    if (this.pitchDeg === pitchDeg && this.viewHeight === viewHeight && this.distance === distance) return;
+    this.pitchDeg = pitchDeg;
+    this.pitch = THREE.MathUtils.degToRad(pitchDeg);
+    this.viewHeight = viewHeight;
+    this.distance = distance;
+    const off = this.offset();
+    this.camera.position.copy(off);
+    this.camera.lookAt(0, 0, 0);
+    this.baseQuaternion.copy(this.camera.quaternion);
+    this.resize(this.aspect);
   }
 
   offset() {

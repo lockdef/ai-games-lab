@@ -60,7 +60,7 @@ function addPine(group, x, z, scale, mats, seed = 0) {
 }
 
 function addReeds(group, cx, cz, radius, mats, seed) {
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 11; i++) {
     const a = seed + i * 1.83;
     const rr = radius * (0.91 + (i % 3) * 0.035);
     const reed = new THREE.Mesh(flat(new THREE.BoxGeometry(0.16, 0.9 + (i % 2) * 0.28, 0.16)), mats.grass);
@@ -104,6 +104,42 @@ function createRock(data, mats, i) {
   rock.rotation.set(i * 0.7, i * 1.3, i * 0.31);
   rock.castShadow = rock.receiveShadow = true;
   return rock;
+}
+
+function addLilyPads(group, mats) {
+  const pads = [
+    [-16, 4, 0.54], [-14.6, 5.2, 0.38], [-28, 3, 0.46], [-8, -12, 0.5],
+    [0, -10, 0.42], [4, -7, 0.48], [9, -9, 0.38], [15, -3, 0.52],
+    [20, -4, 0.4], [4, 9, 0.5], [8, 12, 0.42], [-12, 12, 0.44], [-28, -14, 0.48]
+  ];
+  pads.forEach(([x, z, s], i) => {
+    const pad = new THREE.Mesh(flat(new THREE.CircleGeometry(s, 7, 0.35, 5.65)), mats.grass);
+    pad.position.set(x, 0.045 + (i % 3) * 0.004, z);
+    pad.rotation.x = -Math.PI / 2;
+    pad.rotation.z = i * 1.37;
+    pad.scale.x = 1.18;
+    pad.receiveShadow = true;
+    group.add(pad);
+  });
+}
+
+function addDriftingLeaves(group, mats) {
+  const leaves = [];
+  const spots = [
+    [-20, -4], [-11, -6], [-4, -2], [3, -13], [8, -1], [13, -10],
+    [19, 5], [-7, 9], [-18, 14], [1, 14], [12, 4], [-30, 8]
+  ];
+  spots.forEach(([x, z], i) => {
+    const leaf = new THREE.Mesh(flat(new THREE.CircleGeometry(0.2 + (i % 2) * 0.04, 4)), i % 3 === 0 ? mats.sand : mats.grass);
+    leaf.position.set(x, 0.07, z);
+    leaf.rotation.x = -Math.PI / 2;
+    leaf.rotation.z = i * 0.9;
+    leaf.scale.y = 0.55;
+    leaf.userData = { baseX: x, baseZ: z, phase: i * 1.71, drift: 0.7 + (i % 4) * 0.16 };
+    group.add(leaf);
+    leaves.push(leaf);
+  });
+  return leaves;
 }
 
 function addPier(scene, mats) {
@@ -172,8 +208,25 @@ function addShrineAndTorii(scene, mats) {
 export function createWorld(scene, mats) {
   WORLD.islands.forEach((island, i) => scene.add(createIsland(island, mats, i)));
   WORLD.rocks.forEach((rock, i) => scene.add(createRock(rock, mats, i)));
+  WORLD.decorRocks.forEach((rock, i) => scene.add(createRock(rock, mats, i + 7)));
+  const dressing = new THREE.Group();
+  addLilyPads(dressing, mats);
+  const leaves = addDriftingLeaves(dressing, mats);
+  scene.add(dressing);
   addPier(scene, mats);
   addShrineAndTorii(scene, mats);
+  return { leaves };
+}
+
+export function updateDressing(dressing, time) {
+  if (!dressing) return;
+  for (const leaf of dressing.leaves) {
+    const d = leaf.userData;
+    leaf.position.x = d.baseX + Math.sin(time * 0.12 + d.phase) * d.drift;
+    leaf.position.z = d.baseZ + Math.cos(time * 0.095 + d.phase * 1.3) * d.drift * 0.72;
+    leaf.position.y = 0.07 + Math.sin(time * 1.4 + d.phase) * 0.018;
+    leaf.rotation.z = d.phase + time * 0.22;
+  }
 }
 
 export function createHullGeometry() {

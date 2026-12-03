@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { createGame, step, WORLD } from './game-core.js';
 import { HEX } from './palette.js';
-import { createMaterials, createWorld, createBoat, createLanternMesh, createMoon } from './world.js';
+import { createMaterials, createWorld, createBoat, createLanternMesh, createMoon, updateDressing } from './world.js';
 import { createWater, updateWater } from './water.js';
 import { PixelPipeline } from './post.js';
 import { PixelCamera } from './camera.js';
@@ -25,7 +25,7 @@ renderer.setClearColor(new THREE.Color(HEX.skyDusk[0]), 1);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(HEX.skyDusk[0]);
 const mats = createMaterials();
-createWorld(scene, mats);
+const dressing = createWorld(scene, mats);
 const water = createWater();
 scene.add(water);
 
@@ -140,7 +140,7 @@ function lanternPoolPositions() {
     .map(l => ({ l, d: Math.hypot(l.x - b.x, l.z - b.z) }))
     .sort((a, b) => a.d - b.d)
     .slice(0, 8)
-    .map(({ l }) => ({ x: l.x, z: l.z, radius: l.state === 'rising' ? 2.2 : 1.05, power: l.state === 'rising' ? 1 : 0.82 }));
+    .map(({ l }) => ({ x: l.x, z: l.z, radius: l.state === 'rising' ? 2.4 : 2.0, power: l.state === 'rising' ? 1 : 0.9 }));
 }
 
 function syncVisuals(visualTime) {
@@ -164,7 +164,7 @@ function syncVisuals(visualTime) {
       mesh.position.set(l.x, 0.03 + Math.sin(visualTime * 1.7 + l.phase) * 0.07, l.z);
       mesh.rotation.y = l.phase + visualTime * 0.12;
       mesh.rotation.x = Math.sin(visualTime * 1.2 + l.phase) * 0.06;
-      mesh.scale.setScalar(1);
+      mesh.scale.setScalar(1.5);
       pixelCamera.pixelAlignObject(mesh);
     } else if (l.state === 'rising' || l.state === 'sky') {
       mesh.position.set(l.x, l.y + Math.sin(visualTime + l.phase) * 0.05, l.z);
@@ -211,8 +211,11 @@ function frame(now) {
   updateMaterialTime(mats.all, visualTime, night);
   collectLanternPools(scene, mats.all, pools);
   updateWater(water, visualTime, night, game.boat, pools);
+  if (mode === 'title') pixelCamera.setFraming(35, 20, 58);
+  else pixelCamera.setFraming(43, 16.5, 49);
   pixelCamera.update(game.boat, pipeline.width, pipeline.height);
   syncVisuals(visualTime);
+  updateDressing(dressing, visualTime);
   pipeline.setSubpixel(-pixelCamera.snapError.x, -pixelCamera.snapError.y);
   pipeline.setNight(night);
   pipeline.setNearFar(pixelCamera.camera.near, pixelCamera.camera.far);

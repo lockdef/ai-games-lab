@@ -7,7 +7,7 @@ function v3(hex) {
   return `vec3(${r.toFixed(5)},${g.toFixed(5)},${b.toFixed(5)})`;
 }
 
-const obstacles = WORLD.islands.concat(WORLD.rocks);
+const obstacles = WORLD.islands.concat(WORLD.rocks, WORLD.decorRocks || []);
 export function createWater() {
   const uniforms = {
     uTime: { value: 0 },
@@ -15,7 +15,7 @@ export function createWater() {
     uBoat: { value: new THREE.Vector4(0, 0, 0, 0) },
     uLanternCount: { value: 0 },
     uLanterns: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) },
-    uObs: { value: obstacles.map(o => new THREE.Vector4(o.x, o.z, o.r, o.r < 2 ? 0.55 : 2.0)) }
+    uObs: { value: obstacles.map(o => new THREE.Vector4(o.x, o.z, o.r, o.r < 2 ? 0.82 : 2.0)) }
   };
 
   const material = new THREE.ShaderMaterial({
@@ -107,12 +107,12 @@ void main() {
   pool = floor(clamp(pool, 0.0, 1.0) * 3.0) / 3.0;
   idx = min(4.0, idx + pool * 1.25);
 
-  float cn = noise2(p * 0.075 + vec2(uTime * 0.018, uTime * 0.006)) * 0.64
-           + noise2(p * 0.16 + vec2(-uTime * 0.026, uTime * 0.011)) * 0.36;
-  idx = max(0.0, idx - step(0.74, cn));
+  float cn = noise2(p * 0.032 + vec2(uTime * 0.010, uTime * 0.004)) * 0.76
+           + noise2(p * 0.085 + vec2(-uTime * 0.017, uTime * 0.008)) * 0.24;
+  idx = max(0.0, idx - step(0.54, cn));
   vec3 col = rampColor(idx, floor(uNight * 4.0 + 0.5) / 4.0);
-  if (pool > 0.62) col = ${v3(HEX.lantern[2])};
-  else if (pool > 0.30) col = ${v3(HEX.wood[2])};
+  if (pool > 0.62) col = ${v3(HEX.lantern[3])};
+  else if (pool > 0.30) col = ${v3(HEX.lantern[1])};
   vec3 foamCol = mix(${v3(HEX.water[4])}, ${v3(HEX.nightWater[4])}, uNight);
   col = mix(col, foamCol, clamp(foam + dash * 0.55, 0.0, 1.0));
   gl_FragColor = vec4(col, 1.0);
