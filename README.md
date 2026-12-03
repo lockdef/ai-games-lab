@@ -6,12 +6,12 @@
 
 ## 遊べるゲーム
 
-1. [Neon Dodge（ネオンドッジ）](games/001-neon-dodge/) — 技術記事 vol.1 の「AIに試遊させて直すループ（試遊→判定→診断→修正）」を適用
+1. [Ink Dodge（インクドッジ）](games/001-neon-dodge/) — 技術記事 vol.1 の「AIに試遊させて直すループ（試遊→判定→診断→修正）」を適用
 
 GitHub Pages でのプレイURL:
 
 - ラボ入口: https://lockdef.github.io/ai-games-lab/
-- Neon Dodge: https://lockdef.github.io/ai-games-lab/games/001-neon-dodge/
+- Ink Dodge: https://lockdef.github.io/ai-games-lab/games/001-neon-dodge/
 
 ## レポート
 

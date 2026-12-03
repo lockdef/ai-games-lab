@@ -1,4 +1,4 @@
-/* Neon Dodge renderer / input / audio. Core logic lives in game-core.js. */
+/* Ink Dodge renderer / input / audio. Core logic lives in game-core.js. */
 (function () {
   'use strict';
 
@@ -24,6 +24,16 @@
   const STEP = 1 / 60;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const PALETTE = Object.freeze({
+    paper: '#f2e7d0',
+    paperDeep: '#e5d5b7',
+    ink: '#191916',
+    red: '#d7352a',
+    blue: '#245c88',
+    yellow: '#e3a72f',
+  });
+  const DISPLAY_FONT = '"Dela Gothic One", "Zen Kaku Gothic New", sans-serif';
+
   let state = Core.createGame(1);
   let mode = 'ready';
   let accumulator = 0;
@@ -34,6 +44,7 @@
   let finalized = false;
   let overlayTimer = 0;
   let trauma = 0;
+  let hitStop = 0;
   let best = loadNumber('neon-dodge-best', 0);
   let muted = loadNumber('neon-dodge-muted', 0) === 1;
 
@@ -41,6 +52,84 @@
   const pointer = { x: W / 2, active: false, hover: false };
   const particles = [];
   const floaters = [];
+
+  function rgba(hex, alpha) {
+    const value = hex.replace('#', '');
+    const r = parseInt(value.slice(0, 2), 16);
+    const g = parseInt(value.slice(2, 4), 16);
+    const b = parseInt(value.slice(4, 6), 16);
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function makeSeededRandom(seed) {
+    let value = seed >>> 0;
+    return function next() {
+      value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+      return value / 4294967296;
+    };
+  }
+
+  function makePaperTexture() {
+    const tile = document.createElement('canvas');
+    tile.width = 180;
+    tile.height = 180;
+    const g = tile.getContext('2d');
+    const rnd = makeSeededRandom(0x51a7e);
+
+    g.clearRect(0, 0, tile.width, tile.height);
+    for (let i = 0; i < 760; i += 1) {
+      const shade = rnd() < 0.72 ? PALETTE.ink : PALETTE.blue;
+      g.fillStyle = rgba(shade, 0.025 + rnd() * 0.055);
+      g.fillRect(rnd() * tile.width, rnd() * tile.height, 0.6 + rnd() * 1.5, 0.6 + rnd() * 1.5);
+    }
+
+    g.lineWidth = 0.55;
+    for (let i = 0; i < 34; i += 1) {
+      const x = rnd() * tile.width;
+      const y = rnd() * tile.height;
+      const len = 8 + rnd() * 28;
+      const angle = -0.45 + rnd() * 0.9;
+      g.strokeStyle = rgba(PALETTE.ink, 0.025 + rnd() * 0.028);
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len);
+      g.stroke();
+    }
+    return tile;
+  }
+
+  function makeDotTexture(color, spacing, radius, alpha) {
+    const tile = document.createElement('canvas');
+    tile.width = spacing;
+    tile.height = spacing;
+    const g = tile.getContext('2d');
+    g.fillStyle = rgba(color, alpha);
+    g.beginPath();
+    g.arc(spacing * 0.5, spacing * 0.5, radius, 0, Math.PI * 2);
+    g.fill();
+    return tile;
+  }
+
+  function makeHatchTexture(color, spacing, width, alpha) {
+    const tile = document.createElement('canvas');
+    tile.width = spacing;
+    tile.height = spacing;
+    const g = tile.getContext('2d');
+    g.strokeStyle = rgba(color, alpha);
+    g.lineWidth = width;
+    g.beginPath();
+    g.moveTo(-spacing * 0.3, spacing * 1.2);
+    g.lineTo(spacing * 1.2, -spacing * 0.3);
+    g.stroke();
+    return tile;
+  }
+
+  const paperPattern = ctx.createPattern(makePaperTexture(), 'repeat');
+  const redDotPattern = ctx.createPattern(makeDotTexture(PALETTE.red, 10, 2.2, 0.58), 'repeat');
+  const blueDotPattern = ctx.createPattern(makeDotTexture(PALETTE.blue, 9, 1.9, 0.52), 'repeat');
+  const inkDotPattern = ctx.createPattern(makeDotTexture(PALETTE.ink, 8, 1.35, 0.48), 'repeat');
+  const redHatchPattern = ctx.createPattern(makeHatchTexture(PALETTE.red, 11, 2.2, 0.5), 'repeat');
+  const inkHatchPattern = ctx.createPattern(makeHatchTexture(PALETTE.ink, 12, 1.7, 0.34), 'repeat');
 
   function loadNumber(key, fallback) {
     try {
@@ -86,7 +175,7 @@
     if (!AudioContext) return;
     audio.ctx = new AudioContext();
     audio.master = audio.ctx.createGain();
-    audio.master.gain.value = muted ? 0 : 0.22;
+    audio.master.gain.value = muted ? 0 : 0.24;
     audio.master.connect(audio.ctx.destination);
   }
 
@@ -96,13 +185,13 @@
     const now = audio.ctx.currentTime + (opts.delay || 0);
     const osc = audio.ctx.createOscillator();
     const gain = audio.ctx.createGain();
-    osc.type = opts.type || 'sine';
+    osc.type = opts.type || 'triangle';
     osc.frequency.setValueAtTime(freq, now);
     if (opts.endFreq) {
       osc.frequency.exponentialRampToValueAtTime(Math.max(1, opts.endFreq), now + duration);
     }
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime((opts.gain || 1) * 0.32, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime((opts.gain || 1) * 0.24, now + 0.006);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
     gain.connect(audio.master);
@@ -110,76 +199,109 @@
     osc.stop(now + duration + 0.03);
   }
 
+  function noiseBurst(duration, options) {
+    if (muted || !audio.ctx || !audio.master) return;
+    const opts = options || {};
+    const now = audio.ctx.currentTime + (opts.delay || 0);
+    const length = Math.max(1, Math.floor(audio.ctx.sampleRate * duration));
+    const buffer = audio.ctx.createBuffer(1, length, audio.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i += 1) {
+      const decay = 1 - i / length;
+      data[i] = (Math.random() * 2 - 1) * decay;
+    }
+    const source = audio.ctx.createBufferSource();
+    const filter = audio.ctx.createBiquadFilter();
+    const gain = audio.ctx.createGain();
+    source.buffer = buffer;
+    filter.type = opts.type || 'bandpass';
+    filter.frequency.setValueAtTime(opts.frequency || 1100, now);
+    filter.Q.value = opts.q || 0.8;
+    gain.gain.setValueAtTime((opts.gain || 1) * 0.26, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.master);
+    source.start(now);
+  }
+
   function sfx(name) {
     if (muted) return;
     ensureAudio();
     if (!audio.ctx) return;
     if (name === 'start') {
-      tone(220, 0.09, { type: 'triangle', endFreq: 440, gain: 0.65 });
-      tone(660, 0.11, { type: 'sine', delay: 0.08, gain: 0.42 });
+      noiseBurst(0.08, { frequency: 720, gain: 0.55, q: 1.1 });
+      tone(164, 0.08, { type: 'triangle', gain: 0.5, endFreq: 132 });
+      noiseBurst(0.07, { frequency: 980, gain: 0.36, delay: 0.09 });
     } else if (name === 'near') {
-      tone(920, 0.045, { type: 'square', gain: 0.18 });
+      noiseBurst(0.035, { frequency: 2100, gain: 0.2, q: 2.2 });
     } else if (name === 'milestone') {
-      tone(440, 0.07, { type: 'triangle', gain: 0.34 });
-      tone(660, 0.07, { type: 'triangle', delay: 0.07, gain: 0.34 });
-      tone(880, 0.1, { type: 'triangle', delay: 0.14, gain: 0.36 });
+      tone(392, 0.055, { type: 'triangle', gain: 0.32 });
+      tone(523, 0.065, { type: 'triangle', delay: 0.06, gain: 0.32 });
+      noiseBurst(0.05, { frequency: 1300, gain: 0.22, delay: 0.12 });
     } else if (name === 'hit') {
-      tone(190, 0.32, { type: 'sawtooth', endFreq: 42, gain: 0.85 });
-      tone(92, 0.2, { type: 'square', endFreq: 34, gain: 0.36 });
+      noiseBurst(0.28, { type: 'lowpass', frequency: 620, gain: 1.15, q: 0.7 });
+      tone(118, 0.24, { type: 'triangle', endFreq: 46, gain: 0.72 });
     } else if (name === 'gameover') {
-      tone(392, 0.12, { type: 'triangle', delay: 0.12, gain: 0.35 });
-      tone(311, 0.12, { type: 'triangle', delay: 0.25, gain: 0.32 });
-      tone(233, 0.22, { type: 'triangle', delay: 0.38, gain: 0.32 });
+      noiseBurst(0.09, { frequency: 540, gain: 0.38, delay: 0.15 });
+      tone(262, 0.1, { type: 'triangle', delay: 0.17, gain: 0.28 });
+      tone(196, 0.17, { type: 'triangle', delay: 0.3, gain: 0.24 });
     }
   }
 
   function updateMuteButton() {
     muteButton.textContent = muted ? '音 OFF' : '音 ON';
     muteButton.setAttribute('aria-pressed', muted ? 'true' : 'false');
-    if (audio.master) audio.master.gain.value = muted ? 0 : 0.22;
+    if (audio.master) audio.master.gain.value = muted ? 0 : 0.24;
   }
 
-  function addParticles(x, y, count, color, speed, size) {
+  function addParticles(x, y, count, color, speed, size, kind) {
     const actualCount = reducedMotion ? Math.ceil(count * 0.35) : count;
     for (let i = 0; i < actualCount; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const velocity = speed * (0.25 + Math.random() * 0.95);
+      const roll = Math.random();
       particles.push({
         x,
         y,
         vx: Math.cos(angle) * velocity,
         vy: Math.sin(angle) * velocity,
         life: 0,
-        maxLife: 0.28 + Math.random() * 0.52,
+        maxLife: 0.34 + Math.random() * 0.55,
         color,
-        size: size * (0.55 + Math.random() * 0.9),
+        size: size * (0.55 + Math.random() * 0.95),
+        rotation: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 11,
+        kind: kind || (roll < 0.42 ? 'splat' : roll < 0.75 ? 'chip' : 'strip'),
+        seed: Math.random() * 100,
       });
     }
     if (particles.length > 520) particles.splice(0, particles.length - 520);
   }
 
   function addFloater(text, x, y, color) {
-    floaters.push({ text, x, y, color, life: 0, maxLife: 0.85 });
+    floaters.push({ text, x, y, color, life: 0, maxLife: 0.9 });
     if (floaters.length > 12) floaters.shift();
   }
 
   function updateEffects(dt) {
-    trauma = Math.max(0, trauma - dt * 2.25);
+    trauma = Math.max(0, trauma - dt * 2.1);
 
     for (let i = particles.length - 1; i >= 0; i -= 1) {
       const p = particles[i];
       p.life += dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vx *= 1 - Math.min(0.9, dt * 3.2);
-      p.vy += 150 * dt;
+      p.rotation += p.spin * dt;
+      p.vx *= 1 - Math.min(0.9, dt * 3.4);
+      p.vy += 210 * dt;
       if (p.life >= p.maxLife) particles.splice(i, 1);
     }
 
     for (let i = floaters.length - 1; i >= 0; i -= 1) {
       const f = floaters[i];
       f.life += dt;
-      f.y -= 46 * dt;
+      f.y -= 38 * dt;
       if (f.life >= f.maxLife) floaters.splice(i, 1);
     }
   }
@@ -204,11 +326,17 @@
     finalized = false;
     accumulator = 0;
     trauma = 0;
+    hitStop = 0;
     particles.length = 0;
     floaters.length = 0;
     overlay.classList.add('hidden');
     ensureAudio();
     sfx('start');
+  }
+
+  function setOverlayTitle(text) {
+    overlayTitle.textContent = text;
+    overlayTitle.dataset.text = text;
   }
 
   function finalizeGame() {
@@ -228,43 +356,45 @@
     bestEl.textContent = String(best);
     resultLine.hidden = false;
     newBestBadge.hidden = !isNewBest;
-    overlayTitle.textContent = 'ゲームオーバー';
+    setOverlayTitle('ゲームオーバー');
     overlayMessage.textContent = finalScore >= 400
-      ? 'すごい集中力！ネオンの嵐を切り抜けた。'
+      ? '見事な刷り上がり。インクの嵐を紙一枚で抜け切った。'
       : finalScore >= 180
-        ? 'ナイスドッジ！もう少しで新記録かも？'
-        : '練習あるのみ。次はもっと先へ行ける！';
-    startButton.textContent = 'もう一度';
+        ? '良い見当合わせだった。次はさらに長く刷り続けられる。'
+        : '版ズレ発生。指先を合わせて、もう一度刷り直そう。';
+    startButton.textContent = 'もう一度刷る';
     sfx('gameover');
 
     overlayTimer = window.setTimeout(() => {
       if (mode === 'gameover') overlay.classList.remove('hidden');
-    }, 520);
+    }, 560);
   }
 
   function showReadyOverlay() {
-    overlayTitle.textContent = 'ネオンドッジ';
-    overlayMessage.textContent = '落ちてくるネオンをかわして、できるだけ長く生き残ろう。';
+    setOverlayTitle('インクドッジ');
+    overlayMessage.textContent = '落ちてくるインクの型紙をかわして、できるだけ長く刷り続けよう。';
     resultLine.hidden = true;
     newBestBadge.hidden = true;
-    startButton.textContent = 'スタート';
+    startButton.textContent = '印刷スタート';
     overlay.classList.remove('hidden');
   }
 
   function handleCoreEvents() {
     for (const event of state.events) {
       if (event.type === 'nearMiss') {
-        addParticles(event.x, event.y, 10, '#20f6ff', 120, 2.4);
-        addFloater(`+${event.bonus}`, event.x, event.y - 28, '#20f6ff');
-        trauma = Math.min(1, trauma + 0.08 + event.closeness * 0.05);
+        addParticles(event.x, event.y, 8, PALETTE.blue, 105, 2.2, 'chip');
+        addFloater(`+${event.bonus}`, event.x, event.y - 30, PALETTE.blue);
+        trauma = Math.min(1, trauma + 0.07 + event.closeness * 0.04);
         sfx('near');
       } else if (event.type === 'milestone') {
-        addFloater(`${event.time}秒！`, W / 2, 116, '#a6ff5e');
+        addFloater(`${event.time}秒！`, W / 2, 116, PALETTE.red);
         sfx('milestone');
       } else if (event.type === 'hit') {
-        addParticles(event.x, event.y, 72, '#ff2fd6', 280, 3.4);
-        addParticles(event.x, event.y, 34, '#20f6ff', 210, 2.3);
+        addParticles(event.x, event.y, 52, PALETTE.red, 250, 3.5, 'chip');
+        addParticles(event.x, event.y, 34, PALETTE.ink, 210, 2.9, 'splat');
+        addParticles(event.x, event.y, 18, PALETTE.blue, 160, 2.2, 'strip');
         trauma = 1;
+        hitStop = reducedMotion ? 0 : 0.105;
         sfx('hit');
       } else if (event.type === 'gameOver') {
         finalizeGame();
@@ -272,216 +402,418 @@
     }
   }
 
-  function makeStars() {
-    const stars = [];
-    let seed = 123456789;
-    function rnd() {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      return seed / 4294967296;
-    }
-    for (let i = 0; i < 90; i += 1) {
-      stars.push({
-        x: rnd() * W,
+  function makePrintDots() {
+    const dots = [];
+    const rnd = makeSeededRandom(0xdecaf);
+    for (let i = 0; i < 64; i += 1) {
+      const side = rnd() < 0.5 ? 0 : 1;
+      dots.push({
+        x: side === 0 ? 12 + rnd() * 62 : W - 74 + rnd() * 62,
         y: rnd() * H,
-        speed: 8 + rnd() * 34,
-        size: 0.5 + rnd() * 1.7,
-        alpha: 0.18 + rnd() * 0.5,
+        speed: 7 + rnd() * 21,
+        radius: 1.2 + rnd() * 3.8,
+        color: rnd() < 0.58 ? PALETTE.blue : PALETTE.red,
+        alpha: 0.12 + rnd() * 0.19,
       });
     }
-    return stars;
+    return dots;
   }
-  const stars = makeStars();
+  const printDots = makePrintDots();
+
+  function clippedFill(pathFn, fillStyle) {
+    ctx.save();
+    ctx.beginPath();
+    pathFn();
+    ctx.clip();
+    ctx.fillStyle = fillStyle;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+
+  function drawLargeHalftoneCircle(x, y, radius, color, pattern) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = rgba(color, 0.12);
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    ctx.fillStyle = pattern;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
 
   function drawBackground() {
-    const gradient = ctx.createLinearGradient(0, 0, 0, H);
-    gradient.addColorStop(0, '#080b20');
-    gradient.addColorStop(0.52, '#070816');
-    gradient.addColorStop(1, '#120817');
-    ctx.fillStyle = gradient;
+    ctx.fillStyle = PALETTE.paper;
     ctx.fillRect(0, 0, W, H);
 
+    const drift = reducedMotion ? 0 : visualTime;
+    const slowY = Math.sin(drift * 0.16) * 12;
+    drawLargeHalftoneCircle(W - 66, 78 + slowY, 128, PALETTE.blue, blueDotPattern);
+    drawLargeHalftoneCircle(42, H - 122 - slowY * 0.7, 145, PALETTE.red, redDotPattern);
+
     ctx.save();
-    for (const star of stars) {
-      const y = (star.y + visualTime * star.speed) % H;
-      ctx.globalAlpha = star.alpha * (0.72 + 0.28 * Math.sin(visualTime * 3 + star.x));
-      ctx.fillStyle = '#c9f8ff';
-      ctx.fillRect(star.x, y, star.size, star.size);
+    ctx.translate(W * 0.5, H * 0.42 + slowY * 0.35);
+    ctx.rotate(-0.08);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 104px ${DISPLAY_FONT}`;
+    ctx.globalAlpha = 0.052;
+    ctx.fillStyle = PALETTE.blue;
+    ctx.fillText('INK', 4, -4);
+    ctx.globalAlpha = 0.046;
+    ctx.fillStyle = PALETTE.red;
+    ctx.fillText('INK', -3, 3);
+    ctx.font = `900 34px ${DISPLAY_FONT}`;
+    ctx.globalAlpha = 0.06;
+    ctx.fillStyle = PALETTE.ink;
+    ctx.fillText('DODGE', 0, 58);
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = rgba(PALETTE.ink, 0.08);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(W * 0.5, H * 0.42 + slowY * 0.35, 151, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = rgba(PALETTE.red, 0.07);
+    ctx.beginPath();
+    ctx.arc(W * 0.5 + 4, H * 0.42 + slowY * 0.35 - 3, 160, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = rgba(PALETTE.yellow, 0.16);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(112, 0);
+    ctx.lineTo(0, 150);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = rgba(PALETTE.blue, 0.11);
+    ctx.beginPath();
+    ctx.moveTo(W, H - 190);
+    ctx.lineTo(W, H);
+    ctx.lineTo(W - 142, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    for (const dot of printDots) {
+      const y = (dot.y + drift * dot.speed) % (H + 30) - 15;
+      ctx.globalAlpha = dot.alpha;
+      ctx.fillStyle = dot.color;
+      ctx.beginPath();
+      ctx.arc(dot.x, y, dot.radius, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
 
     ctx.save();
-    ctx.globalAlpha = 0.18;
-    ctx.strokeStyle = '#214a70';
-    ctx.lineWidth = 1;
-    const gridOffset = (visualTime * 42) % 42;
-    for (let y = -42 + gridOffset; y < H + 42; y += 42) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(W, y);
-      ctx.stroke();
-    }
-    for (let x = 0; x <= W; x += 48) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, H);
-      ctx.stroke();
-    }
+    ctx.globalAlpha = 0.7;
+    ctx.fillStyle = rgba(PALETTE.ink, 0.72);
+    ctx.fillRect(23, 0, 3, H);
+    ctx.fillRect(W - 26, 0, 3, H);
+    ctx.fillStyle = rgba(PALETTE.red, 0.55);
+    ctx.fillRect(31, 0, 2, H);
+    ctx.fillStyle = rgba(PALETTE.blue, 0.55);
+    ctx.fillRect(W - 33, 0, 2, H);
     ctx.restore();
 
-    const floorGlow = ctx.createRadialGradient(W / 2, H + 40, 10, W / 2, H + 40, 310);
-    floorGlow.addColorStop(0, 'rgba(32,246,255,0.26)');
-    floorGlow.addColorStop(0.45, 'rgba(255,47,214,0.09)');
-    floorGlow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = floorGlow;
+    ctx.save();
+    ctx.fillStyle = rgba(PALETTE.paperDeep, 0.52);
+    ctx.fillRect(0, H - 104, W, 104);
+    clippedFill(() => ctx.rect(0, H - 104, W, 104), inkHatchPattern);
+    ctx.strokeStyle = rgba(PALETTE.ink, 0.72);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, H - 104);
+    ctx.lineTo(W, H - 104);
+    ctx.stroke();
+    ctx.restore();
+
+    if (!reducedMotion) {
+      ctx.save();
+      const bandY = ((visualTime * 18) % (H + 160)) - 80;
+      ctx.globalAlpha = 0.34;
+      ctx.translate(0, bandY);
+      ctx.rotate(-0.055);
+      ctx.fillStyle = redHatchPattern;
+      ctx.fillRect(-30, 0, W + 60, 22);
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = paperPattern;
     ctx.fillRect(0, 0, W, H);
+    ctx.restore();
   }
 
-  function obstacleColor(type) {
-    if (type === 'shard') return '#ffde59';
-    if (type === 'comet') return '#ff2fd6';
-    if (type === 'gate') return '#8d5bff';
-    return '#20f6ff';
+  function polygon(points) {
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i += 1) ctx.lineTo(points[i][0], points[i][1]);
+    ctx.closePath();
+  }
+
+  function fillAndStroke(fillStyle, strokeStyle, lineWidth) {
+    ctx.fillStyle = fillStyle;
+    ctx.fill();
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = lineWidth;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+  }
+
+  function drawOrb(obstacle) {
+    const r = obstacle.r;
+    ctx.rotate(obstacle.rotation * 0.22);
+
+    ctx.save();
+    ctx.translate(3.2, -2.2);
+    ctx.globalAlpha = 0.52;
+    ctx.fillStyle = PALETTE.blue;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    fillAndStroke(PALETTE.red, PALETTE.ink, 2.8);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 1, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.globalAlpha = 0.48;
+    ctx.fillStyle = inkDotPattern;
+    ctx.fillRect(-r, -r, r * 2, r * 2);
+    ctx.restore();
+
+    ctx.fillStyle = PALETTE.paper;
+    ctx.beginPath();
+    ctx.arc(r * 0.28, -r * 0.22, Math.max(2.5, r * 0.19), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
+
+  function drawShard(obstacle) {
+    const r = obstacle.r;
+    ctx.rotate(obstacle.rotation);
+    const points = [[0, -r * 1.42], [r * 1.02, r * 0.82], [-r * 0.92, r * 0.74]];
+
+    ctx.save();
+    ctx.translate(3, -2);
+    ctx.globalAlpha = 0.48;
+    polygon(points);
+    ctx.fillStyle = PALETTE.blue;
+    ctx.fill();
+    ctx.restore();
+
+    polygon(points);
+    fillAndStroke(PALETTE.red, PALETTE.ink, 2.7);
+
+    ctx.save();
+    polygon(points);
+    ctx.clip();
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = redHatchPattern;
+    ctx.fillRect(-r * 1.2, -r * 1.5, r * 2.4, r * 2.6);
+    ctx.restore();
+
+    ctx.fillStyle = PALETTE.yellow;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.55);
+    ctx.lineTo(r * 0.24, r * 0.18);
+    ctx.lineTo(-r * 0.24, r * 0.18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawComet(obstacle) {
+    const r = obstacle.r;
+    ctx.rotate(Core._private.clamp(obstacle.vx / 260, -0.34, 0.34));
+
+    ctx.save();
+    ctx.fillStyle = PALETTE.ink;
+    for (let i = 0; i < 3; i += 1) {
+      const width = r * (1.25 - i * 0.24);
+      const y = -r * (2.55 - i * 0.58);
+      ctx.globalAlpha = 0.72 - i * 0.14;
+      ctx.fillRect(-width / 2, y, width, r * 0.22);
+    }
+    ctx.fillStyle = PALETTE.red;
+    ctx.globalAlpha = 0.82;
+    ctx.fillRect(-r * 0.45, -r * 2.76, r * 0.9, r * 0.25);
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(2.6, -2);
+    ctx.globalAlpha = 0.48;
+    ctx.fillStyle = PALETTE.blue;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    polygon([[0, -r * 1.12], [r * 0.95, 0], [0, r * 1.12], [-r * 0.95, 0]]);
+    fillAndStroke(PALETTE.red, PALETTE.ink, 2.5);
+    ctx.fillStyle = PALETTE.paper;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.26, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawGate(obstacle) {
+    const r = obstacle.r;
+    ctx.rotate(obstacle.rotation * 0.12);
+
+    ctx.save();
+    ctx.translate(3, -2.4);
+    ctx.globalAlpha = 0.42;
+    ctx.fillStyle = PALETTE.red;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    fillAndStroke(PALETTE.yellow, PALETTE.ink, 3);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.rotate(-0.68);
+    ctx.fillStyle = PALETTE.red;
+    ctx.fillRect(-r * 1.2, -r * 0.3, r * 2.4, r * 0.6);
+    ctx.fillStyle = rgba(PALETTE.ink, 0.78);
+    ctx.fillRect(-r * 1.2, r * 0.38, r * 2.4, r * 0.12);
+    ctx.restore();
+
+    ctx.fillStyle = PALETTE.paper;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
   }
 
   function drawObstacle(obstacle) {
-    const color = obstacleColor(obstacle.type);
     ctx.save();
     ctx.translate(obstacle.x, obstacle.y);
-    ctx.rotate(obstacle.rotation);
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 2.2;
-
-    if (obstacle.type === 'shard') {
-      ctx.beginPath();
-      ctx.moveTo(0, -obstacle.r * 1.35);
-      ctx.lineTo(obstacle.r * 0.95, obstacle.r * 0.78);
-      ctx.lineTo(-obstacle.r * 0.95, obstacle.r * 0.78);
-      ctx.closePath();
-      ctx.globalAlpha = 0.2;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, -obstacle.r * 0.55);
-      ctx.lineTo(0, obstacle.r * 0.46);
-      ctx.stroke();
-    } else if (obstacle.type === 'comet') {
-      ctx.rotate(-obstacle.rotation);
-      const tail = obstacle.r * 2.8;
-      const tailGradient = ctx.createLinearGradient(0, -tail, 0, obstacle.r);
-      tailGradient.addColorStop(0, 'rgba(255,47,214,0)');
-      tailGradient.addColorStop(1, 'rgba(255,47,214,0.55)');
-      ctx.fillStyle = tailGradient;
-      ctx.beginPath();
-      ctx.moveTo(-obstacle.r * 0.7, 0);
-      ctx.lineTo(0, -tail);
-      ctx.lineTo(obstacle.r * 0.7, 0);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = color;
-      ctx.globalAlpha = 0.34;
-      ctx.beginPath();
-      ctx.arc(0, 0, obstacle.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#fff0fb';
-      ctx.beginPath();
-      ctx.arc(0, 0, obstacle.r * 0.72, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (obstacle.type === 'gate') {
-      ctx.beginPath();
-      for (let i = 0; i < 6; i += 1) {
-        const angle = (Math.PI / 3) * i;
-        const x = Math.cos(angle) * obstacle.r;
-        const y = Math.sin(angle) * obstacle.r;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.closePath();
-      ctx.globalAlpha = 0.23;
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.stroke();
-      ctx.rotate(-obstacle.rotation * 1.7);
-      ctx.globalAlpha = 0.8;
-      ctx.strokeRect(-obstacle.r * 0.42, -obstacle.r * 0.42, obstacle.r * 0.84, obstacle.r * 0.84);
-    } else {
-      ctx.globalAlpha = 0.24;
-      ctx.beginPath();
-      ctx.arc(0, 0, obstacle.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.beginPath();
-      ctx.arc(0, 0, obstacle.r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.globalAlpha = 0.9;
-      ctx.beginPath();
-      ctx.arc(0, 0, obstacle.r * 0.48, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
+    if (obstacle.type === 'shard') drawShard(obstacle);
+    else if (obstacle.type === 'comet') drawComet(obstacle);
+    else if (obstacle.type === 'gate') drawGate(obstacle);
+    else drawOrb(obstacle);
     ctx.restore();
   }
 
   function drawPlayer() {
     if (state.gameOver) return;
     const p = state.player;
-    const tilt = Core._private.clamp(p.vx / 620, -0.45, 0.45);
+    const speedRatio = Core._private.clamp(Math.abs(p.vx) / 520, 0, 1);
+    const tilt = Core._private.clamp(p.vx / 640, -0.48, 0.48);
+    const squashX = 1 + speedRatio * 0.18;
+    const squashY = 1 - speedRatio * 0.11;
+    const bob = reducedMotion ? 0 : Math.sin(visualTime * 10) * 1.2;
+    const body = [[0, -24], [17, 15], [5, 10], [0, 18], [-5, 10], [-17, 15]];
 
     ctx.save();
-    ctx.translate(p.x, p.y);
+    ctx.translate(p.x, p.y + bob);
     ctx.rotate(tilt);
-    ctx.shadowColor = '#20f6ff';
-    ctx.shadowBlur = 22;
+    ctx.scale(squashX, squashY);
 
-    const flame = 14 + Math.sin(visualTime * 34) * 4;
-    const flameGradient = ctx.createLinearGradient(0, 8, 0, 28 + flame);
-    flameGradient.addColorStop(0, 'rgba(32,246,255,0.85)');
-    flameGradient.addColorStop(0.45, 'rgba(255,47,214,0.42)');
-    flameGradient.addColorStop(1, 'rgba(255,47,214,0)');
-    ctx.fillStyle = flameGradient;
-    ctx.beginPath();
-    ctx.moveTo(-6, 10);
-    ctx.lineTo(0, 28 + flame);
-    ctx.lineTo(6, 10);
-    ctx.closePath();
+    ctx.save();
+    ctx.translate(3.4, -2.6);
+    ctx.globalAlpha = 0.62;
+    polygon(body);
+    ctx.fillStyle = PALETTE.blue;
     ctx.fill();
+    ctx.restore();
 
-    ctx.fillStyle = 'rgba(10, 23, 42, 0.95)';
-    ctx.strokeStyle = '#20f6ff';
-    ctx.lineWidth = 2.2;
+    polygon(body);
+    fillAndStroke(PALETTE.paper, PALETTE.ink, 3);
+
+    ctx.fillStyle = PALETTE.blue;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 1.7;
     ctx.beginPath();
-    ctx.moveTo(0, -19);
-    ctx.lineTo(14, 13);
-    ctx.lineTo(0, 7);
-    ctx.lineTo(-14, 13);
+    ctx.moveTo(0, -17);
+    ctx.lineTo(8, 9);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-8, 9);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#eefdff';
-    ctx.shadowBlur = 12;
+    ctx.fillStyle = PALETTE.red;
     ctx.beginPath();
-    ctx.arc(0, -4, 3.2, 0, Math.PI * 2);
+    ctx.moveTo(0, 7);
+    ctx.lineTo(4, 15);
+    ctx.lineTo(-4, 15);
+    ctx.closePath();
     ctx.fill();
+
+    ctx.fillStyle = PALETTE.paper;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, -5, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
     ctx.restore();
+  }
+
+  function drawSplatParticle(p, alpha) {
+    const points = [];
+    const count = 7;
+    for (let i = 0; i < count; i += 1) {
+      const angle = (Math.PI * 2 * i) / count;
+      const wobble = 0.66 + 0.34 * Math.abs(Math.sin(p.seed + i * 1.7));
+      points.push([Math.cos(angle) * p.size * wobble, Math.sin(angle) * p.size * wobble]);
+    }
+    ctx.globalAlpha = alpha;
+    polygon(points);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    if (p.size > 2.4) {
+      ctx.strokeStyle = rgba(PALETTE.ink, alpha * 0.75);
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+    }
   }
 
   function drawParticles() {
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
     for (const p of particles) {
-      const t = 1 - p.life / p.maxLife;
-      ctx.globalAlpha = Math.max(0, t);
-      ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 10;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * (0.35 + t), 0, Math.PI * 2);
-      ctx.fill();
+      const t = Math.max(0, 1 - p.life / p.maxLife);
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation);
+      if (p.kind === 'splat') {
+        drawSplatParticle(p, t);
+      } else if (p.kind === 'strip') {
+        ctx.globalAlpha = t;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size * 1.8, -p.size * 0.35, p.size * 3.6, p.size * 0.7);
+      } else {
+        ctx.globalAlpha = t;
+        polygon([[0, -p.size], [p.size * 0.9, p.size * 0.7], [-p.size * 0.9, p.size * 0.7]]);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      }
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -489,31 +821,69 @@
   function drawFloaters() {
     ctx.save();
     ctx.textAlign = 'center';
-    ctx.font = '900 22px system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.font = `900 22px ${DISPLAY_FONT}`;
     for (const f of floaters) {
-      const t = 1 - f.life / f.maxLife;
-      ctx.globalAlpha = Math.max(0, t);
+      const t = Math.max(0, 1 - f.life / f.maxLife);
+      ctx.globalAlpha = t * 0.55;
       ctx.fillStyle = f.color;
-      ctx.shadowColor = f.color;
-      ctx.shadowBlur = 12;
+      ctx.fillText(f.text, f.x + 2.5, f.y + 2);
+      ctx.globalAlpha = t;
+      ctx.fillStyle = PALETTE.ink;
       ctx.fillText(f.text, f.x, f.y);
     }
     ctx.restore();
   }
 
+  function drawCropMark(x, y, horizontal, vertical) {
+    ctx.beginPath();
+    ctx.moveTo(x - horizontal * 18, y);
+    ctx.lineTo(x - horizontal * 6, y);
+    ctx.moveTo(x, y - vertical * 18);
+    ctx.lineTo(x, y - vertical * 6);
+    ctx.stroke();
+  }
+
   function drawArenaFrame() {
     ctx.save();
-    ctx.lineWidth = 3;
-    const pulse = 0.55 + Math.sin(visualTime * 2.4) * 0.16;
-    ctx.strokeStyle = `rgba(32, 246, 255, ${pulse})`;
-    ctx.shadowColor = '#20f6ff';
-    ctx.shadowBlur = 16;
-    ctx.strokeRect(2, 2, W - 4, H - 4);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.strokeRect(7, 7, W - 14, H - 14);
 
-    const vignette = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.68);
-    vignette.addColorStop(0, 'rgba(0,0,0,0)');
-    vignette.addColorStop(1, 'rgba(0,0,0,0.46)');
-    ctx.fillStyle = vignette;
+    ctx.globalAlpha = 0.58;
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = PALETTE.red;
+    ctx.strokeRect(11.5, 11.5, W - 23, H - 23);
+    ctx.strokeStyle = PALETTE.blue;
+    ctx.strokeRect(4.5, 4.5, W - 9, H - 9);
+
+    ctx.globalAlpha = 0.85;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = PALETTE.ink;
+    drawCropMark(31, 31, -1, -1);
+    drawCropMark(W - 31, 31, 1, -1);
+    drawCropMark(31, H - 31, -1, 1);
+    drawCropMark(W - 31, H - 31, 1, 1);
+
+    ctx.globalAlpha = 0.78;
+    ctx.strokeStyle = PALETTE.ink;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(W - 48, H - 47, 11, 0, Math.PI * 2);
+    ctx.moveTo(W - 48, H - 61);
+    ctx.lineTo(W - 48, H - 33);
+    ctx.moveTo(W - 62, H - 47);
+    ctx.lineTo(W - 34, H - 47);
+    ctx.stroke();
+    ctx.fillStyle = PALETTE.red;
+    ctx.beginPath();
+    ctx.arc(W - 48, H - 47, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = paperPattern;
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
@@ -526,7 +896,7 @@
     let shakeX = 0;
     let shakeY = 0;
     if (!reducedMotion && trauma > 0) {
-      const amount = trauma * trauma * 15;
+      const amount = trauma * trauma * 11;
       shakeX = (Math.random() - 0.5) * amount;
       shakeY = (Math.random() - 0.5) * amount;
     }
@@ -551,8 +921,16 @@
     window.requestAnimationFrame(frame);
     const frameDt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
     lastTime = now;
-    visualTime += frameDt;
-    updateEffects(frameDt);
+
+    let effectDt = frameDt;
+    if (hitStop > 0) {
+      hitStop = Math.max(0, hitStop - frameDt);
+      effectDt = 0;
+      visualTime += frameDt * 0.08;
+    } else {
+      visualTime += frameDt;
+    }
+    updateEffects(effectDt);
 
     if (mode === 'playing') {
       accumulator += frameDt;
@@ -561,17 +939,22 @@
         handleCoreEvents();
         accumulator -= STEP;
 
-        if (!state.gameOver && Math.random() < 0.45) {
+        if (!state.gameOver && Math.random() < 0.42) {
           const p = state.player;
+          const roll = Math.random();
           particles.push({
-            x: p.x + (Math.random() - 0.5) * 7,
-            y: p.y + 14,
-            vx: (Math.random() - 0.5) * 24,
-            vy: 62 + Math.random() * 42,
+            x: p.x + (Math.random() - 0.5) * 8,
+            y: p.y + 17,
+            vx: (Math.random() - 0.5) * 26 - p.vx * 0.06,
+            vy: 60 + Math.random() * 46,
             life: 0,
-            maxLife: 0.22 + Math.random() * 0.16,
-            color: Math.random() < 0.7 ? '#20f6ff' : '#ff2fd6',
+            maxLife: 0.2 + Math.random() * 0.15,
+            color: roll < 0.62 ? PALETTE.blue : roll < 0.9 ? PALETTE.ink : PALETTE.red,
             size: 1.2 + Math.random() * 1.8,
+            rotation: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 7,
+            kind: roll < 0.68 ? 'strip' : 'chip',
+            seed: Math.random() * 100,
           });
         }
       }

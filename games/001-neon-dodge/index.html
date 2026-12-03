@@ -3,23 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070816">
-  <title>Neon Dodge | ネオンドッジ</title>
+  <meta name="theme-color" content="#f2e7d0">
+  <title>Ink Dodge | インクドッジ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="app" aria-label="ネオンドッジ">
+  <main class="app" aria-label="インクドッジ">
     <header class="hud" aria-live="polite">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true"></span>
-        <span>NEON DODGE</span>
+        <span class="brand-text">INK DODGE</span>
       </div>
       <div class="meters">
         <div class="meter">
           <span class="meter-label">スコア</span>
           <strong id="score">0</strong>
         </div>
-        <div class="meter">
+        <div class="meter meter-best">
           <span class="meter-label">ベスト</span>
           <strong id="best">0</strong>
         </div>
@@ -33,17 +36,23 @@
 
       <div id="overlay" class="overlay">
         <div class="overlay-panel">
-          <p class="eyebrow">反射神経アーケード</p>
-          <h1 id="overlayTitle">ネオンドッジ</h1>
+          <p class="eyebrow">RISO PRINT ARCADE</p>
+          <h1 id="overlayTitle" data-text="インクドッジ">インクドッジ</h1>
           <p id="overlayMessage" class="overlay-message">
-            落ちてくるネオンをかわして、できるだけ長く生き残ろう。
+            落ちてくるインクの型紙をかわして、できるだけ長く刷り続けよう。
           </p>
           <div id="resultLine" class="result-line" hidden>
-            <span>今回 <strong id="finalScore">0</strong></span>
-            <span>ベスト <strong id="finalBest">0</strong></span>
+            <div>
+              <span>今回</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div>
+              <span>ベスト</span>
+              <strong id="finalBest">0</strong>
+            </div>
           </div>
           <p id="newBestBadge" class="new-best" hidden>新記録！</p>
-          <button id="startButton" class="primary-button" type="button">スタート</button>
+          <button id="startButton" class="primary-button" type="button">印刷スタート</button>
           <div class="howto" aria-label="操作方法">
             <span><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd></span>
             <span>または画面をドラッグ</span>
