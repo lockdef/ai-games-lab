@@ -15,7 +15,7 @@ import { RGBELoader } from '../../shared/vendor/addons/loaders/RGBELoader.js';
 import { RULES, sample, toWorld } from './game-core.js';
 import { mergeVertices } from '../../shared/vendor/addons/utils/BufferGeometryUtils.js';
 import { Batch, UVBatch, isBlocked } from './props.js';
-import { buildTrackside, markStartZone } from './trackside.js';
+import { buildTrackside, markStartZone, buildStartDecals } from './trackside.js';
 import { planLandmarks, buildLandmarks } from './landmarks.js';
 
 const TEX = new URL('./tex/', import.meta.url).href;
@@ -237,7 +237,7 @@ export async function buildWorld(scene, track, tier) {
     });
     for (const m of [tm, lm]) { m.castShadow = true; m.receiveShadow = true; out.group.add(m); }
   }
-  // ---- billboards (Krita-painted signage) and the chequered start line
+  // ---- billboards (Krita-painted signage) and the start/finish paint
   {
     const mkSign = (map, s, side, w = 9, h = 4.5) => {
       const c = toWorld(track, s, side * (W + 4));
@@ -252,30 +252,24 @@ export async function buildWorld(scene, track, tier) {
       g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); out.group.add(g);
     };
     BILLBOARDS.forEach(([s, side], i) => mkSign(i % 2 ? billR : billS, s, side));
-    // the start/finish gantry is built by trackside.js (start lights, banner, grandstands)
-    const c = toWorld(track, 2, 0);
-    // chequered start line
-    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 32; const x2 = cv.getContext('2d');
-    for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { x2.fillStyle = (i + j) % 2 ? '#111' : '#f5f5f5'; x2.fillRect(i * 16, j * 16, 16, 16); }
-    const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace;
-    const line = new THREE.Mesh(new THREE.PlaneGeometry(2 * W, 1.6), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
-    line.rotation.x = -Math.PI / 2; line.rotation.z = c.th + Math.PI / 2; line.position.set(c.x, c.y + 0.02, c.z); line.receiveShadow = true; out.group.add(line);
+    // the start/finish gantry is built by trackside.js (start lights, banner, grandstands); the chequered line, the white
+    // start line and the grid slots are one decal mesh from there too
+    out.group.add(buildStartDecals(track));
   }
-  // ---- circuit dressing + landmarks: 1 static props mesh, 1 animated mesh (flags, crowd), 1 banner mesh
-  const props = new Batch(), anim = new Batch(3), banners = new UVBatch();
+  // ---- circuit dressing + landmarks: 1 static props mesh, 1 animated mesh (flags), 1 banner mesh, 1 crowd (crowd.js)
+  const props = new Batch(), anim = new Batch(2), banners = new UVBatch();
   const ts = buildTrackside(out.group, props, anim, banners, ctx);
   const marks = buildLandmarks(out.group, props, lmPlan, ctx);
   {
     const pm = new THREE.Mesh(props.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.04, envMapIntensity: 0.85 }));
     pm.castShadow = true; pm.receiveShadow = true; out.group.add(pm);
-    // flags wave along their normal (weight grows toward the free edge), the crowd bobs harder when uCheer rises
+    // flags wave along their normal (weight grows toward the free edge)
     const am = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
     am.onBeforeCompile = sh => {
-      sh.uniforms.uTime = animU.uTime; sh.uniforms.uCheer = animU.uCheer;
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aAnim;\nuniform float uTime;\nuniform float uCheer;')
+      sh.uniforms.uTime = animU.uTime;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aAnim;\nuniform float uTime;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
-        transformed += objectNormal * (aAnim.x * 0.16 * sin(uTime * 7.0 + aAnim.z + aAnim.x * 3.4));
-        transformed.y += aAnim.y * uCheer * 0.11 * abs(sin(uTime * 6.0 + aAnim.z));`);
+        transformed += objectNormal * (aAnim.x * 0.16 * sin(uTime * 7.0 + aAnim.y + aAnim.x * 3.4));`);
     };
     const an = new THREE.Mesh(anim.build(), am); an.receiveShadow = true; out.group.add(an);
     const bn = new THREE.Mesh(banners.build(), new THREE.MeshStandardMaterial({ map: barA, roughness: 0.55, metalness: 0, envMapIntensity: 0.8 }));

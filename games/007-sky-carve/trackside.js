@@ -5,16 +5,18 @@
 //    you around corners (Vector Unit "Making Tracks")
 //  * flag poles on the barrier top every 16 m: close reference geometry with a steady rhythm sells speed (gamedesign.gg
 //    "Racing game design"); palms in a verge band that rises above the deck; density in bands from verge to horizon
-//  * start/finish: gantry with start lights, two grandstands with a seated crowd, banner boards on the stand fronts
-// Flat-coloured pieces go into the shared props batch (one draw call), flags + crowd into one animated batch, banner
-// faces reuse the Krita-painted barrier artwork, so the typography stays the hand-made one (no canvas text).
+//  * start/finish: gantry with start lights, two grandstands with a seated crowd (crowd.js), banner boards on the stand
+//    fronts, and the start line + grid slots + chequered line as one decal mesh (buildStartDecals)
+// Flat-coloured pieces go into the shared props batch (one draw call), flags into one animated batch, banner faces reuse
+// the Krita-painted barrier artwork, so the typography stays the hand-made one (no canvas text).
 import * as THREE from 'three';
 import { RULES, sample, toWorld } from './game-core.js';
 import { PAL, UP, col, nonIndexed, boxLocal, isBlocked, rng } from './props.js';
+import { buildCrowd } from './crowd.js';
 
 const W = RULES.halfWidth;
 const BAR_TILE = 4.4 / 1.05; // barrier artwork: one tile per 4.4 m on a 1.05 m wall → banners keep that aspect
-const GANTRY_S = 2;           // the chequered line (world.js)
+const GANTRY_S = 2;           // the chequered line (buildStartDecals) under the gantry
 const MOD = 8.8;              // grandstand module = exactly two banner tiles, so the boards tile without seams
 const STAND = { left: [-44, 9], right: [-17.6, 7] }; // [first s, modules]; left = infield side of the start straight
 
@@ -56,15 +58,17 @@ export function markStartZone(track, occ) {
  * Builds the circuit dressing into the shared batches.
  * @param {THREE.Group} group  scene group for the few objects that need their own mesh (start lights)
  * @param {import('./props.js').Batch} P  static props batch (vertex colours)
- * @param {import('./props.js').Batch} A  animated batch (aAnim = [flag wave weight, crowd bob weight, phase])
+ * @param {import('./props.js').Batch} A  animated batch (aAnim = [flag wave weight, phase])
  * @param {import('./props.js').UVBatch} BN banner faces textured with the barrier artwork
  * @param {object} ctx  { track, tier, terrainH, occ, trackDist, billboards, animU }
  */
 export function buildTrackside(group, P, A, BN, ctx) {
   const { track, terrainH, occ, trackDist, billboards } = ctx;
   const L = track.length, R = rng(7);
-  const DENS = { HIGH: { palms: 140, crowd: 0.85, fronds: 8 }, MEDIUM: { palms: 90, crowd: 0.5, fronds: 7 }, LOW: { palms: 45, crowd: 0.22, fronds: 6 } }[ctx.tier.name]
-    || { palms: 90, crowd: 0.5, fronds: 7 };
+  // crowd = share of the 1,792 seats taken (one quad per person, so fill rate, not triangles, sets the tier);
+  // boxCrowd = the share the shared PRNG was drawn with for the seats before (see the grandstand loop)
+  const DENS = { HIGH: { palms: 140, crowd: 0.92, boxCrowd: 0.85, fronds: 8 }, MEDIUM: { palms: 90, crowd: 0.78, boxCrowd: 0.5, fronds: 7 }, LOW: { palms: 45, crowd: 0.55, boxCrowd: 0.22, fronds: 6 } }[ctx.tier.name]
+    || { palms: 90, crowd: 0.78, boxCrowd: 0.5, fronds: 7 };
   const cINK = col(PAL.ink), cOR = col(PAL.orange), cPA = col(PAL.paper);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), V = new THREE.Vector3();
   const DOWN = new THREE.Vector3(0, -1, 0);
@@ -156,7 +160,7 @@ export function buildTrackside(group, P, A, BN, ctx) {
       const dir = wind.clone(), k = dir.dot(inward); if (k > 0) dir.addScaledVector(inward, -2 * k);
       const top = new THREE.Vector3(p.x, y0 + 3.95, p.z), fl = 1.3, fh = 0.82, ph = R() * 6.28, fc = FLAG[fi++ % 3];
       const nrm = new THREE.Vector3().crossVectors(dir, UP).normalize();
-      const ext = v => [Math.min(1, Math.hypot(v.x - top.x, v.z - top.z) / fl), 0, ph];
+      const ext = v => [Math.min(1, Math.hypot(v.x - top.x, v.z - top.z) / fl), ph];
       for (let j = 0; j < 4; j++) {
         const a0 = top.clone().addScaledVector(dir, fl * j / 4), a1 = top.clone().addScaledVector(dir, fl * (j + 1) / 4);
         A.quad(a0.clone().setY(top.y - fh), a1.clone().setY(top.y - fh), a1, a0, fc, ext, nrm);
@@ -192,12 +196,11 @@ export function buildTrackside(group, P, A, BN, ctx) {
     group.add(lamps);
   }
 
-  // ---- grandstands: stepped concrete, cantilever roof with an orange fascia, banner boards, seated crowd
+  // ---- grandstands: stepped concrete, cantilever roof with an orange fascia, banner boards, seated crowd (crowd.js)
   {
-    const SHIRT = [cOR, cOR, cOR, cPA, cPA, cINK, col(PAL.gold), col('#5d7fa6'), col('#8e99a6'), col('#3f6f8f')];
-    const SKIN = [col('#f1c9a5'), col('#d9a77f'), col('#a8714f')];
     const STEP_A = col('#e4e0d6'), STEP_B = col('#cdc9bf'), WALL = col('#d6d2c8');
     const ROWS = 8, SEATS = 14, slope = Math.atan2(6.25 - 5.7, 16.95 - 9.3);
+    const RC = rng(13), seats = [];
     for (const [side, [s0, nMod]] of [[1, STAND.left], [-1, STAND.right]]) for (let i = 0; i < nMod; i++) {
       const f = frameAt(track, s0 + (i + 0.5) * MOD);
       const outward = side > 0 ? f.r.clone().negate() : f.r.clone(), along = new THREE.Vector3().crossVectors(UP, outward);
@@ -218,15 +221,15 @@ export function buildTrackside(group, P, A, BN, ctx) {
         BN.quad(L3(m, 4.4, -0.8, 9.735), L3(m, -4.4, -0.8, 9.735), L3(m, -4.4, 0.25, 9.735), L3(m, 4.4, 0.25, 9.735), [0, 0], [2, 0], [2, 1], [0, 1], n);
       }
       for (let r = 0; r < ROWS; r++) for (let j = 0; j < SEATS; j++) {
-        if (R() > DENS.crowd) continue;
-        const x = -4.1 + j * (8.2 / (SEATS - 1)) + (R() - 0.5) * 0.12, y = -0.55 + 0.42 * r, z = 10.05 + 0.82 * r + 0.46;
-        const shirt = SHIRT[(R() * SHIRT.length) | 0], skin = SKIN[(R() * SKIN.length) | 0], ext = [0, 1, R() * 6.28];
-        const bw = 0.4 + R() * 0.08, bh = 0.52 + R() * 0.1;
-        boxLocal(A, m, x - bw / 2, x + bw / 2, y, y + bh, z - 0.15, z + 0.15, shirt, ext);
-        boxLocal(A, m, x - 0.12, x + 0.12, y + bh + 0.02, y + bh + 0.27, z - 0.13, z + 0.11, skin, ext);
-        if (R() < 0.28) for (const sx of [-1, 1]) { const ax = x + sx * (bw / 2 + 0.03); boxLocal(A, m, ax - 0.05, ax + 0.05, y + bh - 0.05, y + bh + 0.4, z - 0.05, z + 0.05, shirt, ext); }
+        // the palms below draw from the shared PRNG R; it advances here exactly as when the seats were filled with box
+        // people (1 number per seat, 7 more per taken seat), so the approved palm layout stays where it is
+        if (R() <= DENS.boxCrowd) for (let q = 0; q < 7; q++) R();
+        if (RC() > DENS.crowd) continue;
+        const x = -4.1 + j * (8.2 / (SEATS - 1)) + (RC() - 0.5) * 0.1, z = 10.05 + 0.82 * r + 0.46 + (RC() - 0.5) * 0.08;
+        seats.push({ p: L3(m, x, -0.55 + 0.42 * r, z), side, mod: i });
       }
     }
+    buildCrowd(group, seats, ctx);
   }
 
   // ---- palms: a verge band 12–19 m from the centreline (crowns rise past the barrier) and a sparser band behind
@@ -297,4 +300,75 @@ export function buildTrackside(group, P, A, BN, ctx) {
       else setLamps('off', 0, OFF);
     },
   };
+}
+
+/**
+ * Start line, grid slots and the chequered line as ONE decal mesh 2 cm over the deck with polygonOffset: grid and
+ * start/finish paint are decal meshes laid over the road, not part of the tiling albedo (PiBoSo track creation guide;
+ * Assetto Corsa track modding). White paint marks the start line and the grid positions (FIA Appendix O; FIM circuit
+ * standards 4.11), here in paper and widened from 10 cm to 20–30 cm so the lines still read from the grid camera 10 m
+ * back. Slots take the F1 shape — a forward line and two box lines, open at the back, 2.7 m wide — in rows of three
+ * because the rider starts on the centreline, rows 8 m apart. Wear: pores, chips and scuffs are cut out of the paint by
+ * the alpha test, so the asphalt shows through. The chequered line keeps its pattern, size and material settings.
+ * @param {object} track
+ * @returns {THREE.Mesh}
+ */
+export function buildStartDecals(track) {
+  const R = rng(17);
+  // canvas rows 0–31: the chequer (16 × 2 squares); 32–47: its second row again (bleed guard); 48–255: worn paper paint
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256; const g = cv.getContext('2d');
+  for (let i = 0; i < 16; i++) for (let j = 0; j < 3; j++) { g.fillStyle = (i + Math.min(j, 1)) % 2 ? '#111' : '#f5f5f5'; g.fillRect(i * 16, j * 16, 16, 16); }
+  g.fillStyle = PAL.paper; g.fillRect(0, 48, 256, 208);
+  g.globalCompositeOperation = 'destination-out';
+  for (let q = 0; q < 1700; q++) { const sz = R() < 0.8 ? 1 : 2; g.fillRect(Math.floor(R() * 256), 52 + Math.floor(R() * 200), sz, sz); } // pores
+  for (let q = 0; q < 50; q++) { // chips
+    const cx = R() * 256, cy = 58 + R() * 188, r = 1.5 + R() * 4, nv = 5 + Math.floor(R() * 3);
+    g.beginPath();
+    for (let v = 0; v < nv; v++) { const a = v / nv * Math.PI * 2, rr = r * (0.5 + R() * 0.7); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.7); }
+    g.closePath(); g.fill();
+  }
+  for (let q = 0; q < 12; q++) g.fillRect(R() * 226, 54 + R() * 196, 10 + R() * 30, R() < 0.3 ? 2 : 1); // scuffs along u = along travel
+  g.globalCompositeOperation = 'source-over';
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+
+  const pos = [], uv = [], e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  const at = (s, d) => { const w = toWorld(track, s, d); return new THREE.Vector3(w.x, w.y + 0.02, w.z); };
+  const tri = (p, t) => { // every face looks up
+    e1.subVectors(p[1], p[0]); e2.subVectors(p[2], p[0]);
+    for (const k of e1.cross(e2).y < 0 ? [0, 2, 1] : [0, 1, 2]) { pos.push(p[k].x, p[k].y, p[k].z); uv.push(t[k][0], t[k][1]); }
+  };
+  // quad over s0..s1 (along) × dl..dr (left > right), uvs at (s0,dl) (s0,dr) (s1,dr) (s1,dl)
+  const quad = (s0, s1, dl, dr, ta, tb, tc, td) => {
+    const a = at(s0, dl), b = at(s0, dr), c = at(s1, dr), d = at(s1, dl);
+    tri([a, b, c], [ta, tb, tc]); tri([a, c, d], [ta, tc, td]);
+  };
+  // each paint stripe samples its own window of the worn swatch at 64 px/m, u along s, so the scuffs run with travel
+  const SW = 64 / 256, U0 = 4 / 256, U1 = 252 / 256, V0 = 1 - 250 / 256, V1 = 1 - 54 / 256;
+  const paint = (s0, s1, dl, dr) => {
+    const lu = (s1 - s0) * SW, lv = (dl - dr) * SW, u = U0 + R() * (U1 - U0 - lu), v = V0 + R() * (V1 - V0 - lv);
+    quad(s0, s1, dl, dr, [u, v + lv], [u, v], [u + lu, v], [u + lu, v + lv]);
+  };
+  // chequered line: 2W × 1.6 m centred on s = 2 (GANTRY_S), u = 0 on the right edge; two pieces follow the deck height
+  const cs = s => 1 - (s - (GANTRY_S - 0.8)) / 1.6 * 0.125;
+  for (const [s0, s1] of [[GANTRY_S - 0.8, GANTRY_S], [GANTRY_S, GANTRY_S + 0.8]]) quad(s0, s1, W, -W, [1, cs(s0)], [0, cs(s0)], [0, cs(s1)], [1, cs(s1)]);
+  // start line: 30 cm across the full width, just ahead of the board's nose (s = 0.78) and 10 cm short of the chequer
+  const SL = [GANTRY_S - 1.2, GANTRY_S - 0.9];
+  for (let k = 0; k < 6; k++) { const dl = 6.84 - k * 2.28; paint(SL[0], SL[1], dl, dl - 2.28); }
+  // grid slots: 2.7 m wide, 20 cm lines, box lines 1.9 m long; row 0 uses the start line as its forward line
+  const HALF = 1.35, LINE = 0.2, BOX = 1.9;
+  for (let row = 0; row < 3; row++) {
+    const fr = row ? SL[1] - LINE - 8 * row : SL[0]; // rear edge of the slot's forward line
+    for (const dc of [4, 0, -4]) {
+      if (row) paint(fr, fr + LINE, dc + HALF, dc - HALF);
+      paint(fr - BOX, fr, dc + HALF, dc + HALF - LINE);
+      paint(fr - BOX, fr, dc - HALF + LINE, dc - HALF);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }));
+  mesh.receiveShadow = true;
+  return mesh;
 }

@@ -45,6 +45,12 @@ Milfy（©有坂みと）のモデルは `/private-assets` から実行時に読
 - スピード表現: 3D の風の筋、画面外周の放射ブラー、ブースト軌跡（`speedfx.js`）。リザルトは回り込むカメラ。
 - 詳しくは `knowledge/visual/racing-trackside-and-speed.md`、`knowledge/design/ghost-rival-time-attack.md`。
 
+## v4: 路面と観客（Opus 主導）
+- 路面: 黄色の破線をなくし、サーキットと同じ縁の白線（20cm）＋インクの路肩帯にした。アスファルトはひびと補修跡を消して一段暗く。中央に走行ラインの薄い帯、タイヤ痕は少しだけ。Krita＋kritapilot で描き直して KTX2 に変換（`tex/track_*.ktx2`）。
+- スタートライン＋グリッド枠（F1形、3列×3段）をデカールで追加（`trackside.js` `buildStartDecals`）。
+- 観客: 箱の人をやめ、カメラを向く切り抜き人形にした（`crowd.js`、描画1回、色はパレットのみ、応援で腕を上げて跳ねる）。LOW の描画は76回。
+- 詳しくは `knowledge/visual/circuit-road-and-crowd.md`。
+
 ## 画質ティアと実測（MacBook Pro M2 Max、headless Chrome＋ANGLE Metal、1280×720、vsync オフ、8秒平均）
 | ティア | DPR | fps | 平均 ms | p95 ms | draw calls | 三角形 |
 |---|---|---|---|---|---|---|
