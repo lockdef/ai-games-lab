@@ -503,9 +503,13 @@ function updateHud() {
 const perfWin = []; let fps = 0, frameMs = 0, cpuMs = 0, lastDowngrade = 0, calls = 0, tris = 0;
 let pixelReq = null;
 let acc = 0, last = performance.now(), simT = 0;
+// ?record=<fps>: deterministic video capture. The page runs no loop of its own; a capture script calls __rec.step()
+// once per output frame (fixed dt), so the video is smooth however slow the renderer is. Timers and CSS animations
+// follow the same virtual clock, and sound calls are logged (headless capture has no WebAudio) for an offline mixdown.
+const REC = Number(Q.get('record')) || 0; let recSkip = false;
 const bench = { on: Q.get('bench') === '1', frames: [], start: 0, result: null, warm: Number(Q.get('warm') || 3000), dur: Number(Q.get('dur') || 8000) };
 function frame(now) {
-  requestAnimationFrame(frame);
+  if (!REC) requestAnimationFrame(frame);
   const dtReal = Math.min(0.1, (now - last) / 1000); last = now;
   if (!ready) return;
   const c0 = performance.now();
@@ -524,7 +528,7 @@ function frame(now) {
   audio.drive(Math.min(1, game.p.speed / RULES.boostSpeed), game.p.drift ? game.p.tier : -1, state === 'play' && game.phase === 'race');
   updateHud();
   renderer.info.reset();
-  composer.render(dtReal);
+  if (!recSkip) composer.render(dtReal);
   calls = renderer.info.render.calls; tris = renderer.info.render.triangles;
   if (pixelReq) { const r = pixelReq; pixelReq = null; r(readPixels()); }
   cpuMs = performance.now() - c0;
@@ -559,6 +563,26 @@ window.__game = {
   get bench() { return bench.result; }, get gl() { return glInfo; }, programs: () => renderer.info.programs?.length || 0,
   samplePixels: () => new Promise(r => { pixelReq = r; }), start, setQuality,
 };
+if (REC) {
+  let vnow = 0, vt = 0; const timers = [], alog = [];
+  window.__rec = {
+    begin() {
+      vnow = last = performance.now();
+      window.setTimeout = (fn, ms = 0) => { timers.push({ at: vt + ms / 1000, fn }); return 0; };
+      for (const k of ['play', 'scene', 'drive']) audio[k] = (...a) => { alog.push([+vt.toFixed(4), k, ...a]); };
+      alog.push([0, 'scene', state === 'title' ? 'title' : 'race']);
+    },
+    step(render = true) {
+      recSkip = !render; const dt = 1 / REC; vt += dt; vnow += 1000 * dt;
+      for (const a of document.getAnimations()) { a.pause(); a.currentTime = (a.currentTime || 0) + 1000 * dt; }
+      frame(vnow);
+      for (let i = 0; i < timers.length; i++) if (timers[i].at <= vt) { const f = timers.splice(i--, 1)[0].fn; f(); }
+      return { t: vt, state, phase: game.phase, over: game.over };
+    },
+    start: () => start(),
+    get audioLog() { return alog; },
+  };
+}
 (async function boot() {
   const bar = $('loadbar').querySelector('i'), txt = $('loadtxt');
   const setP = (f, msg) => { bar.style.width = Math.round(f * 100) + '%'; if (msg) txt.textContent = msg; };
@@ -587,4 +611,4 @@ window.__game = {
     if (warp && state === 'play') { for (let i = 0; i < warp * 60; i++) { step(game, botInput(game)); record(rec, game); const ev = drainEvents(game); if (ev.some(e => e.type === 'finish')) { handleEvents(ev); break; } } $('count').classList.add('hidden'); camInit = true; }
   } catch (e) { console.error(e); showErr('読み込みに失敗しました: ' + (e?.message || e)); }
 })();
-requestAnimationFrame(frame);
+if (!REC) requestAnimationFrame(frame);
