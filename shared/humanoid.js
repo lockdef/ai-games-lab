@@ -172,7 +172,7 @@ export class Humanoid {
   }
   clearExpressions() { for (const k of Object.keys(this._exprTarget)) if (k !== 'blink') this._exprTarget[k] = 0; }
   /** play an expression for `sec` seconds then fade out */
-  emote(name, sec = 1.5) { this.clearExpressions(); this.setExpression(name, 1); this._emote = { name, t: sec }; }
+  emote(name, sec = 1.5) { this.clearExpressions(); this.setExpression(name, 1); this._emote = { name: EXPR_ALIAS[name.toLowerCase()] ?? name, t: sec }; } // store the resolved name so the fade-out clears the same key
   setAutoBlink(on) { this.autoBlink = on; }
   /** world-space point to look at (null = straight ahead). Needs a VRM with look-at / eye bones. */
   lookAt(v3) {

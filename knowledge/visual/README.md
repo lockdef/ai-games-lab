@@ -19,6 +19,8 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [Blender→glTF 工業ハードサーフェス](blender-gltf-hardsurface.md) | ローポリ工業プロップ（パレット＋頂点チャンネル） | 004 DEPOT RESTORE | Darren McNerney, Aaron Van de Weijenberg, Grant Abbitt |
 | [three.js パフォーマンス改善手順](threejs-performance.md) | 汎用（見た目を変えずに軽くする） | 004 DEPOT RESTORE | Utsubo 100 tips, Discover three.js, MDN, three.js manual, Dimensa |
 | [VRMアバター（three-vrm）軽量化と運用](vrm-avatar-threejs.md) | 汎用（VRM人型キャラを載せる） | Milfy 人型アセット | three-vrm docs, Zenn halby24, SceneOpt, glTF Transform, Quaternius CC0 |
+| [セル調キャラ×やわらかい背景](anime-cel-character-painted-world.md) | アニメVRM＋輪郭なしの低彩度背景・青い影・球面法線の樹冠 | 005 バズさんぽ | Painting Pro Guide, Visual Sandbox, CLIP STUDIO TIPS, Inasa Fujio, ghibli-threejs |
+| [三人称キャラ操作（three.js）](third-person-controller-threejs.md) | 汎用（カメラ追従・入力・ジャンプの手触り） | 005 バズさんぽ | awesome-gamedev-agent-skills, abratabia, Shane Brumback, orangeduck |
 
 ## 共通の禁止事項（AIスロップの典型）
 紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。

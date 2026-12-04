@@ -10,6 +10,7 @@
 2. [灯籠ながし / Lantern Drift](games/002-lantern-drift/) — three.js の3Dピクセルアート（t3ssel8r / David Holland 系の手法）。AI試遊ループも適用
 3. [切り絵くずし / Kirie Breaker](games/003-kirie-breaker/) — three.js の切り絵シャドーボックス（紙の積層＋影）のブロックくずし。技術記事 vol.2「Agent Skillsでゲーム開発エージェントを専門家にする」の ④ Juice Skills（SKILL.md → ワンコール演出API）を適用
 4. [搬送ライン復旧 / DEPOT RESTORE](games/004-depot-restore/) — Blender で YouTube チュートリアル準拠にモデリングした工業プロップ18点（glTF）× three.js の終末地（Arknights: Endfield）風トゥーン。2階調＋青寄りの影・背面リム・反転ハル輪郭・ベイクAO
+5. [ミルフィのバズさんぽ](games/005-buzz-stroll/) — 人型アバター Milfy（©有坂みと、VRM・tailnet内配信のみ）が主役の三人称3D。いいねを集めて映えスポットで投稿、二段ジャンプで炎上くんをかわす。記事 vol.2 ② の Agent Skills 集の platformer / camera / game-feel 手順書を適用、セル調キャラ×輪郭なしの柔らかい背景
 
 GitHub Pages でのプレイURL:
 

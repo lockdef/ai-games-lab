@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ミルフィのバズさんぽ</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../../shared/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- title -->
+<section id="title" class="screen">
+  <div class="title-block">
+    <p class="kicker">ミルフィの</p>
+    <h1 class="logo">バズ<span>さんぽ</span></h1>
+    <p class="lead">夕方の公園で <b>いいね♥</b> を集めて、<br><b>映えスポット</b> で投稿しよう。<br>炎上くんには気をつけて。</p>
+    <dl class="keys">
+      <dt>WASD / 矢印</dt><dd>歩く（カメラの向き基準）</dd>
+      <dt>SPACE</dt><dd>ジャンプ・空中でもう一回</dd>
+      <dt>Q / E・ドラッグ</dt><dd>カメラを回す</dd>
+      <dt>M</dt><dd>音のオン/オフ</dd>
+    </dl>
+    <div id="loadbar"><i></i><span id="loadtxt">ミルフィを呼んでいます…</span></div>
+    <button id="startBtn" class="big-btn" disabled>SPACE / タップでスタート</button>
+  </div>
+</section>
+
+<!-- in-game HUD -->
+<section id="hud" class="hidden">
+  <div class="profile">
+    <div class="ava" aria-hidden="true"><i></i></div>
+    <div>
+      <div class="handle">ミルフィ <small>@milfy_kuma</small></div>
+      <div class="likes"><span class="h">♥</span><b id="likes">0</b><small>いいね</small></div>
+    </div>
+  </div>
+  <div class="timer"><span id="time">2:30</span></div>
+  <div class="draft">
+    <div class="draft-top"><small>下書きのいいね</small><b id="stock">0</b></div>
+    <div class="draft-bot"><span id="mult">投稿で ×1.0</span><span id="combo" class="chip off">連続 0</span></div>
+  </div>
+  <div id="spotTag" class="spot-tag"><b>映え</b><span id="spotName">噴水前</span><em id="spotTime">14</em></div>
+  <div id="toasts"></div>
+  <div class="hint">SPACE 2回で二段ジャンプ ・ 高い♥は3、金の♥は10 ・ <span id="muteLbl">M 音あり</span></div>
+</section>
+
+<!-- result -->
+<section id="result" class="screen hidden">
+  <div class="card">
+    <p class="kicker">きょうの投稿まとめ</p>
+    <div class="stamp"><span id="rankId">B</span></div>
+    <h2 id="rankTitle">プチバズ</h2>
+    <p id="rankLine" class="rank-line"></p>
+    <ul class="stats">
+      <li><span>総いいね</span><b id="rLikes">0</b></li>
+      <li><span>投稿</span><b id="rPosts">0</b></li>
+      <li><span>最大連続</span><b id="rCombo">0</b></li>
+      <li><span>ベスト投稿</span><b id="rBest">0</b></li>
+      <li><span>拾った♥</span><b id="rHearts">0</b></li>
+      <li><span>炎上</span><b id="rHits">0</b></li>
+    </ul>
+    <button id="againBtn" class="big-btn">SPACE / タップでもう一回</button>
+  </div>
+</section>
+
+<div id="flash"></div>
+<div id="pops"></div>
+<div id="touch" class="hidden"><div id="stick"><i></i></div><button id="jumpBtn">ジャンプ</button></div>
+<div id="credit">©有坂みと (Milfy) ・ SFX: lumina-sfx</div>
+<div id="err" class="hidden"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
