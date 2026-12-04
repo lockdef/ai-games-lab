@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>切り絵くずし / KIRIE BREAKER</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Shippori+Mincho+B1:wght@700;800&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="切り絵くずしの遊び画面"></canvas>
+
+  <div id="hud" class="hidden" aria-live="polite">
+    <div class="paperTag"><span>得点</span><strong id="scoreValue">0</strong></div>
+    <div class="paperTag"><span>連鎖</span><strong id="comboValue">0</strong></div>
+    <div class="paperTag"><span>残り灯</span><strong id="livesValue">3</strong></div>
+    <div class="paperTag"><span>面</span><strong id="stageValue">1</strong></div>
+  </div>
+
+  <div id="cornerControls">
+    <button id="juiceButton" class="smallTag" type="button">演出</button>
+    <button id="muteButton" class="smallTag" type="button">音 入</button>
+  </div>
+
+  <aside id="juicePanel" class="hidden" aria-label="演出スイッチ">
+    <h2>演出スイッチ <span>J</span></h2>
+    <label><input type="checkbox" data-juice="hitStop" checked> ヒットストップ</label>
+    <label><input type="checkbox" data-juice="shake" checked> 画面揺れ <small>揺れOFF可</small></label>
+    <label><input type="checkbox" data-juice="flash" checked> 逆光フラッシュ <small>フラッシュOFF可</small></label>
+    <label><input type="checkbox" data-juice="spring" checked> ばね</label>
+    <label><input type="checkbox" data-juice="particles" checked> 紙片</label>
+    <label><input type="checkbox" data-juice="sfx" checked> 効果音</label>
+    <label><input type="checkbox" data-juice="floatText" checked> 飛び文字</label>
+    <label class="sliderRow">強度 <input id="intensitySlider" type="range" min="0" max="1" step="0.05" value="0.9"><b id="intensityValue">90%</b></label>
+    <div class="panelButtons">
+      <button id="allOffButton" type="button">すべてOFF</button>
+      <button id="resetJuiceButton" type="button">標準に戻す</button>
+    </div>
+  </aside>
+
+  <div id="stageMessage" class="hidden">一面目</div>
+
+  <section id="titleScreen" class="screen">
+    <div class="titleCard">
+      <div class="seal">灯</div>
+      <h1 aria-label="切り絵くずし">
+        <span>切</span><span>り</span><span>絵</span><span>く</span><span>ず</span><span>し</span>
+      </h1>
+      <div class="latin">KIRIE BREAKER</div>
+      <p class="lead">雪の村の窓を、月の玉でひとつずつ灯していく紙彫灯のブロックくずし。</p>
+      <p class="controls">← → / A D：移動　Space：発射<br>マウス・指：ドラッグで移動　J：演出スイッチ</p>
+      <button id="startButton" class="cutButton" type="button">はじめる</button>
+      <div class="bestLine">最高得点 <b id="titleBest">0</b></div>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen hidden">
+    <div class="resultCard">
+      <div id="recordSeal" class="seal hidden">新</div>
+      <h2>結果</h2>
+      <dl>
+        <div><dt>得点</dt><dd id="finalScore">0</dd></div>
+        <div><dt>最高得点</dt><dd id="bestScore">0</dd></div>
+        <div><dt>灯した窓</dt><dd id="litWindows">0</dd></div>
+        <div><dt>最大連鎖</dt><dd id="maxCombo">0</dd></div>
+      </dl>
+      <div class="resultButtons">
+        <button id="retryButton" class="cutButton" type="button">もう一度</button>
+        <button id="titleButton" class="cutButton quiet" type="button">タイトルへ</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -13,6 +13,8 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [リソグラフ印刷風](risograph-halftone.md) | リソグラフ/zine | 001 Ink Dodge | devanshu.in, helios risograph |
 | [LUTカラーグレーディング](color-grading-lut.md) | 汎用 | 未使用 | three.js LUTPass |
 | [反転ハル輪郭](inverted-hull-outline.md) | セル調（高解像度） | 未使用 | MasterAllArts, three.js toon例 |
+| [切り絵シャドーボックス](papercut-shadowbox.md) | 切り絵・紙の積層（three.js） | 003 Kirie Breaker | pdoom.video paper-lantern, ittybitty papercut |
+| [ジュース（ゲームフィール）](juice-game-feel.md) | 汎用（画風に翻訳） | 003 Kirie Breaker | yayapipi/unity-juice-skills, Eiserloh GDC2016 |
 
 ## 共通の禁止事項（AIスロップの典型）
 紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。
