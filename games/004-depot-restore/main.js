@@ -17,8 +17,10 @@ const ui = new UI();
 const input = new InputController();
 const audio = new DepotAudio();
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+// perf: preserveDrawingBuffer:false lets the browser swap instead of copying the frame (three.js manual "Tips");
+// samplePixels() renders right before reading instead. Pixel ratio capped at 1.5 (Utsubo #80 / MDN smaller back buffer).
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -45,6 +47,16 @@ const bot = new GreedyBot();
 let accumulator = 0, lastTime = performance.now();
 let autoStarted = false, resultShown = false;
 const cameraPos = new THREE.Vector3(0, 9.12, 6.72);
+// scratch objects reused every frame (Discover three.js: don't create objects in the render loop)
+const _desired = new THREE.Vector3(), _forward = new THREE.Vector3(), _left = new THREE.Vector3(), _keyDir = new THREE.Vector3(), _rimDir = new THREE.Vector3();
+const _c = new THREE.Color();
+const ENV = {
+  fogA: new THREE.Color('#9AA3AA'), fogB: new THREE.Color('#D9D6CC'),
+  keyA: new THREE.Color('#E7E9E5'), keyB: new THREE.Color('#FFF1DC'),
+  coolA: new THREE.Color('#8399B8'), coolB: new THREE.Color('#9FB4D6'),
+  tintA: new THREE.Color('#9EADCC'), tintB: new THREE.Color('#C2CDE4')
+};
+let envT = -1;
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -83,37 +95,40 @@ function processEvents() {
 }
 function updateEnvironment() {
   const t = state.linesRestored / 3;
-  const fog = new THREE.Color('#9AA3AA').lerp(new THREE.Color('#D9D6CC'), t);
-  scene.fog.color.copy(fog); scene.background.copy(fog);
+  if (t === envT) return; // only changes when a line is restored
+  envT = t;
+  _c.copy(ENV.fogA).lerp(ENV.fogB, t);
+  scene.fog.color.copy(_c); scene.background.copy(_c);
   scene.fog.near = 24 + t * 5; scene.fog.far = 56 + t * 10;
-  sharedUniforms.uKeyColor.value.copy(new THREE.Color('#E7E9E5').lerp(new THREE.Color('#FFF1DC'), t)).multiplyScalar(0.92 + t * 0.22);
-  sharedUniforms.uCoolColor.value.copy(new THREE.Color('#8399B8').lerp(new THREE.Color('#9FB4D6'), t));
-  sharedUniforms.uShadowTint.value.copy(new THREE.Color('#9EADCC').lerp(new THREE.Color('#C2CDE4'), t));
+  sharedUniforms.uKeyColor.value.copy(ENV.keyA).lerp(ENV.keyB, t).multiplyScalar(0.92 + t * 0.22);
+  sharedUniforms.uCoolColor.value.copy(ENV.coolA).lerp(ENV.coolB, t);
+  sharedUniforms.uShadowTint.value.copy(ENV.tintA).lerp(ENV.tintB, t);
   keyLight.intensity = 1.05 + t * 0.55;
 }
 function updateCamera(dt) {
   const r = state.robot;
-  const target = new THREE.Vector3(r.x, 0, r.z);
-  const desired = new THREE.Vector3(r.x, 9.12, r.z + 6.72);
+  _desired.set(r.x, 9.12, r.z + 6.72);
   const k = 1 - Math.exp(-4.8 * dt);
-  cameraPos.lerp(desired, k);
+  cameraPos.lerp(_desired, k);
   camera.position.copy(cameraPos);
-  camera.lookAt(target.x, 0.4, target.z - 0.8);
+  camera.lookAt(r.x, 0.4, r.z - 0.8);
 }
 function updateLighting() {
-  const forward = new THREE.Vector3();
+  const forward = _forward;
   camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
-  const left = new THREE.Vector3(-forward.z, 0, forward.x);
-  const keyDir = new THREE.Vector3().copy(forward).multiplyScalar(-0.56).addScaledVector(left, 0.36).add(new THREE.Vector3(0, 0.78, 0)).normalize();
+  const left = _left.set(-forward.z, 0, forward.x);
+  const keyDir = _keyDir.copy(forward).multiplyScalar(-0.56).addScaledVector(left, 0.36);
+  keyDir.y += 0.78; keyDir.normalize();
   sharedUniforms.uKeyDir.value.copy(keyDir);
-  const rimDir = new THREE.Vector3(-forward.x, 0.35, -forward.z).normalize();
-  sharedUniforms.uRimDir.value.copy(rimDir);
+  sharedUniforms.uRimDir.value.copy(_rimDir.set(-forward.x, 0.35, -forward.z).normalize());
   const r = state.robot;
   keyLight.position.set(r.x + keyDir.x * 22, keyDir.y * 22, r.z + keyDir.z * 22);
   keyLight.target.position.set(r.x, 0, r.z);
   keyLight.target.updateMatrixWorld();
 }
 function samplePixels() {
+  // drawing buffer is not preserved: render and read in the same task (three.js manual "Tips: screenshot")
+  renderer.render(scene, camera);
   const gl = renderer.getContext();
   const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
   const pix = new Uint8Array(4), colors = new Set();

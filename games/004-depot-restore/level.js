@@ -22,6 +22,7 @@ function instancedAsset(scene, assets, name, transforms, opts = {}) {
   mesh.castShadow = opts.castShadow !== false;
   mesh.receiveShadow = true;
   mesh.name = `${name}-instances`;
+  mesh.matrixAutoUpdate = false; // static (Utsubo #34: skip per-frame matrix recompute)
   scene.add(mesh);
   const width = opts.outlineWidth ?? material.userData.outlineWidth ?? 0.012;
   if (width > 0) {
@@ -30,6 +31,7 @@ function instancedAsset(scene, assets, name, transforms, opts = {}) {
     outline.count = mesh.count;
     outline.castShadow = false; outline.receiveShadow = false;
     outline.name = `${name}-outline-instances`;
+    outline.matrixAutoUpdate = false;
     scene.add(outline);
     mesh.userData.outline = outline;
   }
@@ -136,6 +138,7 @@ export function buildStaticLevel(scene, assets) {
     const mat = materialFor(assets, 'terminal', { emissive: '#FF7B25', emissiveStrength: 1.15, outlineWidth: 0.018 });
     const mesh = cloneAsset(assets, 'terminal', mat);
     mesh.position.set(t.x, 0, t.z); mesh.rotation.y = t.yaw;
+    mesh.matrixAutoUpdate = false; mesh.updateMatrix();
     scene.add(mesh);
     handles.terminals.push({ mesh, material: mat, id: t.id });
     const zone = zoneMarker(t.zone || terminalZone(t));
@@ -145,6 +148,7 @@ export function buildStaticLevel(scene, assets) {
     const mat = materialFor(assets, 'conveyor', { emissive: '#FF7B25', emissiveStrength: 1.0 });
     const mesh = cloneAsset(assets, 'conveyor', mat);
     mesh.position.set(c.x, 0, c.z); mesh.rotation.y = c.yaw;
+    mesh.matrixAutoUpdate = false; mesh.updateMatrix();
     scene.add(mesh);
     const slatMat = new THREE.MeshBasicMaterial({ color: '#FFD429', transparent: true, opacity: 0.0 });
     const slat = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.018, 0.08), slatMat);

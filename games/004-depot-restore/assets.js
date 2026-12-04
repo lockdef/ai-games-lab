@@ -16,18 +16,19 @@ function tuneTexture(tex) {
   tex.needsUpdate = true;
   return tex;
 }
-function loadArrayBuffer(url) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('GET', url, true);
-    xhr.responseType = 'arraybuffer';
-    xhr.onload = () => {
-      if (xhr.status === 200 || xhr.status === 0) resolve(xhr.response);
-      else reject(new Error(`${url}: HTTP ${xhr.status}`));
-    };
-    xhr.onerror = () => reject(new Error(`${url}: network error`));
-    xhr.send();
-  });
+// fetch() rejects when the browser aborts the request; the old XHR had no onabort/ontimeout,
+// so an aborted request left the promise pending forever ("download:robot" hang).
+async function loadArrayBuffer(url, tries = 4) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+      return await res.arrayBuffer();
+    } catch (err) {
+      if (i >= tries) throw err;
+      await new Promise(r => setTimeout(r, 150 * i));
+    }
+  }
 }
 
 function smooth01(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
@@ -63,9 +64,12 @@ export async function loadAssets(onProgress = () => {}) {
   const loader = new GLTFLoader();
   const result = { meshes: {}, geometries: {}, materials: {}, meta: null, loaded: [] };
   result.meta = null; // dimensions are mirrored in layout-data.js; avoiding a needless runtime fetch keeps boot deterministic
-  for (const name of ASSET_NAMES) {
-    window.__assetStage = `download:${name}`;
-    const buffer = await loadArrayBuffer(`./assets/${name}.glb`);
+  // download all GLBs in parallel, then parse in a fixed order (deterministic result)
+  window.__assetStage = 'download';
+  const buffers = await Promise.all(ASSET_NAMES.map(name => loadArrayBuffer(`./assets/${name}.glb`)));
+  for (let k = 0; k < ASSET_NAMES.length; k++) {
+    const name = ASSET_NAMES[k];
+    const buffer = buffers[k];
     window.__assetStage = `parse:${name}`;
     const gltf = await new Promise((resolve, reject) => loader.parse(buffer, './assets/', resolve, reject));
     window.__assetStage = `done:${name}`;

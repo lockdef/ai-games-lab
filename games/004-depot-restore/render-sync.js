@@ -30,6 +30,8 @@ function makeBlob(tex, scale) {
   return m;
 }
 
+const EMIT_ON = new THREE.Color('#FFF3B8'), EMIT_IDLE = new THREE.Color('#FF7B25');
+
 export class RenderSync {
   constructor(scene, assets, staticHandles) {
     this.scene = scene; this.assets = assets; this.static = staticHandles;
@@ -84,7 +86,8 @@ export class RenderSync {
     }
     this.sweeperMaterial.uniforms.uEmissiveStrength.value = 1.0 + 0.45 * (Math.sin(this.time * 7) > 0 ? 1 : 0);
 
-    const seen = new Set();
+    const seen = this._seen || (this._seen = new Set());
+    seen.clear();
     for (const c of state.cells) {
       seen.add(c.id);
       const rec = this.ensureCell(c.id);
@@ -117,19 +120,22 @@ export class RenderSync {
       const h = this.static.terminals[t.id];
       if (!h) continue;
       if (t.restored) {
-        h.material.uniforms.uEmissive.value.set('#FFF3B8');
+        h.material.uniforms.uEmissive.value.copy(EMIT_ON);
         h.material.uniforms.uEmissiveStrength.value = 1.65 + t.flash * 0.8;
       } else {
-        h.material.uniforms.uEmissive.value.set('#FF7B25');
+        h.material.uniforms.uEmissive.value.copy(EMIT_IDLE);
         h.material.uniforms.uEmissiveStrength.value = 0.92 + 0.18 * Math.sin(this.time * 3 + t.id);
       }
       const zone = this.static.zones[t.id];
-      if (zone) zone.children.forEach((m, i) => { m.material.opacity = (i ? 0.10 : 0.40) + Math.sin(this.time * 3.2 + t.id) * 0.08; });
+      if (zone) {
+        const wave = Math.sin(this.time * 3.2 + t.id) * 0.08;
+        for (let i = 0; i < zone.children.length; i++) zone.children[i].material.opacity = (i ? 0.10 : 0.40) + wave;
+      }
     }
     for (const c of this.static.conveyors) {
       const line = state.terminals[c.line];
       if (line?.restored) {
-        c.material.uniforms.uEmissive.value.set('#FFF3B8');
+        c.material.uniforms.uEmissive.value.copy(EMIT_ON);
         c.material.uniforms.uEmissiveStrength.value = 1.55;
       }
     }

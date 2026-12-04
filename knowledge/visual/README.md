@@ -17,6 +17,7 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [ジュース（ゲームフィール）](juice-game-feel.md) | 汎用（画風に翻訳） | 003 Kirie Breaker | yayapipi/unity-juice-skills, Eiserloh GDC2016 |
 | [終末地風トゥーン](endfield-toon-look.md) | 工業SF×アニメトゥーン（PBR/NPR混成） | 004 DEPOT RESTORE | Armin5D Blender5.3, Merci blog, note.com, ZCOOL, Bilibili |
 | [Blender→glTF 工業ハードサーフェス](blender-gltf-hardsurface.md) | ローポリ工業プロップ（パレット＋頂点チャンネル） | 004 DEPOT RESTORE | Darren McNerney, Aaron Van de Weijenberg, Grant Abbitt |
+| [three.js パフォーマンス改善手順](threejs-performance.md) | 汎用（見た目を変えずに軽くする） | 004 DEPOT RESTORE | Utsubo 100 tips, Discover three.js, MDN, three.js manual, Dimensa |
 
 ## 共通の禁止事項（AIスロップの典型）
 紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。
