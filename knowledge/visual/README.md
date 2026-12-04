@@ -8,13 +8,15 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 |---|---|---|---|
 | [低解像度ピクセル3D＋カメラスナップ](pixelated-3d.md) | 3Dドット絵（t3ssel8r系） | 002 Lantern Drift | davidhol.land, three.js pixelation例 |
 | [深度・法線エッジの1px輪郭](edge-outline-depth-normal.md) | ドット絵3D / トゥーン | 002 Lantern Drift | davidhol.land, Maxime Heckel, Codrops |
-| [量子化トゥーン＋色相シフトランプ](toon-ramp-palette.md) | セル調 / 限定パレット | 002 Lantern Drift | byte888 URP本, Pixor, Lospec |
+| [量子化トゥーン＋色相シフトランプ](toon-ramp-palette.md) | セル調 / 限定パレット | 002 Lantern Drift, 004 | byte888 URP本, Pixor, Lospec |
 | [ディザリング](dithering.md) | Obra Dinn 1bit / 限定色 | 002（遷移帯のみ） | Lucas Pope devlog, runevision |
 | [リソグラフ印刷風](risograph-halftone.md) | リソグラフ/zine | 001 Ink Dodge | devanshu.in, helios risograph |
 | [LUTカラーグレーディング](color-grading-lut.md) | 汎用 | 未使用 | three.js LUTPass |
-| [反転ハル輪郭](inverted-hull-outline.md) | セル調（高解像度） | 未使用 | MasterAllArts, three.js toon例 |
+| [反転ハル輪郭](inverted-hull-outline.md) | セル調（高解像度） | 004 DEPOT RESTORE | MasterAllArts, three.js toon例 |
 | [切り絵シャドーボックス](papercut-shadowbox.md) | 切り絵・紙の積層（three.js） | 003 Kirie Breaker | pdoom.video paper-lantern, ittybitty papercut |
 | [ジュース（ゲームフィール）](juice-game-feel.md) | 汎用（画風に翻訳） | 003 Kirie Breaker | yayapipi/unity-juice-skills, Eiserloh GDC2016 |
+| [終末地風トゥーン](endfield-toon-look.md) | 工業SF×アニメトゥーン（PBR/NPR混成） | 004 DEPOT RESTORE | Armin5D Blender5.3, Merci blog, note.com, ZCOOL, Bilibili |
+| [Blender→glTF 工業ハードサーフェス](blender-gltf-hardsurface.md) | ローポリ工業プロップ（パレット＋頂点チャンネル） | 004 DEPOT RESTORE | Darren McNerney, Aaron Van de Weijenberg, Grant Abbitt |
 
 ## 共通の禁止事項（AIスロップの典型）
 紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。
