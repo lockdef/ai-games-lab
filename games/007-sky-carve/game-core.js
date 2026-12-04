@@ -13,7 +13,13 @@ export const LAPS = 3;
 export const RULES = {
   halfWidth: 7, boardHalf: 0.65, baseSpeed: 31, boostSpeed: 44, accel: 15, overDecay: 7, brake: 26, minSpeed: 6,
   steerRate: 1.55, driftBase: 1.05, driftRange: 0.8, assist: 2.2, maxYaw: 0.85,
-  tiers: [0.5, 1.15, 1.95], boostTime: [0, 0.75, 1.25, 1.9], driftMinSpeed: 12,
+  // v5 accessible drift (MK8DX hold-R-and-turn + Smart Steering, Sonic Racing CrossWorlds hold-to-drift, Ridge Racer 3D
+  // one-button drift with a lighter wall penalty, Hot Shot Racing "easy for anyone, hard to master"):
+  //  driftAssist: with the stick centred the drift follows the corner (+ a small inside bias) instead of a fixed spin rate
+  //  driftEnterSteer: steer needed to start a drift while the button is held (entry no longer needs a fresh press)
+  //  wallGuard: rad/s the board is eased away from the wall during a drift (yaw toward a wall inside wallGuardDist)
+  driftAssist: 0.8, driftInside: 0.12, driftEnterSteer: 0.12, driftScrub: 0.7, wallGuard: 2.0, wallGuardDist: 1.6,
+  tiers: [0.4, 0.9, 1.5], boostTime: [0, 0.75, 1.25, 1.9], driftMinSpeed: 9,
   ringRadius: 1.9, ringBoost: 0.28, wallKeep: 0.8, countdown: 3, startWindow: 0.35,
 };
 // closed course around the clifftop island (x, z, height above sea). ~1.1 km per lap.
@@ -93,6 +99,18 @@ const emit = (g, type, o = {}) => g.events.push({ type, ...o });
 export function drainEvents(g) { const e = g.events; g.events = []; return e; }
 export const lapLeft = g => Math.max(0, LAPS - g.p.lap);
 
+/** yaw rate during a drift. Centred stick: follow the corner (+ inside bias) blended with the old fixed spin; stick in = tighter, out = wider (MK8DX). */
+export function driftRate(p, k, steer) {
+  const R = RULES, need = k * p.speed * Math.cos(p.yaw);
+  const line = Math.sign(need) === p.drift ? need + p.drift * R.driftInside : p.drift * R.driftInside;
+  return (1 - R.driftAssist) * p.drift * R.driftBase + R.driftAssist * line + R.driftRange * steer;
+}
+/** on-screen cue: corner ahead and not drifting (until the player has drifted a few times) */
+export function driftCue(g) {
+  const p = g.p; if (g.phase !== 'race' || p.drift || (g.stats.driftStarts || 0) >= 4 || p.speed < RULES.driftMinSpeed) return 0;
+  let k = 0; for (let o = 10; o <= 40; o += 10) k += sample(g.track, p.s + o).k;
+  return Math.abs(k / 4) > 0.011 ? Math.sign(k) : 0;
+}
 /** input: { steer: -1..1 (+ = left), drift: bool, brake: bool } */
 export function step(g, input = {}) {
   const R = RULES, p = g.p, dt = TICK, tr = g.track;
@@ -114,7 +132,7 @@ export function step(g, input = {}) {
   g.raceT += dt;
 
   // --- drift state (lock a direction when the drift key goes down while steering)
-  if (drift && !g.prev.drift && Math.abs(steer) > 0.2 && p.speed > R.driftMinSpeed) { p.drift = Math.sign(steer); p.driftT = 0; p.tier = 0; emit(g, 'driftStart', { dir: p.drift }); }
+  if (drift && !p.drift && Math.abs(steer) > R.driftEnterSteer && p.speed > R.driftMinSpeed) { p.drift = Math.sign(steer); p.driftT = 0; p.tier = 0; g.stats.driftStarts = (g.stats.driftStarts || 0) + 1; emit(g, 'driftStart', { dir: p.drift }); }
   if (p.drift && (!drift || p.speed < R.driftMinSpeed * 0.8)) {
     if (p.tier > 0) { p.boostT = Math.max(p.boostT, R.boostTime[p.tier]); p.boostTier = p.tier; g.stats.boosts++; g.stats.drifts[p.tier]++; emit(g, 'boost', { tier: p.tier }); }
     else emit(g, 'driftEnd');
@@ -130,15 +148,19 @@ export function step(g, input = {}) {
   if (input.brake) p.speed -= R.brake * dt;
   else if (p.speed < cap) p.speed = Math.min(cap, p.speed + (p.boostT > 0 ? R.accel * 2.4 : R.accel) * dt);
   else p.speed = Math.max(cap, p.speed - R.overDecay * dt);
-  if (p.drift) p.speed -= 1.2 * dt; // drifting scrubs a little speed: the boost has to pay it back
+  if (p.drift) p.speed -= R.driftScrub * dt; // drifting scrubs a little speed: the boost has to pay it back
   p.speed = Math.max(input.brake ? 0 : R.minSpeed, p.speed);
   if (p.boostT > 0) p.boostT = Math.max(0, p.boostT - dt);
   g.stats.topSpeed = Math.max(g.stats.topSpeed, p.speed);
   // --- steering in track space
-  let rate;
-  if (p.drift) rate = p.drift * (R.driftBase + R.driftRange * steer * p.drift);
-  else rate = steer * R.steerRate;
   const c = sample(tr, p.s);
+  let rate;
+  if (p.drift) {
+    rate = driftRate(p, c.k, steer);
+    // drift wall guard (Smart Steering-like): ease the nose away when sliding into a wall
+    const lim0 = R.halfWidth - R.boardHalf;
+    if (Math.abs(p.d) > lim0 - R.wallGuardDist && Math.sign(p.yaw) === Math.sign(p.d)) rate -= Math.sign(p.d) * R.wallGuard;
+  } else rate = steer * R.steerRate;
   const ds = p.speed * Math.cos(p.yaw) * dt;
   p.yaw += rate * dt - c.k * ds;
   if (!p.drift && Math.abs(steer) < 0.15) p.yaw -= p.yaw * Math.min(1, R.assist * dt);
@@ -154,9 +176,11 @@ export function step(g, input = {}) {
       if (p.bumpT <= 0) {
         const hard = Math.abs(p.yaw) > 0.18;
         p.speed *= hard ? R.wallKeep : 0.94; g.stats.bumps++;
-        emit(g, 'bump', { side, hard, lostCharge: p.tier > 0 });
-        if (p.drift) { p.drift = 0; p.driftT = 0; p.tier = 0; } // risk: the wall eats the charge
-        p.bumpT = 0.35; g.combo = 0;
+        // v5: a scrape keeps the drift; a hard hit costs one spark tier (was: the whole charge)
+        const lost = hard && p.drift && p.tier > 0;
+        emit(g, 'bump', { side, hard, lostCharge: lost });
+        if (lost) { p.tier--; p.driftT = p.tier ? R.tiers[p.tier - 1] : 0; }
+        p.bumpT = 0.35; if (hard) g.combo = 0;
       }
       p.yaw = -side * Math.min(0.12, Math.abs(p.yaw) * 0.35);
     }
@@ -209,7 +233,7 @@ export function botInput(g) {
   if (p.drift) {
     // modulate the locked drift so the yaw rate matches the corner
     const need = ff + (desiredYaw - p.yaw) * 2.5;
-    steer = Math.max(-1, Math.min(1, (need / p.drift - R.driftBase) / R.driftRange)) * p.drift;
+    steer = Math.max(-1, Math.min(1, (need - driftRate(p, cHere, 0)) / R.driftRange));
     drift = Math.abs(kAhead) > 0.0045 || p.driftT < 0.3;
     if (p.tier >= 3 && Math.abs(kAhead) < 0.009) drift = false;
   } else {

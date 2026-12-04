@@ -31,7 +31,7 @@ let n = 0; const ok = name => { n++; console.log('  ✓ ' + name); };
   const g = raceReady(); run(g, {}, ticks(3)); assert.ok(Math.abs(g.p.speed - RULES.baseSpeed) < 0.5, 'speed ' + g.p.speed); ok('board accelerates to base speed without input');
 }
 { // drift tiers and boost lengths
-  for (const [hold, tier] of [[0.3, 0], [0.8, 1], [1.5, 2], [2.3, 3]]) {
+  for (const [hold, tier] of [[0.3, 0], [0.7, 1], [1.2, 2], [1.8, 3]]) {
     const g = raceReady(); run(g, {}, ticks(1.5));
     run(g, { steer: 1, drift: true }, 1); run(g, gg => { gg.p.d = 0; gg.p.yaw = 0; return { steer: 0.2, drift: true }; }, ticks(hold)); // hold the line so only the charge is tested
     const ev = run(g, { steer: 0 }, 2);
@@ -43,10 +43,30 @@ let n = 0; const ok = name => { n++; console.log('  ✓ ' + name); };
 { // boost raises the speed cap
   const g = raceReady(); run(g, {}, ticks(2)); g.p.boostT = 1; run(g, {}, ticks(0.8)); assert.ok(g.p.speed > RULES.baseSpeed + 5); ok('boost lifts speed above the base cap');
 }
-{ // wall bump throws away the charge (risk)
-  const g = raceReady(); run(g, {}, ticks(1));
-  run(g, { steer: -1, drift: true }, 1); const ev = run(g, { steer: -1, drift: true }, ticks(3));
-  const b = ev.find(e => e.type === 'bump'); assert.ok(b, 'bump'); assert.equal(g.p.tier, 0); assert.ok(Math.abs(g.p.d) <= RULES.halfWidth - RULES.boardHalf + 1e-6); ok('hitting the wall cancels the drift charge and keeps the board on the track');
+{ // v5 wall: a hard hit costs one spark tier, a scrape keeps the drift (Ridge Racer 3D: lighter wall penalty)
+  const g = raceReady(); run(g, {}, ticks(1.5));
+  run(g, { steer: 1, drift: true }, 1); run(g, gg => { gg.p.d = 0; gg.p.yaw = 0; return { steer: 0.2, drift: true }; }, ticks(1.2));
+  assert.equal(g.p.tier, 2);
+  g.p.d = RULES.halfWidth - RULES.boardHalf - 0.05; g.p.yaw = 0.5; const ev = run(g, { steer: 1, drift: true }, 2);
+  const b = ev.find(e => e.type === 'bump'); assert.ok(b && b.hard && b.lostCharge, 'hard bump'); assert.equal(g.p.tier, 1); assert.ok(g.p.drift, 'still drifting');
+  assert.ok(Math.abs(g.p.d) <= RULES.halfWidth - RULES.boardHalf + 1e-6);
+  const h = raceReady(); run(h, {}, ticks(1.5)); run(h, { steer: 1, drift: true }, 1); run(h, gg => { gg.p.d = 0; gg.p.yaw = 0; return { steer: 0.2, drift: true }; }, ticks(1.0));
+  h.p.d = RULES.halfWidth - RULES.boardHalf - 0.02; h.p.yaw = 0.1; const ev2 = run(h, { steer: 0.2, drift: true }, 3);
+  assert.ok(!ev2.some(e => e.type === 'bump' && e.lostCharge)); assert.ok(h.p.drift && h.p.tier >= 1, 'scrape keeps the drift');
+  ok('wall: hard hit costs one tier, a scrape keeps the drift, board stays on the track');
+}
+{ // v5 entry: hold the button first, then steer (no fresh press needed); low steer threshold
+  const g = raceReady(); run(g, {}, ticks(1.5)); run(g, { drift: true }, ticks(0.3)); assert.ok(!g.p.drift, 'no steer = no drift');
+  const ev = run(g, { steer: RULES.driftEnterSteer + 0.05, drift: true }, 2); assert.ok(ev.some(e => e.type === 'driftStart') && g.p.drift === 1);
+  ok(`drift starts while the button is held as soon as steer > ${RULES.driftEnterSteer}`);
+}
+{ // v5 drift assist: with the stick centred, a drift started at a corner follows it to a blue/orange spark without a wall hit
+  const g = raceReady(); let s0 = 0, kmax = 0;
+  for (let s = 0; s < g.track.length; s += 2) { const k = Math.abs(sample(g.track, s).k); if (k > kmax) { kmax = k; s0 = s; } }
+  const dir = Math.sign(sample(g.track, s0).k); g.p.s = s0 - 25; g.p.d = 0; g.p.yaw = 0; g.p.speed = RULES.baseSpeed;
+  run(g, { steer: dir, drift: true }, 2); const ev = run(g, { steer: 0, drift: true }, ticks(1.6));
+  assert.ok(!ev.some(e => e.type === 'bump'), 'no wall hit with a centred stick'); assert.ok(g.p.drift && g.p.tier >= 2, 'tier ' + g.p.tier);
+  ok(`centred-stick drift holds the tightest corner (k=${kmax.toFixed(3)}) without a wall hit, tier ${g.p.tier}`);
 }
 { // rings: passing through gives a small boost and combo
   const g = raceReady(); const r = g.rings[0]; g.p.d = r.d; g.p.yaw = 0;

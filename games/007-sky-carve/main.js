@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, SMAAEffect, SMAAPreset, ToneMappingEffect, ToneMappingMode, HueSaturationEffect, BrightnessContrastEffect, VignetteEffect } from 'postprocessing';
 import { N8AOPostPass } from 'n8ao';
 import { loadHumanoid, applyGameLook } from '../../shared/humanoid.js';
-import { createGame, step, drainEvents, botInput, TICK, LAPS, RULES, MEDALS, medalFor, starsFor, sample, toWorld, lapLeft, buildTrack } from './game-core.js';
+import { createGame, step, drainEvents, botInput, TICK, LAPS, RULES, MEDALS, medalFor, starsFor, sample, toWorld, lapLeft, buildTrack, driftRate, driftCue } from './game-core.js';
 import { initLoaders, loadSky, buildWorld, makeBoard, PALETTE } from './world.js';
 import { GameAudio } from './audio.js';
 import { createRecorder, record, finishRecording, poseAt, timeAt, staffGhost, loadBest, saveBest } from './ghost.js';
@@ -300,6 +300,7 @@ function resetRace(toState) {
   $('result').classList.add('hidden'); $('title').classList.toggle('hidden', toState !== 'title'); $('hud').classList.toggle('hidden', toState === 'title');
   $('count').classList.add('hidden'); $('ringsTot').textContent = '/' + game.ringsTotal;
   if (toState === 'play') showCount(3);
+  audio.scene(toState === 'play' ? 'race' : 'title');
   camInit = true;
 }
 function start() { if (!ready) return; audio.unlock(); audio.play('ui'); resetRace('play'); }
@@ -342,7 +343,7 @@ let bannerT = 0;
 function banner(text, sub = '', sec = 1.3) { $('bannerText').textContent = text; $('bannerSub').textContent = sub; $('banner').classList.remove('hidden'); bannerT = sec; }
 function showCount(n) { const c = $('count'); c.textContent = n; c.classList.remove('hidden', 'go'); }
 function showResult() {
-  state = 'result';
+  state = 'result'; audio.scene('result');
   const g = game, medal = medalFor(g.raceT), st = starsFor(g);
   $('resTime').textContent = fmt(g.raceT);
   const md = $('resMedal'); md.className = 'medal ' + (medal || ''); md.textContent = medal ? { gold: '金メダル', silver: '銀メダル', bronze: '銅メダル' }[medal] : `金メダルまで あと${(g.raceT - MEDALS.gold).toFixed(2)}秒`;
@@ -365,9 +366,9 @@ function handleEvents(evs) {
   for (const e of evs) {
     if (attract) continue;
     switch (e.type) {
-      case 'count': showCount(e.n); audio.play('count', { gain: 0.6 }); break;
-      case 'go': { const c = $('count'); c.textContent = 'GO!'; c.classList.add('go'); setTimeout(() => c.classList.add('hidden'), 650); break; }
-      case 'tier': audio.play('tier', { pitch: 0.9 + e.tier * 0.15 }); break;
+      case 'count': showCount(e.n); audio.play('count'); break;
+      case 'go': { audio.play('go'); const c = $('count'); c.textContent = 'GO!'; c.classList.add('go'); setTimeout(() => c.classList.add('hidden'), 650); break; }
+      case 'tier': audio.play('tier', { pitch: 0.95 + e.tier * 0.1 }); break;
       case 'boost': audio.play('boost', { gain: 0.6 + e.tier * 0.15, pitch: 0.95 + e.tier * 0.05 }); fovKick = 0.5 + e.tier * 0.25; pop(e.start ? 'ロケットスタート!' : ['', 'ミニターボ', 'スーパーターボ', 'ウルトラターボ'][e.tier], 'b' + e.tier); break;
       case 'ring': audio.play('ring', { pitch: 1 + Math.min(12, e.combo) * 0.045 }); ringFx.push({ i: e.i, t: 0.6 }); if (e.combo >= 3) pop(`リング ×${e.combo}`, 'ring'); break;
       case 'ringMiss': if (e.combo >= 3) pop('コンボ終了', 'bad'); break;
@@ -446,7 +447,7 @@ function updateRig(dt, t) {
   rig.rotation.y = h - Math.PI / 2;
   rig.rotation.x = Math.atan2(ahead.y - here.y, 2) * 1.0;
   const inp = rig.userData.inp || {};
-  const turn = p.drift ? p.drift * (RULES.driftBase + RULES.driftRange * (inp.steer || 0) * p.drift) : (inp.steer || 0) * RULES.steerRate;
+  const turn = p.drift ? driftRate(p, sample(game.track, p.s).k, inp.steer || 0) : (inp.steer || 0) * RULES.steerRate;
   rig.userData.roll = THREE.MathUtils.lerp(rig.userData.roll || 0, turn * 0.16, 1 - Math.exp(-dt * 8));
   tilt.rotation.z = rig.userData.roll;
   slip.rotation.y = THREE.MathUtils.lerp(slip.rotation.y, p.drift * 0.42, 1 - Math.exp(-dt * 9));
@@ -492,6 +493,10 @@ function updateHud() {
   if (!tier && p.boostT > 0) tag.className = 'tag b' + Math.max(1, p.boostTier);
   const T = RULES.tiers, f = p.drift ? Math.min(1, p.driftT / T[2]) : 0, fill = $('driftFill');
   fill.style.width = (f * 100).toFixed(1) + '%'; fill.className = tier >= 3 ? 't3' : tier === 2 ? 't2' : '';
+  // v5 cue: a corner is coming and the player hasn't drifted much yet -> say what to press (MK8DX ichikara: hold R and turn)
+  const cue = driftCue(g), dl = $('driftLabel');
+  const want = cue ? ($('touch').classList.contains('hidden') ? 'SPACEを押しながら曲がろう' : 'ドリフトを押しながら曲がろう') : p.drift && tier === 0 ? '押し続けて火花をためよう' : 'ドリフト';
+  if (dl.textContent !== want) { dl.textContent = want; dl.classList.toggle('cue', !!cue || (p.drift && tier === 0)); }
 }
 
 // ---------------------------------------------------------------- perf + loop

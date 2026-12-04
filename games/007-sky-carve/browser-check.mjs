@@ -116,12 +116,14 @@ async function main() {
     });
     const hasMilfy = await evaluate('window.__game.hasMilfy');
     if (!hasMilfy && !process.env.ALLOW_STANDIN) throw new Error('Milfy model did not load (stand-in used); console=' + (errors.join(' / ') || 'none'));
-    const manifest = JSON.parse(await readFile(path.join(gameDir, 'lumina-sfx/manifest.json'), 'utf8'));
-    const files = Object.values(manifest.sounds).flatMap(s => s.files.map(f => 'lumina-sfx/' + f.path));
-    files.push('lumina-sfx/audio-helper.js');
+    const files = ['ring','boost','tier','bump','count','go','ui','lap','finish','hover','wind','drift','sea','bgm_race','bgm_title'].flatMap(n => ['sound/' + n + '.ogg', 'sound/' + n + '.m4a']);
+    files.push('audio.js');
     const audioStatus = await evaluate(`Promise.all(${JSON.stringify(files)}.map(async (p) => { const r = await fetch(p); return { p, status: r.status }; }))`);
     const bad = audioStatus.filter(x => x.status !== 200);
     if (bad.length) throw new Error('audio files not 200: ' + JSON.stringify(bad.slice(0, 5)));
+    const decoded = await evaluate(`(async () => { const c = new OfflineAudioContext(2, 44100, 44100); const ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'm4a'; const out = []; for (const n of ['ring','boost','bump','drift','bgm_race','bgm_title']) { const b = await c.decodeAudioData(await (await fetch('sound/' + n + '.' + ext)).arrayBuffer()); out.push([n, +b.duration.toFixed(2)]); } return out; })()`);
+    if (!decoded || decoded.some(([, d]) => !(d > 0.03))) throw new Error('audio decode failed: ' + JSON.stringify(decoded));
+    console.log('audio decoded: ' + decoded.map(([n, d]) => n + '=' + d + 's').join(' '));
     await new Promise(r => setTimeout(r, 1800));
     const titlePixels = await evaluate('window.__game.samplePixels()');
     const shot1 = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);

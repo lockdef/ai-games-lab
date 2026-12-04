@@ -17,3 +17,27 @@
 
 ## 出典
 kociden/sakurai-skill（リスクと報酬、テンポ、分かりやすさ）／Mario Kart Wiki "Mini-Turbo"
+
+## v5: ドリフトを誰でもできるように（「ドリフトが難しすぎる」）
+### 調べたこと
+- マリオカート8 デラックス: R を押しながら曲がるとドリフト。内側に倒すと小さく、外側に倒すと大きく回る。「ハンドルアシスト」はコース外に出そうなときだけ戻してくれる（その代わりウルトラミニターボは出ない）。— Nintendo「はじめてのマリオカート8 デラックス」https://www.nintendo.com/jp/ichikara/aabpa/index_en.html 、Nintendo Life https://www.nintendolife.com/guides/what-is-smart-steering-and-how-to-turn-it-off-in-mario-kart-8-deluxe-explained 、Super Mario Wiki https://www.mariowiki.com/Smart_Steering 、GameFAQs MK8DX Beginner Guide
+- ソニックレーシング クロスワールド: 曲がりながらドリフトボタンを押し続けるとゲージがたまり、離すとブースト。逆に倒せばほぼまっすぐにも走れる。— Traxion https://traxion.gg/sonic-racing-crossworlds-tips-and-tricks/ 、note マダ・ムシオス https://note.com/hagiwara_ogami/n/n43d45b48a76f
+- リッジレーサー3D: ドリフトをボタン 1 つにし、壁に当たったときの減速を小さくして、取り返せるようにした。— Everyeye（Nintendo World Report のインタビュー）https://www.everyeye.it/notizie/ridge-racer-3d-sar-pi-accessibile-90205.html
+- Hot Shot Racing: 「ドリフトは誰でも最初のレースでできて、極めるのは難しい」が目標。— Wireframe #39 https://www.montanalinux.org/files/mags/Wireframe/039-Wireframe-Jun-2020.pdf
+
+### 変えたこと（`game-core.js` `RULES`）
+| 項目 | v4 | v5 |
+|---|---|---|
+| 開始 | ハンドル 0.2 以上で押した瞬間だけ | 押している間にハンドル 0.12 以上でいつでも（先に押してから曲がってもよい） |
+| 最低速度 | 12 | 9 |
+| ニュートラル時の曲がり | 一定 1.05 rad/s（内側の壁に寄っていく） | コースの曲率に沿う（driftAssist 0.8 ＋ 内寄せ 0.12）。倒すと内／外（MK8DX と同じ） |
+| 壁ぎわ | なし | ドリフト中に壁 1.6m 以内で壁へ向かうと 2.0 rad/s で戻す（ハンドルアシスト風） |
+| 壁ヒット | ためを全部失う | こすっただけなら継続、強く当たると 1 段下がる |
+| 段の時間 | 0.5 / 1.15 / 1.95 秒 | 0.4 / 0.9 / 1.5 秒 |
+| ドリフト中の減速 | 1.2 /s | 0.7 /s |
+| 画面の案内 | なし | カーブの手前で「SPACEを押しながら曲がろう」、ため始めは「押し続けて火花をためよう」（4 回ドリフトするまで） |
+
+### 確かめたこと
+- `playtest.mjs` 13 項目: 押してから曲がっても始まる、ニュートラルのまま一番きついカーブ（曲率 0.039）を壁に当たらずピンクまで、強い壁ヒットで 1 段だけ下がる、など。
+- AUTO 86.27 秒（金 90 秒以内）、ドリフトなし 95.18 秒（金は取れない）。
+- 初心者を真似たボット（カーブでは押しっぱなしで曲がる方向に倒すだけ）: v4 は 109 秒・ミニターボ 0 回・壁 162 回 → v5 は 92 秒・ミニターボ 21 回・壁 27 回（銀）。壁アシストを 2.6 にすると 89 秒で金が取れてしまうので 2.0 にした。

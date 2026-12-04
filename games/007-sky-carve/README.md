@@ -63,13 +63,22 @@ Milfy（©有坂みと）のモデルは `/private-assets` から実行時に読
 
 AUTO は HIGH で始め、平均フレームが 18.5ms を超え続けると1段下げる。HIGH は高品質版 Milfy（30MB VRM）、他は web 版。
 
-## 音
-lumina-sfx のみ（Audio Studio MCP は未接続のため BGM なし。環境音として波と風のループ）。リング、ブースト、ドリフトティア、壁ヒット、カウントダウン、ラップ／ゴール、UI。風は速度でピッチと音量、アークはドリフトティアでピッチが上がる。
+## 音（v5: Audio Studio MCP で全部作り直し）
+効果音と BGM はすべて Audio Studio MCP（Mac のローカル Stable Audio 3）で生成し、候補 3〜4 本から選んで `process_audio` でトリム・ループ・正規化した（`sound/`、ogg と m4a、合計 3.6MB）。
+- 効果音: リング、ブースト、火花の段階、壁ヒット、カウント、GO、UI、ラップ、ゴール。ループ: ホバーの唸り（速度でピッチ）、風（速度で音量）、ドリフトの擦れ（段でピッチ）、海。
+- BGM: タイトル（シティポップファンク 100 BPM、16 小節ループ）、レース（140 BPM、32 小節ループ）。ゴールのファンファーレ中はレース BGM を下げ、リザルトでタイトル BGM に戻す。M でミュート。
+- 詳しくは `knowledge/audio/audio-studio-mcp-racing-sfx-bgm.md`。
+
+## v5: ドリフトを簡単に
+- ボタンを押しながら少し曲がるだけで開始（先に押していてもよい）。ハンドルを離しているとカーブに沿って回り、壁ぎわでは戻してくれる。こすってもためは消えず、強く当たると 1 段下がるだけ。火花は 0.4 / 0.9 / 1.5 秒で青→橙→桃。
+- カーブの手前に「SPACEを押しながら曲がろう」と案内（4 回ドリフトするまで）。
+- 詳しくは `knowledge/design/hover-race-drift-boost.md`。
 
 ## クレジット
 - Milfy ©有坂みと（モデル非同梱）
 - テクスチャ・HDRI: Poly Haven（CC0）を Krita 5.3.5 ＋ kritapilot で加工
-- 効果音: lumina-sfx　フォント: Racing Sans One / Barlow Condensed / RocknRoll One / BIZ UDPGothic（すべてOFL、使う文字だけにサブセット、`fonts/OFL.txt`）
+- 効果音・BGM: Audio Studio MCP（MIT）＋ Stable Audio 3（Stability AI Community License、https://stability.ai/community-license-agreement 。Powered by Stability AI）
+- フォント: Racing Sans One / Barlow Condensed / RocknRoll One / BIZ UDPGothic（すべてOFL、使う文字だけにサブセット、`fonts/OFL.txt`）
 - three.js、@pixiv/three-vrm、pmndrs/postprocessing、N8AO（各ライセンスは shared/vendor）
 
 ## テスト

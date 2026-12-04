@@ -47,6 +47,7 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin-right: 3p
 .drift .seg { flex: 1; border-right: 2px solid rgba(255,255,255,.55); } .drift .seg:last-of-type { border-right: 0; }
 #driftFill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--t1); } #driftFill.t2 { background: var(--t2); } #driftFill.t3 { background: var(--t3); }
 .dl { display: block; margin-top: 4px; font: 700 13px 'BIZ UDPGothic', var(--ui); letter-spacing: .12em; color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.dl.cue { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 4px; background: var(--paper, #f4f1ea); color: var(--ink, #1d2436); text-shadow: none; letter-spacing: .04em; }
 .qtag { position: absolute; left: 18px; bottom: 30px; font: 600 12px var(--ui); letter-spacing: .14em; color: #fff; opacity: .65; text-shadow: 0 1px 3px rgba(0,0,0,.5); }
 #count { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); font: 400 150px/1 var(--disp); color: #fff; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); pointer-events: none; }
 #count.go { color: var(--gold); }
