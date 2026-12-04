@@ -18,6 +18,7 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [終末地風トゥーン](endfield-toon-look.md) | 工業SF×アニメトゥーン（PBR/NPR混成） | 004 DEPOT RESTORE | Armin5D Blender5.3, Merci blog, note.com, ZCOOL, Bilibili |
 | [Blender→glTF 工業ハードサーフェス](blender-gltf-hardsurface.md) | ローポリ工業プロップ（パレット＋頂点チャンネル） | 004 DEPOT RESTORE | Darren McNerney, Aaron Van de Weijenberg, Grant Abbitt |
 | [three.js パフォーマンス改善手順](threejs-performance.md) | 汎用（見た目を変えずに軽くする） | 004 DEPOT RESTORE | Utsubo 100 tips, Discover three.js, MDN, three.js manual, Dimensa |
+| [VRMアバター（three-vrm）軽量化と運用](vrm-avatar-threejs.md) | 汎用（VRM人型キャラを載せる） | Milfy 人型アセット | three-vrm docs, Zenn halby24, SceneOpt, glTF Transform, Quaternius CC0 |
 
 ## 共通の禁止事項（AIスロップの典型）
 紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。
