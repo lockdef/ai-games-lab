@@ -19,6 +19,7 @@ import { loadHumanoid, applyGameLook } from '../../shared/humanoid.js';
 import { createGame, step, drainEvents, botInput, TICK, LAPS, RULES, MEDALS, medalFor, starsFor, sample, toWorld, lapLeft, buildTrack } from './game-core.js';
 import { initLoaders, loadSky, buildWorld, makeBoard, PALETTE } from './world.js';
 import { GameAudio } from './audio.js';
+import { createRecorder, record, finishRecording, poseAt, timeAt, staffGhost, loadBest, saveBest } from './ghost.js';
 
 const Q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -242,8 +243,50 @@ const inputNow = () => {
   const l = keys.has('KeyA') || keys.has('ArrowLeft') || touch.l, r = keys.has('KeyD') || keys.has('ArrowRight') || touch.r;
   return { steer: (l ? 1 : 0) - (r ? 1 : 0), drift: keys.has('Space') || keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.d, brake: keys.has('KeyS') || keys.has('ArrowDown') };
 };
+// ---------------------------------------------------------------- ghost rival + minimap
+// A time attack alone feels empty: Mario Kart / Trackmania put a translucent ghost of the target run on the track and show
+// the live gap to it (Game Mechanics Hoard "Ghost data"; Trackmania medal ghosts). First run: staff ghost (AUTO line, gold
+// pace). After that: your personal best (stored locally). Minimap: Forza-style thin track line, you = accent dot.
+let staff = null, best = loadBest(), ghost = null, rec = createRecorder(), newBest = false, prevBest = null;
+const ghostRig = new THREE.Group(); ghostRig.rotation.order = 'YXZ'; ghostRig.visible = false; scene.add(ghostRig);
+{
+  const m = new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.6, transparent: true, opacity: 0.38, depthWrite: false });
+  const deck = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.1, 4, 10), m); deck.rotation.z = Math.PI / 2; deck.scale.set(1, 1, 0.22); deck.position.y = -0.32;
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.75, 4, 10), m); body.position.y = 0.45;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), m); head.position.y = 1.15;
+  ghostRig.add(deck, body, head); ghostRig.userData.mat = m;
+}
+const mm = { svg: $('minimap'), me: null, gh: null, map: null };
+function buildMinimap() {
+  if (!mm.svg) return;
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const pts = [];
+  for (let s = 0; s < track.length; s += 6) { const w = toWorld(track, s, 0); pts.push(w); x0 = Math.min(x0, w.x); x1 = Math.max(x1, w.x); z0 = Math.min(z0, w.z); z1 = Math.max(z1, w.z); }
+  const sc = 104 / Math.max(x1 - x0, z1 - z0), ox = 60 - (x0 + x1) / 2 * sc, oz = 60 - (z0 + z1) / 2 * sc;
+  mm.map = (x, z) => [ox + x * sc, oz + z * sc];
+  const d = pts.map((w, i) => (i ? 'L' : 'M') + mm.map(w.x, w.z).map(v => v.toFixed(1)).join(' ')).join('') + 'Z';
+  const a = toWorld(track, 0, -RULES.halfWidth), b = toWorld(track, 0, RULES.halfWidth), [ax, az] = mm.map(a.x, a.z), [bx, bz] = mm.map(b.x, b.z);
+  mm.svg.innerHTML = `<path class="road" d="${d}"/><path class="line" d="${d}"/><line class="start" x1="${ax}" y1="${az}" x2="${bx}" y2="${bz}"/><circle class="gh" r="3.2"/><circle class="me" r="4"/>`;
+  mm.me = mm.svg.querySelector('.me'); mm.gh = mm.svg.querySelector('.gh');
+}
+function mmDot(el, s, d) { if (!el || !mm.map) return; const w = toWorld(track, s, d), [x, y] = mm.map(w.x, w.z); el.setAttribute('cx', x.toFixed(1)); el.setAttribute('cy', y.toFixed(1)); }
+const ghostLead = Number(Q.get('ghostlead')) || 0; // screenshot aid: show the ghost N s ahead
+const ghostLabel = () => ghost?.kind === 'pb' ? '自己ベスト' : 'スタッフゴースト';
+function updateGhost(t) {
+  const show = ghost && state !== 'title' && !attract && game.phase !== 'countdown' || (ghost && game.phase === 'countdown' && state === 'play');
+  const pose = show ? poseAt(ghost, game.phase === 'countdown' ? 0 : game.raceT + ghostLead) : null;
+  ghostRig.visible = !!pose && !(pose.done && game.raceT > ghost.time + 1.5);
+  if (!pose) { if (mm.gh) mm.gh.style.display = 'none'; return; }
+  const w = toWorld(track, pose.s, pose.d), ahead = sample(track, pose.s + 2), here = sample(track, pose.s);
+  ghostRig.position.set(w.x, w.y + 0.42 + Math.sin(t * 3.1 + 1) * 0.05, w.z);
+  ghostRig.rotation.y = w.th + pose.yaw - Math.PI / 2; ghostRig.rotation.x = Math.atan2(ahead.y - here.y, 2);
+  // fade when it overlaps the player so it never hides the line (ghosts are drawn "so they do not block the view")
+  const near = ghostRig.position.distanceTo(rig.position); ghostRig.userData.mat.opacity = 0.38 * Math.min(1, Math.max(0.15, (near - 1.2) / 3));
+  if (mm.gh) { mm.gh.style.display = ''; mmDot(mm.gh, pose.s, pose.d); }
+}
+
 function resetRace(toState) {
   game = createGame(seed, track); ringFx.length = 0;
+  rec = createRecorder(); newBest = false; ghost = best || (staff ||= staffGhost(seed, track));
   state = toState; attract = toState === 'title';
   $('result').classList.add('hidden'); $('title').classList.toggle('hidden', toState !== 'title'); $('hud').classList.toggle('hidden', toState === 'title');
   $('count').classList.add('hidden'); $('ringsTot').textContent = '/' + game.ringsTotal;
@@ -283,6 +326,7 @@ if (matchMedia('(pointer: coarse)').matches) {
 }
 
 // ---------------------------------------------------------------- HUD helpers
+const sgn = d => (d <= 0 ? '−' : '+') + Math.abs(d).toFixed(2);
 const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
 function pop(text, cls = '') { const d = document.createElement('div'); d.className = 'pop ' + cls; d.textContent = text; d.style.left = (50 + (Math.random() - 0.5) * 8) + '%'; $('pops').appendChild(d); setTimeout(() => d.remove(), 950); }
 let bannerT = 0;
@@ -293,8 +337,12 @@ function showResult() {
   const g = game, medal = medalFor(g.raceT), st = starsFor(g);
   $('resTime').textContent = fmt(g.raceT);
   const md = $('resMedal'); md.className = 'medal ' + (medal || ''); md.textContent = medal ? { gold: '金メダル', silver: '銀メダル', bronze: '銅メダル' }[medal] : `金メダルまで あと${(g.raceT - MEDALS.gold).toFixed(2)}秒`;
+  const pb = $('resBest');
+  pb.className = 'pb' + (newBest ? ' new' : '');
+  pb.textContent = newBest ? (prevBest != null ? `自己ベスト更新!　${sgn(g.raceT - prevBest)}` : '自己ベストを記録しました') : best ? `自己ベスト ${fmt(best.time)}（${sgn(g.raceT - best.time)}）` : `スタッフゴースト ${fmt(ghost.time)}（${sgn(g.raceT - ghost.time)}）`;
+  const bl = g.laps.length ? g.laps.indexOf(Math.min(...g.laps)) : -1;
   [...$('stars').children].forEach((li, i) => li.classList.toggle('got', st[i]));
-  for (let i = 0; i < 3; i++) $('rL' + (i + 1)).textContent = g.laps[i] != null ? fmt(g.laps[i]) : '-';
+  for (let i = 0; i < 3; i++) { const el = $('rL' + (i + 1)); el.textContent = g.laps[i] != null ? fmt(g.laps[i]) : '-'; el.parentElement.classList.toggle('bestlap', i === bl); }
   $('rRing').textContent = `${g.ringsGot}/${g.ringsTotal}`; $('rCombo').textContent = g.bestCombo; $('rPink').textContent = g.stats.drifts[3];
   $('resTip').textContent = g.stats.drifts[3] < 3 ? 'ヒント：長いカーブでは、火花がピンクになるまでドリフトを続けるとターボが長く伸びます。'
     : g.stats.bumps > 3 ? 'ヒント：壁に当たると、ためたドリフトがリセットされます。ドリフト中は外側の壁に気をつけて。'
@@ -315,8 +363,8 @@ function handleEvents(evs) {
       case 'ring': audio.play('ring', { pitch: 1 + Math.min(12, e.combo) * 0.045 }); ringFx.push({ i: e.i, t: 0.6 }); if (e.combo >= 3) pop(`リング ×${e.combo}`, 'ring'); break;
       case 'ringMiss': if (e.combo >= 3) pop('コンボ終了', 'bad'); break;
       case 'bump': audio.play('bump', { gain: e.hard ? 1 : 0.55 }); shake = e.hard ? 0.5 : 0.2; if (e.lostCharge) pop('ドリフトリセット', 'bad'); break;
-      case 'lap': audio.play('lap'); banner(e.final ? 'FINAL LAP' : `LAP ${e.lap + 1}`, `${e.lap}周目 ${fmt(e.time)}`); break;
-      case 'finish': audio.play('finish'); banner('ゴール!', fmt(e.time), 1.6); showResult(); break;
+      case 'lap': { audio.play('lap'); const gl = ghost?.laps?.[e.lap - 1]; banner(e.final ? 'FINAL LAP' : `LAP ${e.lap + 1}`, `${e.lap}周目 ${fmt(e.time)}` + (gl != null ? `　${sgn(e.time - gl)}` : '')); break; }
+      case 'finish': prevBest = best?.time ?? null; if (!bot && (!best || e.time < best.time)) { best = finishRecording(rec, game, 'pb'); saveBest(best); newBest = true; } audio.play('finish'); banner('ゴール!', fmt(e.time), 1.6); showResult(); break;
     }
   }
 }
@@ -396,8 +444,9 @@ function updateHud() {
   $('time').textContent = fmt(g.raceT);
   // gold pace: compare against the medal time scaled by race progress
   const prog = (p.lap * track.length + Math.max(0, p.s - p.lap * track.length)) / (LAPS * track.length);
-  const d = g.raceT - MEDALS.gold * prog, el = $('delta');
-  el.textContent = g.phase === 'countdown' ? `目標 ${fmt(MEDALS.gold)}` : `目標比 ${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}`;
+  const d = ghost ? g.raceT + ghostLead - timeAt(ghost, p.s) : g.raceT - MEDALS.gold * prog, el = $('delta');
+  el.textContent = g.phase === 'countdown' ? (ghost ? `${ghostLabel()} ${fmt(ghost.time)}` : `目標 ${fmt(MEDALS.gold)}`) : `${ghost ? ghostLabel() + '比' : '目標比'} ${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(2)}`;
+  mmDot(mm.me, p.s, p.d);
   el.className = g.phase === 'countdown' ? '' : d <= 0 ? 'ahead' : 'behind';
   $('rings').textContent = g.ringsGot;
   $('spd').textContent = Math.round(p.speed * 3.6);
@@ -420,14 +469,14 @@ function frame(now) {
   const c0 = performance.now();
   acc += dtReal; let n = 0;
   while (acc >= TICK && n < 6) {
-    const inp = inputNow(); rig.userData.inp = inp; step(game, inp); handleEvents(drainEvents(game)); acc -= TICK; n++;
+    const inp = inputNow(); rig.userData.inp = inp; step(game, inp); if (!attract) record(rec, game); handleEvents(drainEvents(game)); acc -= TICK; n++;
     if (attract && game.over) game = createGame(seed, track);
   }
   if (n === 6) acc = 0;
   simT += dtReal;
   for (const f of ringFx) f.t -= dtReal; while (ringFx.length && ringFx[0].t <= 0) ringFx.shift();
   if (bannerT > 0 && (bannerT -= dtReal) <= 0) $('banner').classList.add('hidden');
-  updateRig(dtReal, simT); updateCamera(dtReal, simT); updateRings(simT); updateP(dtReal);
+  updateRig(dtReal, simT); updateGhost(simT); updateCamera(dtReal, simT); updateRings(simT); updateP(dtReal);
   world.update(simT);
   if (H) H.update(dtReal);
   audio.drive(Math.min(1, game.p.speed / RULES.boostSpeed), game.p.drift ? game.p.tier : -1, state === 'play' && game.phase === 'race');
@@ -482,7 +531,7 @@ window.__game = {
     setP(0.2, 'コースを読み込み中…');
     world = await buildWorld(scene, track, buildTier);
     board = makeBoard(world.boardMap); slip.add(board);
-    rings = buildRings();
+    rings = buildRings(); buildMinimap();
     setP(0.45, 'ミルフィを読み込み中…');
     try { await loadMilfy(setP); } catch (e) { console.warn('Milfy could not be loaded, using a stand-in:', e?.message || e); standIn(); }
     setP(1, '準備完了');
@@ -493,7 +542,7 @@ window.__game = {
     if (Q.get('autostart') === '1' || bench.on) { resetRace('play'); if (bot || bench.on) { bot = true; } }
     // debug/screenshot aid: ?warp=<sec> fast-forwards the race with the bot driver (deterministic sim)
     const warp = Number(Q.get('warp')) || 0;
-    if (warp && state === 'play') { for (let i = 0; i < warp * 60; i++) { step(game, botInput(game)); const ev = drainEvents(game); if (ev.some(e => e.type === 'finish')) { handleEvents(ev); break; } } $('count').classList.add('hidden'); camInit = true; }
+    if (warp && state === 'play') { for (let i = 0; i < warp * 60; i++) { step(game, botInput(game)); record(rec, game); const ev = drainEvents(game); if (ev.some(e => e.type === 'finish')) { handleEvents(ev); break; } } $('count').classList.add('hidden'); camInit = true; }
   } catch (e) { console.error(e); showErr('読み込みに失敗しました: ' + (e?.message || e)); }
 })();
 requestAnimationFrame(frame);

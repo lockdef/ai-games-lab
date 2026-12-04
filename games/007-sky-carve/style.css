@@ -67,3 +67,15 @@ kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin-right: 3p
 #touch button { pointer-events: auto; width: 76px; height: 76px; border-radius: 50%; border: 0; background: rgba(255,255,255,.6); font: 700 17px 'BIZ UDPGothic', var(--ui); } #touch #tD { width: 110px; border-radius: 38px; }
 #credit { position: fixed; right: 8px; bottom: 6px; font-size: 10.5px; color: #fff; opacity: .78; text-shadow: 0 0 3px rgba(0,0,0,.6); pointer-events: none; }
 #err { position: fixed; left: 12px; bottom: 30px; max-width: 60vw; background: #fff3f3; color: #8a1f2d; padding: 8px 12px; border-radius: 8px; font-size: 12px; }
+/* v3: minimap (Forza-style thin line, top-left under LAP; you = accent dot, ghost = hollow paper dot) */
+.mm { position: absolute; left: 18px; top: 72px; width: 132px; height: 132px; padding: 6px; display: block; box-sizing: border-box; }
+.mm .road { fill: none; stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; opacity: .16; }
+.mm .line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.mm .start { stroke: var(--accent); stroke-width: 3; }
+.mm .me { fill: var(--accent); stroke: var(--paper); stroke-width: 1.5; }
+.mm .gh { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+#delta.ahead { color: #1f7a4a; } #delta.behind { color: #c23a2c; }
+.pb { margin: -2px 0 10px; font: 700 15px 'BIZ UDPGothic', sans-serif; color: #55657a; }
+.pb.new { color: var(--ink); } .pb.new::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--accent); transform: skewX(-12deg); }
+.stats li.bestlap { background: var(--ink); color: var(--paper); } .stats li.bestlap span { color: var(--gold); }
+@media (max-width: 720px) { .mm { width: 96px; height: 96px; top: 64px; } }

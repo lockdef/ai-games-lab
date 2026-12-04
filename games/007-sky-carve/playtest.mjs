@@ -1,5 +1,6 @@
 // playtest.mjs — headless rules tests for 「ミルフィ・スカイカービング」 (node playtest.mjs).
 import assert from 'node:assert/strict';
+import { staffGhost, poseAt, timeAt, createRecorder, record, finishRecording, loadBest, saveBest } from './ghost.js';
 import { createGame, step, drainEvents, botInput, RULES, LAPS, MEDALS, medalFor, starsFor, buildTrack, sample, toWorld } from './game-core.js';
 
 const track = buildTrack();
@@ -65,5 +66,18 @@ let n = 0; const ok = name => { n++; console.log('  ✓ ' + name); };
 { // determinism
   const a = createGame(9, track), b = createGame(9, track); run(a, botInput, ticks(30)); run(b, botInput, ticks(30));
   assert.equal(a.p.s, b.p.s); assert.equal(a.ringsGot, b.ringsGot); ok('same seed + same input = same race');
+}
+{ // ghost: staff ghost = AUTO run, pose/time lookups agree, PB round-trips through storage
+  const gh = staffGhost(1, track);
+  assert.ok(gh.time > 80 && gh.time < 95, 'staff time ' + gh.time); assert.equal(gh.laps.length, LAPS);
+  const mid = poseAt(gh, gh.time / 2); assert.ok(Math.abs(timeAt(gh, mid.s) - gh.time / 2) < 0.15, 'timeAt(poseAt(t)) ≈ t');
+  const bytes = JSON.stringify(gh).length; assert.ok(bytes < 60000, 'ghost size ' + bytes);
+  // racing the same AUTO line: live gap stays ~0
+  const g = createGame(1, track), rec = createRecorder(); let maxGap = 0;
+  for (let i = 0; i < ticks(40); i++) { step(g, botInput(g)); drainEvents(g); record(rec, g); if (g.phase === 'race' && g.raceT > 1) maxGap = Math.max(maxGap, Math.abs(g.raceT - timeAt(gh, g.p.s))); }
+  assert.ok(maxGap < 0.2, 'gap vs identical run ' + maxGap);
+  const mem = new Map(), store = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  saveBest(finishRecording(rec, g), store); assert.ok(loadBest(store)?.t.length > 300, 'PB round-trip');
+  ok(`ghost: staff run ${gh.time.toFixed(2)} s, ${(bytes / 1024).toFixed(1)} KB, live gap vs same line ≤ ${maxGap.toFixed(3)} s`);
 }
 console.log(`playtest passed: ${n} checks`);

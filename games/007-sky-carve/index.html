@@ -41,6 +41,7 @@
 
 <section id="hud" class="hidden">
   <div class="tl panel"><small>LAP</small><b id="lap">1</b><span class="of">/3</span><span class="sep"></span><span id="lapsLeft">残り3周</span></div>
+  <svg id="minimap" class="mm panel" viewBox="0 0 120 120" aria-hidden="true"></svg>
   <div class="tc panel"><span id="time">0:00.00</span><small id="delta">目標 1:30.00</small></div>
   <div class="tr"><div class="panel rings"><small>リング</small><b id="rings">0</b><span class="of" id="ringsTot">/54</span></div><button id="muteBtn" class="sq" title="M">♪</button></div>
   <div class="br panel speed"><b id="spd">0</b><small>km/h</small><span id="tierTag" class="tag"></span></div>
@@ -56,6 +57,7 @@
     <p class="kicker">結果</p>
     <h2 id="resTime">0:00.00</h2>
     <p id="resMedal" class="medal"></p>
+    <p id="resBest" class="pb"></p>
     <ul class="stars" id="stars"><li><i>★</i>完走</li><li><i>★</i>金メダルタイム</li><li><i>★</i>リング9割以上</li></ul>
     <ul class="stats">
       <li><span>1周目</span><b id="rL1">-</b></li><li><span>2周目</span><b id="rL2">-</b></li><li><span>3周目</span><b id="rL3">-</b></li>
