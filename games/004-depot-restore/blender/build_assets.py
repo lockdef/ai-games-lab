@@ -855,6 +855,7 @@ def finalize(bm, name):
     tris = sum(len(f.verts) - 2 for f in bm.faces)
     ob = to_obj(bm, name)
     ob.data.color_attributes.active_color = ob.data.color_attributes['Col']
+    ob.data.color_attributes.render_color_index = ob.data.color_attributes.active_color_index
     for n in ('sw', 'mode', 'part'):
         if n in ob.data.attributes: ob.data.attributes.remove(ob.data.attributes[n])
     return ob, tris
@@ -874,7 +875,7 @@ def export(ob, path):
     bpy.context.view_layer.objects.active = ob
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True,
                               export_apply=True, export_yup=True, export_texcoords=True,
-                              export_normals=True, export_vertex_color='ACTIVE',
+                              export_normals=True, export_vertex_color='NAME', export_vertex_color_name='Col',
                               export_all_vertex_colors=False, export_materials='EXPORT',
                               export_image_format='AUTO', export_animations=False,
                               export_extras=False, export_cameras=False, export_lights=False)
