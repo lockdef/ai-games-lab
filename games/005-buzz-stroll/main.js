@@ -5,10 +5,15 @@
 //  - ease the camera yaw back behind the character while she walks forward (shanebrumback)
 //  - turn the character with a damper toward the move direction, not a snap (orangeduck "New Movement Model")
 //  - idle/walk/run blend by speed (shared/humanoid.js), juice from skills game-feel: trauma shake, hit-stop
+// v2 (kociden/sakurai-skill + Endfield look, see knowledge/design/sakurai-principles-applied.md):
+//  - look-at point leads toward the movement direction (Sakurai: 注視点は操作方向に少しずらす)
+//  - hit-stop on every hit, hit mark = drawn star shape with a dark backing, flash alternates dark/light,
+//    small events shake vertically only, big ones in all directions (Sakurai effects/specs)
+//  - the next rank is always on screen as あと○ (Sakurai: 目の前に吊るす), R = instant retry (遅さは罪)
 import * as THREE from 'three';
 import { loadHumanoid, applyGameLook } from '../../shared/humanoid.js';
-import { createGame, step, drainEvents, TICK, FEEL, RULES, ROUND_TIME, rankFor, botInput, multiplierFor } from './game-core.js';
-import { buildWorld, heartGeometry, flameGeometry, toonMat, PALETTE } from './world.js';
+import { createGame, step, drainEvents, TICK, FEEL, RULES, ROUND_TIME, rankFor, botInput, multiplierFor, nextRank, LEVEL } from './game-core.js';
+import { buildWorld, shardGeometry, droneGeometry, toonMat, PALETTE } from './world.js';
 import { GameAudio } from './audio.js';
 
 const Q = new URLSearchParams(location.search);
@@ -26,18 +31,19 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(PALETTE.horizon, 18, 62);
+scene.fog = new THREE.Fog(PALETTE.horizon, 26, 140); // light haze layering (游戏葡萄): far props fade to the pale horizon
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 200);
 camera.position.set(0, 2.5, 12);
 
-const hemi = new THREE.HemisphereLight('#c3cff0', '#d2b28c', 0.8); // cool sky fill = bluish shadows, warm bounce from the ground
+// high-key, low-contrast daylight (GameRes 916280: 柔和、暗部不死黑): strong cool sky fill, grey-green bounce, one sun
+const hemi = new THREE.HemisphereLight('#e2eaf6', '#a3ab96', 1.0);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(PALETTE.sun, 1.45);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024, 1024);
 const SC = sun.shadow.camera; SC.left = -11; SC.right = 11; SC.top = 11; SC.bottom = -11; SC.near = 1; SC.far = 50;
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
-const SUN_DIR = new THREE.Vector3(0.55, 0.75, -0.6).normalize();
+const SUN_DIR = new THREE.Vector3(0.72, 0.66, 0.32).normalize(); // side-front key: gives the cel edge a readable shape (004 knowledge: warm key from the side)
 scene.add(sun, sun.target);
 
 const world = buildWorld(scene);
@@ -49,25 +55,46 @@ addEventListener('resize', () => {
 
 // ---------------------------------------------------------------- dynamic objects
 const MAX_HEARTS = 64;
-const heartMat = toonMat({ color: '#ffffff', emissive: '#5a1e30', emissiveIntensity: 0.25 });
-const hearts = new THREE.InstancedMesh(heartGeometry(), heartMat, MAX_HEARTS);
+// ◆ like-shards: cel-shaded + an inverted-hull dark outline so they read on a bright, high-key floor
+// (Sakurai effects: mix dark colours in; inverted hull per knowledge/visual/endfield-toon-look.md)
+const heartMat = toonMat({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.28 });
+const hearts = new THREE.InstancedMesh(shardGeometry(), heartMat, MAX_HEARTS);
 hearts.instanceMatrix.setUsage(THREE.DynamicDrawUsage); hearts.castShadow = true; hearts.frustumCulled = false; hearts.count = 0;
 scene.add(hearts);
-const HEART_COL = { low: new THREE.Color('#f58bb0'), high: new THREE.Color('#ff6f9c'), gold: new THREE.Color('#f7c64a'), drop: new THREE.Color('#f8a8c4') };
+const outlineMat = new THREE.MeshBasicMaterial({ color: '#17181b', side: THREE.BackSide });
+const heartsOL = new THREE.InstancedMesh(shardGeometry().scale(1.22, 1.14, 1.22), outlineMat, MAX_HEARTS);
+heartsOL.instanceMatrix = hearts.instanceMatrix; heartsOL.frustumCulled = false; heartsOL.count = 0; scene.add(heartsOL);
+const HEART_COL = { low: new THREE.Color('#d6f3ff'), high: new THREE.Color('#b4ff3c'), gold: new THREE.Color('#ffd429'), drop: new THREE.Color('#ff9c5a') };
 for (let i = 0; i < MAX_HEARTS; i++) hearts.setColorAt(i, HEART_COL.low);
 // drop shadows under floating hearts make their height readable (platformer staple)
-const blobs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.28, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#3a3050', transparent: true, opacity: 0.2, depthWrite: false }), MAX_HEARTS);
+const blobs = new THREE.InstancedMesh(new THREE.CircleGeometry(0.28, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#2a2d32', transparent: true, opacity: 0.28, depthWrite: false }), MAX_HEARTS);
 blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage); blobs.frustumCulled = false; blobs.count = 0; blobs.renderOrder = 1;
 scene.add(blobs);
 
 const MAX_FLAMES = RULES.flameMax;
-const flames = new THREE.InstancedMesh(flameGeometry(), toonMat({ vertexColors: true, emissive: '#ff5a1f', emissiveIntensity: 0.35 }), MAX_FLAMES);
+const flames = new THREE.InstancedMesh(droneGeometry(), toonMat({ vertexColors: true, emissive: '#ff5a1f', emissiveIntensity: 0.12 }), MAX_FLAMES);
 flames.instanceMatrix.setUsage(THREE.DynamicDrawUsage); flames.castShadow = true; flames.frustumCulled = false; flames.count = 0;
+for (let i = 0; i < MAX_FLAMES; i++) flames.setColorAt(i, new THREE.Color('#ffffff'));
 scene.add(flames);
+const flamesOL = new THREE.InstancedMesh(droneGeometry().translate(0, -0.62, 0).scale(1.1, 1.1, 1.1).translate(0, 0.62, 0), outlineMat, MAX_FLAMES);
+flamesOL.instanceMatrix = flames.instanceMatrix; flamesOL.frustumCulled = false; flamesOL.count = 0; scene.add(flamesOL);
+// hit mark: a drawn 8-point star with a dark backing (Sakurai: ヒットマークは形のはっきりしたもの、暗い色を混ぜる)
+function starGeo(r0, r1, n = 8) { const sh = new THREE.Shape(); for (let i = 0; i <= n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, r = i % 2 ? r0 : r1; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); } return new THREE.ShapeGeometry(sh); }
+const hitMark = new THREE.Group();
+{ const back = new THREE.Mesh(starGeo(0.3, 0.95), new THREE.MeshBasicMaterial({ color: '#17181b', depthTest: false, fog: false }));
+  const fore = new THREE.Mesh(starGeo(0.22, 0.75), new THREE.MeshBasicMaterial({ color: '#ffd429', depthTest: false, fog: false })); fore.position.z = 0.01;
+  const core = new THREE.Mesh(new THREE.CircleGeometry(0.16, 12), new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false, fog: false })); core.position.z = 0.02;
+  hitMark.add(back, fore, core); hitMark.renderOrder = 10; hitMark.children.forEach(c => { c.renderOrder = 10; }); hitMark.visible = false; scene.add(hitMark); }
+let hitMarkT = 0;
+function showHitMark(x, y, z, col = '#ffd429', size = 1) { hitMark.position.set(x, y, z); hitMark.children[1].material.color.set(col); hitMark.userData.size = size; hitMarkT = 0.16; hitMark.visible = true; }
+// post shockwave ring: dark band + yellow edge, expands once (release of tension)
+const wave = new THREE.Mesh(new THREE.RingGeometry(0.85, 1, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd429', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+const waveDark = new THREE.Mesh(new THREE.RingGeometry(0.7, 0.85, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#17181b', transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+wave.add(waveDark); wave.visible = false; scene.add(wave); let waveT = 0;
 
 // burst particles (tiny hearts), preallocated pool
 const NP = 64;
-const parts = new THREE.InstancedMesh(heartGeometry().scale(0.35, 0.35, 0.35), toonMat({ color: '#ffffff', emissive: '#ff9ab8', emissiveIntensity: 0.4 }), NP);
+const parts = new THREE.InstancedMesh(shardGeometry().scale(0.45, 0.45, 0.45), toonMat({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.3 }), NP);
 parts.instanceMatrix.setUsage(THREE.DynamicDrawUsage); parts.frustumCulled = false; parts.count = NP;
 const P_POS = new Float32Array(NP * 3), P_VEL = new Float32Array(NP * 3), P_LIFE = new Float32Array(NP); let pNext = 0;
 for (let i = 0; i < NP; i++) parts.setColorAt(i, HEART_COL.low);
@@ -77,33 +104,37 @@ scene.add(parts);
 const spotGroup = new THREE.Group(); scene.add(spotGroup);
 const ringMat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false,
-  uniforms: { uProg: { value: 1 }, uCol: { value: new THREE.Color(PALETTE.mint) }, uHurry: { value: 0 } },
+  uniforms: { uProg: { value: 1 }, uCol: { value: new THREE.Color(PALETTE.yellow) }, uHurry: { value: 0 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
   fragmentShader: `uniform float uProg, uHurry; uniform vec3 uCol; varying vec2 vUv;
     void main(){ vec2 p = vUv*2.0-1.0; float r = length(p); float a = atan(p.x, p.y)/6.2831853+0.5;
-      float band = step(0.78, r)*step(r, 1.0); float inner = step(r, 0.74)*0.18;
-      if (band < 0.5 && inner <= 0.0) discard;
-      vec3 c = mix(uCol, vec3(0.97,0.76,0.29), uHurry);
-      float on = step(a, uProg);
-      vec3 col = band > 0.5 ? mix(vec3(0.17,0.15,0.19), c, on) : c;
-      gl_FragColor = vec4(col, band > 0.5 ? 1.0 : inner); }`,
+      // HUD-like ring: dark band, yellow progress split into ticks, hairline inner circle (Endfield UI language)
+      float band = step(0.8, r)*step(r, 1.0); float hair = step(0.70, r)*step(r, 0.72); float inner = step(r, 0.70)*0.12;
+      float tick = step(0.12, fract(a*36.0));
+      if (band < 0.5 && hair < 0.5 && inner <= 0.0) discard;
+      vec3 c = mix(uCol, vec3(1.0,0.42,0.24), uHurry);
+      float on = step(a, uProg) * tick;
+      vec3 col = band > 0.5 ? mix(vec3(0.09,0.094,0.106), c, on) : (hair > 0.5 ? vec3(0.09,0.094,0.106) : c);
+      gl_FragColor = vec4(col, band > 0.5 || hair > 0.5 ? 1.0 : inner); }`,
 });
 const ring = new THREE.Mesh(new THREE.PlaneGeometry(2 * RULES.spotRadius + 0.4, 2 * RULES.spotRadius + 0.4).rotateX(-Math.PI / 2), ringMat);
 ring.position.y = 0.03; spotGroup.add(ring);
 const beam = new THREE.Mesh(new THREE.CylinderGeometry(RULES.spotRadius * 0.9, RULES.spotRadius, 4.5, 32, 1, true),
-  new THREE.MeshBasicMaterial({ color: PALETTE.mint, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+  new THREE.MeshBasicMaterial({ color: PALETTE.lime, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide, fog: false }));
 beam.position.y = 2.25; spotGroup.add(beam);
+// floating ◆ uplink marker (yellow with a dark hull) + a lime laser to the relay tower top, like the AIC links
 const phone = new THREE.Group();
 {
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.8, 0.07), toonMat({ color: PALETTE.ink }));
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.66), new THREE.MeshBasicMaterial({ color: PALETTE.mint }));
-  screen.position.z = 0.04;
-  const h = new THREE.Mesh(heartGeometry().scale(0.42, 0.42, 0.2), new THREE.MeshBasicMaterial({ color: PALETTE.pink }));
-  h.position.z = 0.06;
-  phone.add(body, screen, h); phone.position.y = 2.6; spotGroup.add(phone);
+  const d = new THREE.Mesh(new THREE.OctahedronGeometry(0.34).scale(1, 1.4, 1), toonMat({ color: PALETTE.yellow, emissive: PALETTE.yellow, emissiveIntensity: 0.25 }));
+  const ol = new THREE.Mesh(new THREE.OctahedronGeometry(0.34).scale(1.2, 1.6, 1.2), outlineMat);
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 4, 4), new THREE.MeshBasicMaterial({ color: '#17181b' })); frame.rotation.z = Math.PI / 4;
+  phone.add(d, ol, frame); phone.position.y = 2.6; spotGroup.add(phone);
 }
+const TOWER_TOP = new THREE.Vector3(0, LEVEL.solids[0].h + 7.65, 0);
+const uplink = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 1).translate(0, 0, 0.5), new THREE.MeshBasicMaterial({ color: PALETTE.lime, transparent: true, opacity: 0.7, depthWrite: false }));
+uplink.visible = false; scene.add(uplink);
 // guide arrow on the ground around Milfy pointing at the active spot
-const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 3).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: PALETTE.mintDeep }));
+const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 3).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: PALETTE.yellow }));
 arrow.position.y = 0.08; scene.add(arrow);
 
 // ---------------------------------------------------------------- the character
@@ -137,6 +168,34 @@ async function fetchWithRetry(url, { tries = 3, timeout = 30000, onBytes } = {})
 }
 const blobUrl = buf => URL.createObjectURL(new Blob([buf]));
 
+// Endfield-style cel pass on Milfy's MToon (sources: techartnomad 735 / Merci endfield-toon-07 / knowledge/visual/endfield-toon-look.md)
+//  * hard 2-band edge (toony 0.96) and a COOL, fairly bright shadow colour: base x (0.70, 0.76, 0.93) instead of the
+//    model's near-white shade (0.93) — that near-white shade is why v1 looked flat, "not toon".
+//  * thin, light-following rim (rimLightingMix 1 ~ Endfield rim x shadow), fresnel power 7 = narrow band.
+//  * face: no SDF map exists for this model, so the standard stand-in is used — push the face's shading shift up so
+//    N·L never paints blotchy shadows on the face (Merci 07: 面部不能直接用法线光照), keep the cool tint for the edge.
+//  * outline: thicker inverted hull, dark warm-plum instead of pure black (darkened, saturated base colour).
+function endfieldToon(h) {
+  h.vrm.scene.traverse(m => {
+    if (!m.isMesh) return;
+    for (const mat of (Array.isArray(m.material) ? m.material : [m.material])) {
+      if (!mat.isMToonMaterial) continue;
+      const face = /face/i.test(mat.name);
+      if (!mat.isOutline) {
+        mat.shadeColorFactor?.setRGB(0.70, 0.76, 0.93, THREE.SRGBColorSpace);
+        if (face) { mat.shadingShiftFactor = 0.55; mat.shadeColorFactor?.setRGB(0.86, 0.84, 0.95, THREE.SRGBColorSpace); }
+        if ('rimLightingMixFactor' in mat) mat.rimLightingMixFactor = 1;
+        if ('giEqualizationFactor' in mat) mat.giEqualizationFactor = 0.9;
+      } else {
+        mat.outlineColorFactor?.set('#2f2430');
+        if (mat.outlineWidthFactor != null) mat.outlineWidthFactor *= 1.6;
+        if ('outlineLightingMixFactor' in mat) mat.outlineLightingMixFactor = 0.4;
+      }
+      mat.needsUpdate = true;
+    }
+  });
+}
+
 async function loadMilfy() {
   const bar = $('loadbar').querySelector('i'), txt = $('loadtxt');
   const setP = (f, msg) => { bar.style.width = Math.round(f * 100) + '%'; if (msg) txt.textContent = msg; };
@@ -149,7 +208,8 @@ async function loadMilfy() {
     const urls = [blobUrl(vrm), blobUrl(idle), blobUrl(walk)];
     H = await loadHumanoid({ url: urls[0], anims: { idle: urls[1], walk: urls[2] }, height: 1.6, walkSpeed: 1.3, runSpeed: 3.4 });
     urls.forEach(u => URL.revokeObjectURL(u));
-    applyGameLook(H, { shadeTint: '#c4c4ec', shadeMix: 0.55, rimColor: '#ffe2c4', rimStrength: 0.3, rimPower: 4 });
+    applyGameLook(H, { toony: 0.96, shift: -0.08, rimColor: '#fff1dc', rimStrength: 0.6, rimPower: 7 });
+    endfieldToon(H);
     H.vrm.scene.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
     avatar.add(H.root);
     setP(1, 'じゅんび完了！');
@@ -171,7 +231,8 @@ addEventListener('keydown', e => {
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   audio.unlock();
   if (e.code === 'KeyM') { const m = audio.toggleMute(); $('muteLbl').textContent = m ? 'M 消音中' : 'M 音あり'; }
-  if (e.code === 'Space' || e.code === 'Enter') { if (state === 'title' && ready) startGame(); else if (state === 'result' && resultT > 1.0) startGame(); }
+  if (e.code === 'Space' || e.code === 'Enter') { if (state === 'title' && ready) startGame(); else if (state === 'result' && resultT > 0.6) startGame(); }
+  if (e.code === 'KeyR' && ready && (state === 'play' || state === 'result')) startGame(); // instant retry (Sakurai: 遅さは罪)
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
@@ -195,10 +256,10 @@ addEventListener('touchstart', () => $('touch').classList.remove('hidden'), { on
 function deadzone(x, y, dead = 0.18) { const l = Math.hypot(x, y); if (l < dead) return [0, 0]; const k = Math.min(1, (l - dead) / (1 - dead)) / l; return [x * k, y * k]; }
 
 // ---------------------------------------------------------------- state
-let state = 'loading', ready = false, game = null, resultT = 0, hitStop = 0, trauma = 0, flashT = 0;
+let state = 'loading', ready = false, game = null, resultT = 0, hitStop = 0, trauma = 0, traumaV = 0, flashT = 0, flashKind = 'light';
 let camYaw = Math.PI, camYawTarget = Math.PI, visYaw = Math.PI, squash = 0, stepAcc = 0, lastStock = 0;
 const camPos = new THREE.Vector3(0, 3, 12), camLook = new THREE.Vector3(0, 1, 6);
-const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), lookTgt = new THREE.Vector3();
+const tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), lookTgt = new THREE.Vector3(), TMPC = new THREE.Color();
 const M4 = new THREE.Matrix4(), QT = new THREE.Quaternion(), SV = new THREE.Vector3(), EU = new THREE.Euler(), PV = new THREE.Vector3();
 const showOnly = id => { for (const s of ['title', 'hud', 'result']) $(s).classList.toggle('hidden', s !== id); };
 
@@ -209,7 +270,7 @@ function startGame() {
   camPos.set(P.x - Math.sin(camYaw) * 6, 3, P.z - Math.cos(camYaw) * 6);
   lastStock = 0; $('toasts').innerHTML = '';
   if (H) { H.clearExpressions(); H.lookAt(null); }
-  audio.play('start'); toast('散歩スタート！ 映えスポットを探そう', '');
+  audio.play('start'); toast('<i>//</i> 配信開始 — ◆を集めて <b>UPLINK</b> へ。炎上くんは踏める', '');
 }
 
 function endGame(ev) {
@@ -218,7 +279,7 @@ function endGame(ev) {
   $('rankId').textContent = r.id; $('rankTitle').textContent = r.title; $('rankLine').textContent = r.line;
   $('rLikes').textContent = game.likes.toLocaleString('ja-JP'); $('rPosts').textContent = game.posts;
   $('rCombo').textContent = game.maxCombo; $('rBest').textContent = game.bestPost.toLocaleString('ja-JP');
-  $('rHearts').textContent = game.collected; $('rHits').textContent = game.hits;
+  $('rHearts').textContent = game.collected; $('rHits').textContent = game.hits; $('rStomps').textContent = game.stomps; $('rRisky').textContent = game.riskyPosts;
   audio.play('end'); if ('SAB'.includes(r.id)) setTimeout(() => audio.play('win'), 700);
   if (H) H.emote('SABC'.includes(r.id) ? 'joy' : 'sorrow', 999);
 }
@@ -252,36 +313,50 @@ function handleEvents(evs) {
     switch (e.type) {
       case 'pickup': {
         audio.play('pickup', { pitch: e.kind === 'gold' ? 1.25 : e.kind === 'high' ? 1.1 : 1 });
-        burst(e.x, e.y, e.z, e.kind === 'gold' ? 12 : 6, HEART_COL[e.kind]);
+        burst(e.x, e.y, e.z, e.kind === 'gold' ? 10 : 5, HEART_COL[e.kind]);
         pop('+' + e.value, e.x, e.y + 0.4, e.z, e.kind === 'gold' ? 'gold' : '');
-        if (e.kind === 'gold') { toast('<b>金の♥</b> レアいいね +10', 'gold'); trauma = Math.min(1, trauma + 0.15); }
+        if (e.kind === 'gold') { toast('<i>RARE</i> <b>金の◆</b> +10', 'gold'); traumaV = Math.min(1, traumaV + 0.35); hitStop = 0.04; }
         break;
       }
       case 'jump': audio.play('jump'); squash = -0.12; break;
-      case 'djump': audio.play('djump'); squash = -0.1; burst(e.x, e.y + 0.2, e.z, 4, HEART_COL.drop); break;
-      case 'land': if (e.impact > 4) { audio.play('land', { gain: Math.min(1, e.impact / 9) }); squash = 0.14; } break;
+      case 'djump': audio.play('djump'); squash = -0.16; burst(e.x, e.y + 0.2, e.z, 4, HEART_COL.low); break;
+      case 'land': if (e.impact > 4) { audio.play('land', { gain: Math.min(1, e.impact / 9) }); squash = Math.min(0.24, 0.08 + e.impact * 0.018); if (e.impact > 8) traumaV = Math.min(1, traumaV + 0.25); } break;
+      case 'stomp': {
+        // the drone is the receiver: big pause on it, small on her (one global stop, so keep it short)
+        hitStop = 0.085; traumaV = Math.min(1, traumaV + 0.45); squash = 0.22;
+        audio.play('stomp', { pitch: 1 + Math.min(0.4, (e.chain - 1) * 0.12) }); audio.duck(0.4);
+        showHitMark(e.x, e.y, e.z, '#ff8a3a', 1.1); burst(e.x, e.y, e.z, 8, HEART_COL.drop);
+        pop((e.chain > 1 ? e.chain + '連 ' : '') + '踏んだ +' + e.bonus, e.x, e.y + 1.0, e.z, 'gold');
+        if (e.chain === 1 && game.stomps === 1) toast('<i>TIP</i> 踏めば ◆+2、空中で続けて踏むと倍々', 'gold');
+        else if (e.chain > 1) toast(`<i>CHAIN</i> 連続踏みつけ <b>×${e.chain}</b>`, 'gold');
+        if (H) H.emote('fun', 0.8);
+        break;
+      }
       case 'post': {
-        hitStop = 0.14; flashT = 0.22; trauma = Math.min(1, trauma + 0.2);
+        hitStop = 0.14; flashT = 0.22; flashKind = 'light'; trauma = Math.min(1, trauma + 0.3);
+        wave.position.set(e.x, 0.06, e.z); wave.visible = true; waveT = 0; // ギュッとしてパッと解消: the release is visible
         audio.play('shutter'); setTimeout(() => audio.play(e.combo >= 3 || e.big ? 'combo' : 'post'), 140); audio.duck(1.2);
         if (H) H.emote('joy', 1.8);
-        const big = e.big ? ' まとめ投稿！' : '';
-        toast(`「${e.name}」で投稿 <b>♥${e.likes.toLocaleString('ja-JP')}</b> ×${e.mult.toFixed(1)}${big}`, e.big ? 'gold' : '');
+        const big = e.big ? ' まとめ投稿' : '', risky = e.risky ? ' ヒヤヒヤ×1.3' : '';
+        toast(`<i>POST</i> ${e.name} <b>♥${e.likes.toLocaleString('ja-JP')}</b> ×${e.mult.toFixed(1)}${big}${risky}`, e.big || e.risky ? 'gold' : '');
         pop('♥' + e.likes.toLocaleString('ja-JP'), e.x, 2.4, e.z, 'gold');
+        { const nr = nextRank(game.likes), pr = nextRank(game.likes - e.likes); if (pr && (!nr || nr.at !== pr.at)) setTimeout(() => { toast(`<i>RANK UP</i> <b>${pr.title}</b> 到達！`, 'gold'); audio.play('combo'); }, 600); }
         burst(e.x, 1.2, e.z, 16, HEART_COL.high);
         const el = $('likes'); el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
         break;
       }
-      case 'spotExpire': if (e.lostCombo > 0) toast(`旬が過ぎちゃった… 連続 ${e.lostCombo} → 0`, 'bad'); audio.play('lose', { gain: 0.6 }); break;
+      case 'spotExpire': if (e.lostCombo > 0) toast(`<i>LOST</i> 旬が過ぎた… CHAIN ${e.lostCombo} → 0`, 'bad'); audio.play('lose', { gain: 0.6 }); break;
       case 'hit': {
-        hitStop = 0.09; trauma = Math.min(1, trauma + 0.55);
+        hitStop = 0.12; trauma = Math.min(1, trauma + 0.6); flashT = 0.2; flashKind = 'dark'; squash = -0.2;
+        showHitMark(e.x, e.y + 0.9, e.z, '#ff5a3a', 1.3);
         audio.play('hit'); if (e.lost > 0) setTimeout(() => audio.play('lose'), 120); audio.duck(0.8);
         if (H) H.emote('sorrow', 1.6);
-        toast(e.lost > 0 ? `炎上！ 下書きの ♥${e.lost} が散らばった` : '炎上くんにぶつかった！', 'bad');
+        toast(e.lost > 0 ? `<i>ALERT</i> 炎上！ 下書きの ◆${e.lost} が散らばった — 拾い直せ` : '<i>ALERT</i> 炎上くんに接触', 'bad');
         pop(e.lost > 0 ? '-' + e.lost : '炎上', e.x, e.y + 1.9, e.z, 'bad');
         break;
       }
-      case 'flameSpawn': toast('炎上くんが増えた…！', 'bad'); break;
-      case 'warn': audio.play('warn'); toast(`のこり ${e.left} 秒！`, 'bad'); break;
+      case 'flameSpawn': toast('<i>WARNING</i> 炎上くんが増えた', 'bad'); break;
+      case 'warn': audio.play('warn'); toast(`<i>TIME</i> のこり ${e.left} 秒`, 'bad'); break;
       case 'end': endGame(e); break;
     }
   }
@@ -346,20 +421,27 @@ function updatePlay(dt) {
   const dist = 5.2, height = 2.45;
   tmpV.set(P.x - Math.sin(camYaw) * dist, P.y * 0.6 + height, P.z - Math.cos(camYaw) * dist);
   camPos.lerp(tmpV, damp(9, dt));
-  tmpV2.set(P.x + Math.sin(camYaw) * 1.2, P.y * 0.7 + 1.15, P.z + Math.cos(camYaw) * 1.2);
+  // look-at leads toward where she is heading (Sakurai: 注視点はキャラに固定せず、操作方向に少しずらす)
+  tmpV2.set(P.x + Math.sin(camYaw) * 1.2 + P.vx * 0.28, P.y * 0.7 + 1.15, P.z + Math.cos(camYaw) * 1.2 + P.vz * 0.28);
   camLook.lerp(tmpV2, damp(12, dt));
 
   // HUD
   setText('likes', game.likes.toLocaleString('ja-JP'));
+  { const nr = nextRank(game.likes);
+    setText('nextRank', nr ? `NEXT ▸ ${nr.title}` : 'MAX ▸ 神バズ');
+    setText('nextNeed', nr ? 'あと ' + nr.need.toLocaleString('ja-JP') : '達成');
+    const prev = [0, 800, 2000, 3800, 6000].filter(v => v <= game.likes).pop();
+    const f = nr ? (game.likes - prev) / (nr.at - prev) : 1; const bw = Math.round(f * 100) + '%';
+    if (hudCache.bar !== bw) { hudCache.bar = bw; $('rankBar').style.width = bw; } }
   setText('time', fmtTime(game.timeLeft));
   $('hud').querySelector('.timer').classList.toggle('low', game.timeLeft <= 30);
   setText('stock', String(P.stock));
   const m = multiplierFor(game.combo, P.stock);
-  setText('mult', '投稿で ×' + m.toFixed(1) + (P.stock >= RULES.bigStock ? ' まとめ' : ''));
-  setText('combo', '連続 ' + game.combo);
+  setText('mult', '×' + m.toFixed(1) + (P.stock >= RULES.bigStock ? ' まとめ' : ''));
+  setText('combo', 'CHAIN ' + game.combo);
   $('combo').classList.toggle('off', game.combo === 0);
   $('hud').querySelector('.draft').classList.toggle('big', P.stock >= RULES.bigStock);
-  if (P.stock > lastStock && P.stock >= RULES.chaseStock && lastStock < RULES.chaseStock) toast('いいねが溜まってきた… 炎上くんに狙われるかも', 'bad');
+  if (P.stock > lastStock && P.stock >= RULES.chaseStock && lastStock < RULES.chaseStock) toast('<i>CAUTION</i> ◆8以上 — 炎上くんが寄ってくる（近くで投稿すると×1.3）', 'bad');
   lastStock = P.stock;
 }
 
@@ -382,24 +464,36 @@ function updateWorldVisuals(t, dt) {
     M4.makeScale(bs, 1, bs).setPosition(h.x, Math.max(0.02, gy + 0.03), h.z); blobs.setMatrixAt(n, M4);
     n++;
   }
-  hearts.count = n; blobs.count = n;
+  hearts.count = n; blobs.count = n; heartsOL.count = n;
   hearts.instanceMatrix.needsUpdate = true; blobs.instanceMatrix.needsUpdate = true; if (hearts.instanceColor) hearts.instanceColor.needsUpdate = true;
   // flames
   let f = 0;
   for (const fl of game.flames) {
+    const stun = fl.stun > 0;
     const ch = fl.chasing ? 1.18 : 1;
     const sy = ch * (1 + Math.sin(t * 9 + fl.phase) * 0.07), sx = ch * (1 - Math.sin(t * 9 + fl.phase) * 0.04);
-    const face = Math.atan2(camera.position.x - fl.x, camera.position.z - fl.z); // face the camera so the eyes always read
-    QT.setFromEuler(EU.set(0, face, Math.sin(t * 3 + fl.phase) * 0.12));
-    M4.compose(PV.set(fl.x, Math.abs(Math.sin(t * 5 + fl.phase)) * 0.12, fl.z), QT, SV.set(sx, sy, sx)); flames.setMatrixAt(f++, M4);
+    if (stun) { // knocked out: flattened, tipped over, spinning slowly, greyed
+      const blink = fl.stun < 1 && Math.floor(fl.stun * 10) % 2;
+      QT.setFromEuler(EU.set(0.9, t * 2 + fl.phase, 0.3));
+      M4.compose(PV.set(fl.x, -0.25, fl.z), QT, SV.set(1.1, 0.6, 1.1)); flames.setColorAt(f, TMPC.set(blink ? '#ffffff' : '#7a7d82'));
+    } else {
+      const face = Math.atan2(camera.position.x - fl.x, camera.position.z - fl.z) * 0.5 + Math.atan2(game.player.x - fl.x, game.player.z - fl.z) * 0.5;
+      QT.setFromEuler(EU.set(0, face, Math.sin(t * 3 + fl.phase) * 0.12));
+      M4.compose(PV.set(fl.x, 0.15 + Math.abs(Math.sin(t * 5 + fl.phase)) * 0.12, fl.z), QT, SV.set(sx, sy, sx)); flames.setColorAt(f, TMPC.set(fl.chasing ? '#ffd2c0' : '#ffffff'));
+    }
+    flames.setMatrixAt(f++, M4);
   }
-  flames.count = f; flames.instanceMatrix.needsUpdate = true;
+  flames.count = f; flamesOL.count = f; flames.instanceMatrix.needsUpdate = true; if (flames.instanceColor) flames.instanceColor.needsUpdate = true;
+  if (hitMarkT > 0) { hitMarkT -= dt; const k = (hitMark.userData.size || 1) * (0.6 + hitMarkT / 0.16 * 0.7); hitMark.scale.set(k, k, k); hitMark.quaternion.copy(camera.quaternion); hitMark.rotateZ(t * 3); hitMark.visible = hitMarkT > 0; }
+  if (wave.visible) { waveT += dt; const k = 0.6 + waveT * 14; wave.scale.set(k, 1, k); wave.material.opacity = waveDark.material.opacity = Math.max(0, 1 - waveT / 0.35); if (waveT > 0.35) wave.visible = false; }
   // spot
   spotGroup.visible = state === 'play';
   const S = game.spot;
   spotGroup.position.set(S.x, 0, S.z);
   ringMat.uniforms.uProg.value = S.life / S.max; ringMat.uniforms.uHurry.value = S.life < 4 ? 1 : 0;
   phone.rotation.y = t * 1.6; phone.position.y = 2.6 + Math.sin(t * 2) * 0.12;
+  uplink.visible = state === 'play';
+  if (uplink.visible) { PV.set(S.x, 2.6, S.z); uplink.position.copy(PV); uplink.lookAt(TOWER_TOP); uplink.scale.set(1, 1, PV.distanceTo(TOWER_TOP)); uplink.material.opacity = 0.45 + 0.25 * Math.sin(t * 8); }
   beam.material.opacity = 0.12 + 0.06 * Math.sin(t * 4);
   // guide arrow
   const dx = S.x - P.x, dz = S.z - P.z, dd = Math.hypot(dx, dz);
@@ -440,8 +534,14 @@ function updateDomOverlays(dt) {
     setText('spotName', S.name); setText('spotTime', String(Math.ceil(S.life)));
     tag.classList.toggle('hurry', S.life < 4); tag.classList.toggle('edge', edge);
   }
+  // flash alternates dark/light instead of a pure white wash (Sakurai: 白一色はコントラストが下がる)
   const fl = $('flash');
-  if (flashT > 0) { flashT -= dt; fl.style.display = 'block'; fl.style.opacity = Math.max(0, flashT / 0.22) * 0.85; }
+  if (flashT > 0) {
+    flashT -= dt; fl.style.display = 'block';
+    const ph = Math.floor(flashT * 30) % 2, dark = flashKind === 'dark' ? !ph : ph;
+    fl.style.background = dark ? '#151619' : '#f2f2ee';
+    fl.style.opacity = Math.max(0, flashT / 0.22) * (dark ? 0.35 : 0.55);
+  }
   else if (fl.style.display !== 'none') fl.style.display = 'none';
 }
 
@@ -450,11 +550,12 @@ function updateShowcase(t, dt) {
   const P = { x: 0, y: 0, z: 6.2 };
   avatar.position.set(P.x, 0, P.z); avatar.scale.set(1, 1, 1); avatar.visible = true;
   const faceYaw = Math.atan2(camera.position.x - P.x, camera.position.z - P.z);
-  visYaw += angDiff(visYaw, faceYaw - 0.35) * damp(4, dt); avatar.rotation.set(0, visYaw, 0);
-  if (H) { H.setSpeed(0); H.lookAt(camera.position); }
+  visYaw += angDiff(visYaw, faceYaw - 0.25) * damp(4, dt); avatar.rotation.set(0, visYaw, 0);
+  if (H) { H.setSpeed(0); H.lookAt(null); }
+  // knees-up three-quarter portrait on the right third, low camera = heroic (Endfield key-art framing)
   const titleShot = state !== 'result';
-  tmpV.set(P.x + (titleShot ? 0.85 : -0.9), titleShot ? 1.3 : 1.35, P.z + (titleShot ? 2.5 : 2.7));
-  tmpV2.set(P.x + (titleShot ? -0.62 : 0.7), titleShot ? 1.02 : 1.0, P.z);
+  tmpV.set(P.x + (titleShot ? 0.42 : -0.45), titleShot ? 1.08 : 1.1, P.z + (titleShot ? 1.5 : 1.6));
+  tmpV2.set(P.x + (titleShot ? -0.42 : 0.45), titleShot ? 1.12 : 1.1, P.z);
   camPos.lerp(tmpV, damp(state === 'loading' ? 50 : 3, dt)); camLook.lerp(tmpV2, damp(state === 'loading' ? 50 : 3, dt));
 }
 
@@ -469,9 +570,11 @@ function frame() {
   if (H) H.update(dt);
   // camera + trauma shake (offset only, real time; skills game-feel §1)
   trauma = Math.max(0, trauma - dt * 1.6);
-  const sh = trauma * trauma * 0.35;
+  traumaV = Math.max(0, traumaV - dt * 2.4);
+  const sh = trauma * trauma * 0.35, shv = traumaV * traumaV * 0.16;
   camera.position.copy(camPos);
-  if (sh > 0) camera.position.add(PV.set(Math.sin(t * 47) * sh, Math.sin(t * 59 + 1) * sh * 0.7, Math.cos(t * 53) * sh));
+  // big events: all directions; small ones: vertical only (Sakurai: 揺れのパターンは大きさで変える)
+  if (sh > 0 || shv > 0) camera.position.add(PV.set(Math.sin(t * 47) * sh, Math.sin(t * 59 + 1) * sh * 0.7 + Math.sin(t * 71) * shv, Math.cos(t * 53) * sh));
   camera.lookAt(camLook);
   // shadow camera follows the action, snapped to texels to avoid shimmering
   const fx = state === 'play' && game ? game.player.x : 0, fz = state === 'play' && game ? game.player.z : 6;
@@ -504,7 +607,7 @@ showOnly('title');
 requestAnimationFrame(frame);
 loadMilfy().then(() => {
   ready = true; state = 'title';
-  const b = $('startBtn'); b.disabled = false; b.textContent = 'SPACE / タップでスタート';
+  const b = $('startBtn'); b.disabled = false; b.textContent = 'START ▸ SPACE / TAP';
   if (H) H.setExpression('fun', 0.5);
   if (Q.get('autostart') === '1') startGame();
 });

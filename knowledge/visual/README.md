@@ -1,7 +1,7 @@
 # ビジュアル手法ナレッジ（knowledge/visual）
 
 「AIが考えたAIスロップ脱却は結局AIっぽくなる」ので、見た目の判断は **ネットで調べた実在の手法** に基づけるための蓄積場所です。
-新しいゲームを作るたびに、調べた手法を1ファイル1手法で追加し、下の表を更新します。
+新しいゲームを作るたびに、調べた手法を1ファイル1手法で追加し、下の表を更新します。ルールと手応えの手順書は [../design/](../design/README.md)。
 Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載せています（canvas id は ai-games-lab-build/knowledge_canvas.txt）。
 
 | 手法 | スタイル | 使用ゲーム | 主な出典 |
@@ -15,11 +15,12 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [反転ハル輪郭](inverted-hull-outline.md) | セル調（高解像度） | 004 DEPOT RESTORE | MasterAllArts, three.js toon例 |
 | [切り絵シャドーボックス](papercut-shadowbox.md) | 切り絵・紙の積層（three.js） | 003 Kirie Breaker | pdoom.video paper-lantern, ittybitty papercut |
 | [ジュース（ゲームフィール）](juice-game-feel.md) | 汎用（画風に翻訳） | 003 Kirie Breaker | yayapipi/unity-juice-skills, Eiserloh GDC2016 |
-| [終末地風トゥーン](endfield-toon-look.md) | 工業SF×アニメトゥーン（PBR/NPR混成） | 004 DEPOT RESTORE | Armin5D Blender5.3, Merci blog, note.com, ZCOOL, Bilibili |
+| [終末地風トゥーン](endfield-toon-look.md) | 工業SF×アニメトゥーン（PBR/NPR混成） | 004 DEPOT RESTORE、005 バズさんぽ（v2 キャラ） | Armin5D Blender5.3, Merci blog, note.com, ZCOOL, Bilibili |
 | [Blender→glTF 工業ハードサーフェス](blender-gltf-hardsurface.md) | ローポリ工業プロップ（パレット＋頂点チャンネル） | 004 DEPOT RESTORE | Darren McNerney, Aaron Van de Weijenberg, Grant Abbitt |
 | [three.js パフォーマンス改善手順](threejs-performance.md) | 汎用（見た目を変えずに軽くする） | 004 DEPOT RESTORE | Utsubo 100 tips, Discover three.js, MDN, three.js manual, Dimensa |
 | [VRMアバター（three-vrm）軽量化と運用](vrm-avatar-threejs.md) | 汎用（VRM人型キャラを載せる） | Milfy 人型アセット | three-vrm docs, Zenn halby24, SceneOpt, glTF Transform, Quaternius CC0 |
-| [セル調キャラ×やわらかい背景](anime-cel-character-painted-world.md) | アニメVRM＋輪郭なしの低彩度背景・青い影・球面法線の樹冠 | 005 バズさんぽ | Painting Pro Guide, Visual Sandbox, CLIP STUDIO TIPS, Inasa Fujio, ghibli-threejs |
+| [セル調キャラ×やわらかい背景](anime-cel-character-painted-world.md) | アニメVRM＋輪郭なしの低彩度背景・青い影・球面法線の樹冠 | 005 バズさんぽ（v1 公園） | Painting Pro Guide, Visual Sandbox, CLIP STUDIO TIPS, Inasa Fujio, ghibli-threejs |
+| [終末地風フロンティア前哨](endfield-frontier-outpost.md) | 高級灰の工業ヤード＋ハイキー空＋セル調VRM＋工業HUD | 005 バズさんぽ（v2） | Steam 4732690, ZCOOL, 游戏葡萄, ReEnd, Merci 07, techartnomad 735 |
 | [三人称キャラ操作（three.js）](third-person-controller-threejs.md) | 汎用（カメラ追従・入力・ジャンプの手触り） | 005 バズさんぽ | awesome-gamedev-agent-skills, abratabia, Shane Brumback, orangeduck |
 
 ## 共通の禁止事項（AIスロップの典型）

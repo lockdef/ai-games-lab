@@ -1,6 +1,6 @@
 // Deterministic rule tests for game-core.js (no browser). Run: node playtest.mjs
 import assert from 'node:assert/strict';
-import { createGame, step, drainEvents, botInput, FEEL, RULES, TICK, ROUND_TIME, LEVEL, rankFor, multiplierFor } from './game-core.js';
+import { createGame, step, drainEvents, botInput, FEEL, RULES, TICK, ROUND_TIME, LEVEL, rankFor, multiplierFor, nextRank } from './game-core.js';
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok -', name); };
@@ -102,6 +102,31 @@ test('炎上くん halves the draft, scatters drops, grants i-frames; jumping ov
   const g2 = quiet(); g2.player.stock = 4; Object.assign(g2.player, { y: 1.2, vy: 0, grounded: false });
   g2.flames.push({ id: 9, x: 0, z: 6, tx: 0, tz: 6, chasing: false, phase: 0 });
   assert.equal(run(g2, idle, 1).filter(e => e.type === 'hit').length, 0);
+}));
+
+test('stomp: falling onto a drone stuns it, bounces her and chains a bonus', () => noRefill(() => {
+  const g = quiet(); Object.assign(g.player, { y: 1.0, vy: -3, grounded: false, sinceGround: 1 });
+  g.flames.push({ id: 7, x: 0, z: 6, tx: 0, tz: 6, chasing: false, stun: 0, phase: 0 });
+  const evs = run(g, idle, 1); const st = evs.find(e => e.type === 'stomp');
+  assert.ok(st, 'stomped'); assert.equal(st.bonus, RULES.stompBonus); assert.equal(g.player.stock, RULES.stompBonus);
+  assert.ok(g.player.vy > 5, 'bounced'); assert.ok(g.flames[0].stun > 4); assert.equal(evs.filter(e => e.type === 'hit').length, 0);
+  // stunned drones are harmless even at ground level
+  Object.assign(g.player, { y: 0, vy: 0, grounded: true, invuln: 0 });
+  assert.equal(run(g, idle, 5).filter(e => e.type === 'hit').length, 0);
+  // a second drone in the same airtime pays double
+  const g2 = quiet(); g2.stompChain = 1; Object.assign(g2.player, { y: 1.0, vy: -3, grounded: false });
+  g2.flames.push({ id: 8, x: 0, z: 6, tx: 0, tz: 6, chasing: false, stun: 0, phase: 0 });
+  assert.equal(run(g2, idle, 1).find(e => e.type === 'stomp').bonus, RULES.stompBonus * 2);
+}));
+
+test('risky post near a live drone pays x1.3 and blows drones back', () => noRefill(() => {
+  const g = quiet(); g.player.stock = 10; g.player.invuln = 99;
+  g.flames.push({ id: 5, x: 2.0, z: 6, tx: 2.0, tz: 6, chasing: false, stun: 0, phase: 0 });
+  g.spot = { x: 0, z: 6, life: 10, max: 14, name: 'x' }; g.spotIndex = 0;
+  const post = run(g, idle, 1).find(e => e.type === 'post');
+  assert.ok(post.risky); assert.equal(post.likes, Math.round(10 * RULES.likesPerHeart * RULES.riskMul));
+  assert.ok(Math.hypot(g.flames[0].x - g.player.x, g.flames[0].z - g.player.z) >= RULES.clearR - 0.01); assert.ok(g.flames[0].stun > 1);
+  assert.deepEqual(nextRank(0), { at: 800, need: 800, title: 'じわバズ', id: 'C' }); assert.equal(nextRank(7000), null);
 }));
 
 test('drops expire after their life', () => noRefill(() => {

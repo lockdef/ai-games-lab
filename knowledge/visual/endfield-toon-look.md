@@ -1,7 +1,7 @@
 # 終末地風トゥーン（Arknights: Endfield ルック）
 
 **スタイル:** 工業SF × アニメ調トゥーン（PBRとNPRの混成）
-**使用ゲーム:** 004 DEPOT RESTORE（搬送ライン復旧）
+**使用ゲーム:** 004 DEPOT RESTORE（搬送ライン復旧）、005 バズさんぽ v2（キャラの MToon 寄せ。環境・HUD は [endfield-frontier-outpost.md](endfield-frontier-outpost.md)）
 
 ## 何か
 『明日方舟：終末地 / Arknights: Endfield』は、キャラクターを NPR（ランプによる2階調＋輪郭線＋リム）で、環境と衣装は PBR 寄りの写実をベースに描く混成ルック（r/blender の分析、機核 GCORES のインタビュー、知乎の解析）。純粋なセル画ではない。

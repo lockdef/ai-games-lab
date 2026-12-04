@@ -117,15 +117,15 @@ async function main() {
     const hasMilfy = await evaluate('window.__game.hasMilfy');
     if (!hasMilfy && !process.env.ALLOW_STANDIN) throw new Error('Milfy model did not load (stand-in used); console=' + (errors.join(' / ') || 'none'));
     const manifest = JSON.parse(await readFile(path.join(gameDir, 'lumina-sfx/manifest.json'), 'utf8'));
-    const files = Object.values(manifest.sounds).flatMap(s => s.files.map(f => 'lumina-sfx/' + f.path)).filter(p => !p.includes('orchard-at-dusk-loop'));
-    files.push('lumina-sfx/audio/orchard-at-dusk-loop-01.opus', 'lumina-sfx/audio-helper.js');
+    const files = Object.values(manifest.sounds).flatMap(s => s.files.map(f => 'lumina-sfx/' + f.path));
+    files.push('lumina-sfx/audio-helper.js');
     const audioStatus = await evaluate(`Promise.all(${JSON.stringify(files)}.map(async (p) => { const r = await fetch(p); return { p, status: r.status }; }))`);
     const bad = audioStatus.filter(x => x.status !== 200);
     if (bad.length) throw new Error('audio files not 200: ' + JSON.stringify(bad.slice(0, 5)));
     await new Promise(r => setTimeout(r, 1800));
     const titlePixels = await evaluate('window.__game.samplePixels()');
     const shot1 = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
-    await writeFile(path.join(shots, '005-title.png'), Buffer.from(shot1.data, 'base64'));
+    await writeFile(path.join(shots, '005v2-title.png'), Buffer.from(shot1.data, 'base64'));
     if (!titlePixels || titlePixels.unique < 12 || titlePixels.bright < 12) throw new Error(`title canvas blank/flat: ${JSON.stringify(titlePixels)}; console=${errors.join(' / ') || 'none'}`);
 
     await nav(`http://127.0.0.1:${appPort}${GAME}?bot=1&autostart=1&seed=7`);
@@ -138,11 +138,11 @@ async function main() {
     if (!(Math.hypot(s1.x - s0.x, s1.z - s0.z) > 1.0)) throw new Error(`Milfy did not move: ${JSON.stringify([s0, s1])}`);
     const playPixels = await evaluate('window.__game.samplePixels()');
     const shot2 = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);
-    await writeFile(path.join(shots, '005-play.png'), Buffer.from(shot2.data, 'base64'));
+    await writeFile(path.join(shots, '005v2-play.png'), Buffer.from(shot2.data, 'base64'));
     if (!playPixels || playPixels.unique < 12 || playPixels.bright < 12) throw new Error(`play canvas blank/flat: ${JSON.stringify(playPixels)}`);
     if (errors.length) throw new Error('browser console errors:\n' + errors.join('\n'));
     console.log(`browser-check passed: milfy=${hasMilfy}, title unique=${titlePixels.unique}, play unique=${playPixels.unique}, moved=${Math.hypot(s1.x - s0.x, s1.z - s0.z).toFixed(2)}m, hearts=${s1.c}, drawCalls=${s1.calls}, tris=${s1.tris}, programs=${s1.prog}, swiftshader frame=${s1.ms.toFixed(1)}ms`);
-    console.log(`screenshots: ${shots}/005-title.png ${shots}/005-play.png`);
+    console.log(`screenshots: ${shots}/005v2-title.png ${shots}/005v2-play.png`);
   } finally {
     if (cdp) cdp.close();
     if (!chromeExited) chrome.kill('SIGKILL');

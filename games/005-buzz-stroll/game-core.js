@@ -27,6 +27,9 @@ export const RULES = {
   flameStart: 2, flameMax: 5, flameEvery: 35, flameSpeed: 1.5, flameChase: 2.25, chaseRange: 5.5, chaseStock: 8,
   hitRadius: 0.72, hitHeight: 0.85, invuln: 1.6, dropLife: 6, knock: 6,
   pickupR: 0.85, bodyH: 1.75,
+  // v2 (Sakurai: risk and reward placed right next to each other, in proportion)
+  stompR: 0.9, stompLo: 0.3, stompHi: 1.35, stompBounce: 0.92, stun: 5, stompBonus: 2,
+  riskR: 3.0, riskMul: 1.3, clearR: 3.5, clearStun: 1.4,
 };
 
 // Level: circle colliders. h = top height (Infinity = wall). Platforms can be stood on.
@@ -44,13 +47,13 @@ export const LEVEL = {
     { x: -3.0, z: -9.6, r: 0.75, h: 0.48, name: 'bench-2' },
   ],
   spots: [
-    { x: 0, z: 3.6, name: '噴水前' },
-    { x: 7.2, z: -3.4, name: '花壇' },
-    { x: -9.2, z: -2.6, name: 'ひだまり' },
-    { x: -4.2, z: 8.6, name: 'ひみつの花壇' },
-    { x: 8.8, z: 6.8, name: '大きな木の下' },
-    { x: 1.0, z: -11.0, name: 'ベンチ' },
-    { x: -1.2, z: -6.4, name: '石だたみ' },
+    { x: 0, z: 3.6, name: '中継塔前' },
+    { x: 7.2, z: -3.4, name: '精製区画' },
+    { x: -9.2, z: -2.6, name: '西ヤード' },
+    { x: -4.2, z: 8.6, name: '荷揚げ台' },
+    { x: 8.8, z: 6.8, name: '東パイロン' },
+    { x: 1.0, z: -11.0, name: '南ゲート' },
+    { x: -1.2, z: -6.4, name: '資材置き場' },
   ],
 };
 
@@ -71,6 +74,12 @@ export function rankFor(likes) {
   if (likes >= 2000) return { id: 'B', title: 'プチバズ', line: '通知がちょっと止まらない' };
   if (likes >= 800) return { id: 'C', title: 'じわバズ', line: 'じわじわ伸びてる…！' };
   return { id: 'D', title: 'ひっそり垢', line: 'まずはフォロワー10人から' };
+}
+export const RANK_STEPS = [800, 2000, 3800, 6000];
+/** Next rank goal (Sakurai: hang the goal right in front of the player — "あと○"). null at the top rank. */
+export function nextRank(likes) {
+  for (const need of RANK_STEPS) if (likes < need) return { at: need, need: need - likes, title: rankFor(need).title, id: rankFor(need).id };
+  return null;
 }
 
 function groundHeightAt(x, z, y) {
@@ -93,13 +102,13 @@ export function createGame(seed = 1) {
       sinceGround: 0, sinceJumpPress: 99, jumpHeld: false, rising: false, airJumps: 1,
       invuln: 0, stock: 0,
     },
-    likes: 0, posts: 0, combo: 0, maxCombo: 0, bestPost: 0, hits: 0, collected: 0,
+    likes: 0, posts: 0, combo: 0, maxCombo: 0, bestPost: 0, hits: 0, collected: 0, stomps: 0, stompChain: 0, riskyPosts: 0,
     hearts: [], spot: null, spotIndex: -1, flames: [], nextFlameAt: RULES.flameEvery,
     events: [], warned: { 30: false, 10: false }, idSeq: 1,
   };
   for (let i = 0; i < RULES.heartsInField; i++) spawnHeart(g);
   for (let i = 0; i < RULES.flameStart; i++) spawnFlame(g);
-  newSpot(g);
+  newSpot(g, 0); // first spot right in front of the start: the fun shows up in seconds (Sakurai: 遅さは罪)
   return g;
 }
 
@@ -130,12 +139,12 @@ function spawnHeart(g) {
 function spawnFlame(g) {
   const p = freePoint(g, 5, ARENA_R - 2);
   const w = freePoint(g, 2, ARENA_R - 2);
-  g.flames.push({ id: g.idSeq++, x: p.x, z: p.z, tx: w.x, tz: w.z, chasing: false, phase: g.rng() * 6.28 });
+  g.flames.push({ id: g.idSeq++, x: p.x, z: p.z, tx: w.x, tz: w.z, chasing: false, stun: 0, phase: g.rng() * 6.28 });
 }
 
-function newSpot(g) {
-  let i;
-  do { i = Math.floor(g.rng() * LEVEL.spots.length); } while (i === g.spotIndex);
+function newSpot(g, force) {
+  let i = force;
+  if (i == null) do { i = Math.floor(g.rng() * LEVEL.spots.length); } while (i === g.spotIndex);
   g.spotIndex = i;
   const s = LEVEL.spots[i];
   g.spot = { x: s.x, z: s.z, name: s.name, life: RULES.spotLife, max: RULES.spotLife };
@@ -210,7 +219,7 @@ export function step(g, input) {
   const gh = groundHeightAt(P.x, P.z, P.y);
   if (P.y <= gh && P.vy <= 0) {
     if (!P.grounded) ev.push({ type: 'land', x: P.x, y: gh, z: P.z, impact: -P.vy });
-    P.y = gh; P.vy = 0; P.grounded = true; P.airJumps = 1; P.rising = false;
+    P.y = gh; P.vy = 0; P.grounded = true; P.airJumps = 1; P.rising = false; g.stompChain = 0;
   } else if (P.grounded && P.y > gh + 0.05) {
     P.grounded = false; // walked off a ledge -> coyote window starts
   } else if (P.grounded) P.y = gh;
@@ -240,11 +249,20 @@ export function step(g, input) {
   const sdx = P.x - S.x, sdz = P.z - S.z;
   const inSpot = sdx * sdx + sdz * sdz < RULES.spotRadius * RULES.spotRadius && P.grounded;
   if (inSpot && P.stock > 0) {
-    const mult = multiplierFor(g.combo, P.stock);
+    // risky post: a live drone within riskR makes the post worth more (ヒヤヒヤ投稿)
+    let risky = false;
+    for (const f of g.flames) if (!(f.stun > 0) && Math.hypot(f.x - P.x, f.z - P.z) < RULES.riskR) { risky = true; break; }
+    const mult = multiplierFor(g.combo, P.stock) * (risky ? RULES.riskMul : 1);
     const likes = Math.round(P.stock * RULES.likesPerHeart * mult);
+    if (risky) g.riskyPosts++;
+    // release: posting blows nearby drones back and stuns them (ギュッとしてパッと解消)
+    for (const f of g.flames) {
+      const dx = f.x - P.x, dz = f.z - P.z, d = Math.hypot(dx, dz);
+      if (d < RULES.clearR) { const nx = d > 1e-4 ? dx / d : 1, nz = d > 1e-4 ? dz / d : 0; f.x = P.x + nx * RULES.clearR; f.z = P.z + nz * RULES.clearR; f.stun = Math.max(f.stun, RULES.clearStun); }
+    }
     g.likes += likes; g.posts++; g.combo++; g.maxCombo = Math.max(g.maxCombo, g.combo);
     g.bestPost = Math.max(g.bestPost, likes);
-    ev.push({ type: 'post', likes, mult, stock: P.stock, big: P.stock >= RULES.bigStock, combo: g.combo, name: S.name, x: S.x, z: S.z });
+    ev.push({ type: 'post', likes, mult, risky, stock: P.stock, big: P.stock >= RULES.bigStock, combo: g.combo, name: S.name, x: S.x, z: S.z });
     P.stock = 0;
     newSpot(g);
   } else if (S.life <= 0) {
@@ -257,6 +275,18 @@ export function step(g, input) {
   if (g.t >= g.nextFlameAt && g.flames.length < RULES.flameMax) { spawnFlame(g); g.nextFlameAt += RULES.flameEvery; ev.push({ type: 'flameSpawn' }); }
   for (const f of g.flames) {
     const pdx = P.x - f.x, pdz = P.z - f.z, pd = Math.hypot(pdx, pdz);
+    if (f.stun > 0) { f.stun -= dt; f.chasing = false; continue; }
+    // stomp: falling onto a drone knocks it out and bounces her up (Mario-style risk/reward)
+    const fy = groundHeightAt(f.x, f.z, 0);
+    if (!P.grounded && P.vy < 0 && pd < RULES.stompR && P.y > fy + RULES.stompLo && P.y < fy + RULES.stompHi) {
+      f.stun = RULES.stun; f.chasing = false;
+      P.vy = FEEL.jumpV * RULES.stompBounce; P.airJumps = 1; P.rising = false; P.invuln = Math.max(P.invuln, 0.25);
+      g.stompChain++; g.stomps++;
+      const bonus = RULES.stompBonus * g.stompChain;
+      P.stock += bonus;
+      ev.push({ type: 'stomp', x: f.x, y: fy + 0.6, z: f.z, bonus, chain: g.stompChain, stock: P.stock });
+      continue;
+    }
     f.chasing = P.stock >= RULES.chaseStock && pd < RULES.chaseRange && P.invuln <= 0;
     let tx = f.tx - f.x, tz = f.tz - f.z, sp = RULES.flameSpeed;
     if (f.chasing) { tx = pdx; tz = pdz; sp = RULES.flameChase; }
