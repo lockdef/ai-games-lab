@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ハロー・タクティクス — ミルフィの放課後防衛戦</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../../shared/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<!-- title -->
+<section id="title" class="screen">
+  <div class="facets" aria-hidden="true"></div>
+  <div class="title-card">
+    <p class="kicker"><span class="halo-ic" aria-hidden="true"></span> AFTER SCHOOL DEFENSE ・ No.006</p>
+    <h1 class="logo">HAL<span class="o">O<i aria-hidden="true"></i></span> <em>TACTICS</em></h1>
+    <p class="logo-jp">ハロー・タクティクス <small>— ミルフィの放課後防衛戦 —</small></p>
+    <div class="brief">
+      <p class="lead">学園都市の交差点に、いたずらロボが押し寄せた！<br>遮蔽物に隠れて撃ち返し、<b>Cost</b>をためて<b>EXスキル</b>で一気に片づけよう。</p>
+      <ul class="foes">
+        <li><i class="dot t"></i><b>まるロボ</b> 赤い線が出たら撃ってくる → <em>ギリギリで隠れると JUST GUARD</em></li>
+        <li><i class="dot d"></i><b>ハチドローン</b> 上から撃つ。遮蔽が効かない → <em>横の遮蔽へ移動</em></li>
+        <li><i class="dot s"></i><b>タテロボ</b> 正面が硬い → <em>EX1 バーストで盾を壊す</em></li>
+      </ul>
+    </div>
+    <dl class="keys">
+      <dt><kbd>SPACE</kbd> 長押し / クリック長押し</dt><dd>顔を出して自動射撃（離すと隠れる・リロード）</dd>
+      <dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>となりの遮蔽へ移動</dd>
+      <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></dt><dd>EXスキル（Costを使う）</dd>
+      <dt><kbd>TAB</kbd> AUTO ・ <kbd>R</kbd> やり直し ・ <kbd>M</kbd> 音</dt><dd></dd>
+    </dl>
+    <div id="loadbar"><i></i><span id="loadtxt">ミルフィを呼んでいます…</span></div>
+    <button id="startBtn" class="btn primary" disabled><span>LOADING…</span></button>
+  </div>
+  <p class="touch-start">TOUCH TO START</p>
+</section>
+
+<!-- in-game HUD (layout follows the battle HUD grammar: objective top-left, timer top-right, Cost + EX bottom-right) -->
+<section id="hud" class="hidden">
+  <div class="obj panel"><small>WAVE</small><b id="wave">1</b><span class="of">/5</span><span class="sep"></span><span class="left">あと <b id="left">0</b> 体</span></div>
+  <div id="bossbar" class="bossbar hidden"><div class="bname"><i class="halo-ic"></i>ビッグまるロボ</div><div class="btrack"><i id="bossfill"></i></div></div>
+  <div class="tr"><div class="timer panel"><span id="time">3:00</span></div><button id="muteBtn" class="sq" title="M">♪</button></div>
+  <div class="me panel">
+    <div class="me-top"><b>MILFY</b><small>HP</small><span id="hpNum">100</span></div>
+    <div class="hpbar"><i id="hpFill"></i></div>
+    <div class="ammo" id="ammo"></div>
+    <div id="stateTag" class="tag">COVER</div>
+  </div>
+  <div class="exdock">
+    <div class="cards">
+      <button class="ex" data-i="1"><span class="cost">3</span><span class="ic burst"></span><span class="nm">ハロー・バースト</span><kbd>1</kbd></button>
+      <button class="ex" data-i="2"><span class="cost">4</span><span class="ic guard"></span><span class="nm">ハロー・ガード</span><kbd>2</kbd></button>
+      <button class="ex" data-i="3"><span class="cost">6</span><span class="ic strike"></span><span class="nm">スカイ・ハロー</span><kbd>3</kbd></button>
+      <button id="autoBtn" class="auto">AUTO</button>
+    </div>
+    <div class="costrow"><div class="costnum"><small>COST</small><b id="costNum">3</b></div><div class="costbar" id="costbar"></div></div>
+  </div>
+  <div class="hint">SPACE長押し=射撃 / 離す=隠れる ・ A D 移動 ・ 1 2 3 EX ・ R やり直し</div>
+</section>
+
+<div id="cutin" class="hidden"><div class="band"><span class="exlabel">EX</span><b id="cutName">ハロー・バースト</b><i class="ring" aria-hidden="true"></i></div></div>
+<div id="banner" class="hidden"><b id="bannerText">WAVE 1</b><small id="bannerSub"></small></div>
+
+<!-- result -->
+<section id="result" class="screen hidden">
+  <div class="facets" aria-hidden="true"></div>
+  <div class="res-card">
+    <p class="kicker"><span class="halo-ic" aria-hidden="true"></span> MISSION REPORT</p>
+    <h2 id="resTitle">MISSION COMPLETE</h2>
+    <ul class="stars" id="stars">
+      <li><i>★</i>防衛成功</li>
+      <li><i>★</i>HP 50% 以上で勝利</li>
+      <li><i>★</i>JUST GUARD 5回以上</li>
+    </ul>
+    <ul class="stats">
+      <li><span>SCORE</span><b id="rScore">0</b></li>
+      <li><span>撃破</span><b id="rKills">0</b></li>
+      <li><span>JUST GUARD</span><b id="rJust">0</b></li>
+      <li><span>回避</span><b id="rDodge">0</b></li>
+      <li><span>EX 使用</span><b id="rEx">0</b></li>
+      <li><span>タイム</span><b id="rTime">0</b></li>
+    </ul>
+    <p id="resTip" class="tip"></p>
+    <div class="btns"><button id="againBtn" class="btn primary"><span>RETRY ▸ SPACE / R</span></button></div>
+  </div>
+</section>
+
+<div id="flash"></div>
+<div id="pops"></div>
+<div id="fx"></div>
+<div id="touch" class="hidden"><button id="tL">◀</button><button id="tFire">FIRE</button><button id="tR">▶</button></div>
+<div id="credit">©有坂みと (Milfy) ・ SFX: lumina-sfx ・ Font: Oxanium (OFL) ・ 非公式の画風研究・習作です</div>
+<div id="err" class="hidden"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

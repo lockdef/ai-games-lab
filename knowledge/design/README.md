@@ -4,4 +4,5 @@
 
 | 手法 | スタイル | 使用ゲーム | 主な出典 |
 |---|---|---|---|
-| [桜井政博のゲーム作りの原則](sakurai-principles-applied.md) | リスクと報酬、手応え、テンポ、分かりやすさ | 005 バズさんぽ（v2） | kociden/sakurai-skill |
+| [桜井政博のゲーム作りの原則](sakurai-principles-applied.md) | リスクと報酬、手応え、テンポ、分かりやすさ | 005 バズさんぽ（v2）、006 ハロー・タクティクス | kociden/sakurai-skill |
+| [カバーシューター＋時間回復する Cost の EX](cover-shooter-ex-cost.md) | 遮蔽と予兆、レバーは EX のタイミング | 006 ハロー・タクティクス | bluearchive.wiki Combat basics, 神ゲー攻略, Steam 3557620, sakurai-skill |

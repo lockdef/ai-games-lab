@@ -192,6 +192,7 @@ export class Humanoid {
     dt = Math.min(dt, 0.1);
     this._applyWeights();
     this.mixer.update(dt);
+    if (this.poseHook) this.poseHook(this, dt); // optional: layer a procedural pose (crouch/aim) on the normalized bones before vrm.update
     // blink
     if (this.autoBlink) {
       this._blinkT -= dt;
