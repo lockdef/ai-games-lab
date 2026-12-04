@@ -8,6 +8,10 @@ export class UI {
     this.hud = $('hud'); this.title = $('titleScreen'); this.result = $('resultScreen');
     this.cellText = $('cellText'); this.timerText = $('timerText'); this.pips = [...document.querySelectorAll('#linePips .pip')];
     this.toastLane = $('toastLane'); this.loadingText = $('loadingText'); this.startPrompt = $('startPrompt');
+    this.muteFlag = $('muteFlag');
+  }
+  setMuted(muted) {
+    if (this.muteFlag) this.muteFlag.classList.toggle('hidden', !muted);
   }
   loading(done, total) {
     this.loadingText.textContent = done >= total ? '資材読込完了' : `資材読込中… ${done}/${total}`;

@@ -2,10 +2,12 @@ export class InputController {
   constructor() {
     this.keys = new Set();
     this.startCallbacks = [];
+    this.muteCallbacks = [];
     this.stick = { active: false, id: -1, ox: 0, oy: 0, x: 0, y: 0, moved: false, time: 0 };
     window.addEventListener('keydown', e => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       if (!e.repeat && (e.code === 'Space' || e.code === 'Enter')) this.fireStart();
+      if (!e.repeat && e.code === 'KeyM') this.fireMute();
       this.keys.add(e.code);
     });
     window.addEventListener('keyup', e => this.keys.delete(e.code));
@@ -13,7 +15,9 @@ export class InputController {
     this.bindTouch();
   }
   onStart(fn) { this.startCallbacks.push(fn); }
+  onMute(fn) { this.muteCallbacks.push(fn); }
   fireStart() { for (const fn of this.startCallbacks) fn(); }
+  fireMute() { for (const fn of this.muteCallbacks) fn(); }
   bindTouch() {
     const base = document.getElementById('stickBase');
     const knob = document.getElementById('stickKnob');

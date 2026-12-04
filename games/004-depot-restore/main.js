@@ -78,6 +78,8 @@ function start() {
   }
 }
 input.onStart(start);
+input.onMute(() => audio.toggleMute());
+audio.onMute((muted) => ui.setMuted(muted));
 function resetGame(seed) {
   state = createGame(seed);
   accumulator = 0; resultShown = false;
@@ -88,7 +90,7 @@ function processEvents() {
     if (e.type === 'pickup') audio.pickup();
     if (e.type === 'deliver') audio.deliver();
     if (e.type === 'line') audio.line();
-    if (e.type === 'hit') audio.hit();
+    if (e.type === 'hit') audio.hit(e.dropped);
     if (e.type === 'win') audio.win();
     if (e.type === 'lose') audio.lose();
   }
@@ -133,7 +135,7 @@ function samplePixels() {
   const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
   const pix = new Uint8Array(4), colors = new Set();
   let bright = 0, samples = 0;
-  for (let yy = 0.15; yy < 0.9; yy += 0.15) for (let xx = 0.1; xx < 0.95; xx += 0.1) {
+  for (let yy = 0.12; yy < 0.92; yy += 0.1) for (let xx = 0.08; xx < 0.96; xx += 0.08) {
     gl.readPixels(Math.floor(w * xx), Math.floor(h * yy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pix);
     colors.add(`${pix[0]},${pix[1]},${pix[2]}`);
     if (pix[0] + pix[1] + pix[2] > 100) bright++;
@@ -155,7 +157,9 @@ window.__game = {
   core: { createGame, startGame, step, hashState },
   stateSnapshot: snapshot,
   samplePixels,
-  get assetsLoaded() { return assets?.loaded.length || 0; }
+  get assetsLoaded() { return assets?.loaded.length || 0; },
+  get audioReady() { return audio.ready; },
+  get muted() { return audio.muted; }
 };
 
 function frame(now) {
@@ -179,6 +183,7 @@ function frame(now) {
   updateCamera(dt);
   updateLighting();
   ui.update(state);
+  audio.update(state);
   if (state.mode === 'result' && !resultShown) {
     resultShown = true; ui.showResult(state);
   }
@@ -188,7 +193,9 @@ function frame(now) {
 
 async function boot() {
   try {
+    const audioReady = audio.load();
     assets = await loadAssets((done, total) => ui.loading(done, total));
+    await audioReady;
     statics = buildStaticLevel(scene, assets);
     syncer = new RenderSync(scene, assets, statics);
     ui.showTitle();
