@@ -37,11 +37,12 @@ export class RenderSync {
     this.cells = new Map();
     this.time = 0;
 
-    this.robotMaterial = materialFor(assets, 'robot', { emissive: '#FFE27A', emissiveStrength: 1.15, outlineWidth: 0.018 });
+    this.robotMaterial = materialFor(assets, 'robot', { emissive: '#FFE27A', emissiveStrength: 1.0, outlineWidth: 0.018 });
     this.robot = outlined(scene, assets, 'robot', this.robotMaterial, 0.018);
-    this.robotBlob = makeBlob(this.blobTex, 1.15); scene.add(this.robotBlob);
+    this.robot.scale.setScalar(1.6);
+    this.robotBlob = makeBlob(this.blobTex, 1.15 * 1.6); scene.add(this.robotBlob);
 
-    this.cellMaterial = materialFor(assets, 'cell', { emissive: '#FFE27A', emissiveStrength: 1.45, outlineWidth: 0.018 });
+    this.cellMaterial = materialFor(assets, 'cell', { emissive: '#FFD86A', emissiveStrength: 1.0, outlineWidth: 0.018 });
     this.sweeperMaterial = materialFor(assets, 'sweeper', { emissive: '#FF4A28', emissiveStrength: 1.25, outlineWidth: 0.018 });
     this.sweepers = [];
     for (let i = 0; i < 3; i++) {
@@ -73,7 +74,7 @@ export class RenderSync {
     this.robot.visible = true;
     this.robotBlob.position.set(r.x, 0.019, r.z);
     const stunPulse = r.stun > 0 ? 0.45 + 0.35 * Math.sin(this.time * 32) : 1;
-    this.robotMaterial.uniforms.uEmissiveStrength.value = 1.15 * stunPulse;
+    this.robotMaterial.uniforms.uEmissiveStrength.value = stunPulse;
 
     for (const s of state.sweepers) {
       const rec = this.sweepers[s.id];
@@ -89,26 +90,28 @@ export class RenderSync {
       const rec = this.ensureCell(c.id);
       if (c.carried) {
         const idx = state.carried.indexOf(c.id);
-        const side = idx % 2 ? 0.18 : -0.18;
+        const side = (idx % 2 ? 0.18 : -0.18) * 1.6;
         const lx = side * Math.cos(r.angle), lz = -side * Math.sin(r.angle);
-        rec.mesh.position.set(r.x + lx, 0.84 + idx * 0.49, r.z + lz);
+        rec.mesh.position.set(r.x + lx, (0.84 + idx * 0.49) * 1.6, r.z + lz);
         rec.mesh.rotation.y = r.angle + this.time * 1.1;
+        rec.mesh.scale.setScalar(1.6);
       } else if (c.respawn > 0 || c.x > 100) {
         rec.mesh.visible = false; rec.blob.visible = false;
         continue;
       } else {
         rec.mesh.position.set(c.x, 0.12 + Math.sin(this.time * 2.2 + c.spin) * 0.045, c.z);
         rec.mesh.rotation.y = c.spin + this.time * 0.85;
+        rec.mesh.scale.setScalar(1);
       }
       rec.mesh.visible = true; rec.blob.visible = true;
       rec.blob.position.set(rec.mesh.position.x, 0.02, rec.mesh.position.z);
-      const s = c.carried ? 0.42 : 1;
+      const s = c.carried ? 0.42 * 1.6 : 1;
       rec.blob.scale.setScalar(s);
     }
     for (const [id, rec] of this.cells) {
       if (!seen.has(id)) { this.scene.remove(rec.mesh, rec.blob); this.cells.delete(id); }
     }
-    this.cellMaterial.uniforms.uEmissiveStrength.value = 1.25 + Math.sin(this.time * 4.0) * 0.22;
+    this.cellMaterial.uniforms.uEmissiveStrength.value = 1.0 + Math.sin(this.time * 4.0) * 0.18;
 
     for (const t of state.terminals) {
       const h = this.static.terminals[t.id];

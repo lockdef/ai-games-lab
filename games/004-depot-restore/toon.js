@@ -7,7 +7,7 @@ export const sharedUniforms = {
   uCoolColor: { value: new THREE.Color('#9FB4D6') },
   uShadowTint: { value: new THREE.Color('#B8C6E4') },
   uRimDir: { value: new THREE.Vector3(0, 0.35, -1).normalize() },
-  uRimColor: { value: new THREE.Color('#FFE9D0').multiplyScalar(0.6) }
+  uRimColor: { value: new THREE.Color('#FFE6CC').multiplyScalar(0.9) }
 };
 
 const vertexShader = `
@@ -86,11 +86,11 @@ void main() {
   float paintSpec = step(0.97, pow(ndh, 24.0)) * (1.0 - mask.g) * 0.25;
   color += uKeyColor * (metalSpec + paintSpec) * lit;
   float fresnel = 1.0 - max(0.0, dot(n, v));
-  float rim = smoothstep(0.80, 0.86, fresnel) * max(0.0, dot(n, normalize(uRimDir)));
+  float rim = smoothstep(0.55, 0.72, fresnel) * (0.35 + 0.65 * max(0.0, dot(n, normalize(uRimDir))));
   color += uRimColor * rim;
   color *= mix(0.35, 1.0, clamp(mask.r, 0.0, 1.0));
-  vec3 emission = base * uEmissive * uEmissiveStrength;
-  color = mix(color, emission, clamp(mask.b, 0.0, 1.0));
+  vec3 emission = base * mask.b * 1.6 * uEmissive * uEmissiveStrength;
+  color += emission;
   float luma = dot(color, vec3(0.299, 0.587, 0.114));
   color = mix(vec3(luma), color, 0.88);
   color = (color - 0.5) * 1.08 + 0.5;
@@ -106,8 +106,8 @@ export function makeToonMaterial(map, opts = {}) {
     THREE.UniformsLib.fog,
     {
       map: { value: null },
-      uEmissive: { value: new THREE.Color('#FFD98A') },
-      uEmissiveStrength: { value: 1.2 }
+      uEmissive: { value: new THREE.Color('#FFD86A') },
+      uEmissiveStrength: { value: 1.0 }
     }
   ]);
   uniforms.map.value = map;

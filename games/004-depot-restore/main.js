@@ -44,7 +44,7 @@ let runSeed = baseSeed;
 const bot = new GreedyBot();
 let accumulator = 0, lastTime = performance.now();
 let autoStarted = false, resultShown = false;
-const cameraPos = new THREE.Vector3(0, 11.4, 8.4);
+const cameraPos = new THREE.Vector3(0, 9.12, 6.72);
 
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
@@ -94,7 +94,7 @@ function updateEnvironment() {
 function updateCamera(dt) {
   const r = state.robot;
   const target = new THREE.Vector3(r.x, 0, r.z);
-  const desired = new THREE.Vector3(r.x, 11.4, r.z + 8.4);
+  const desired = new THREE.Vector3(r.x, 9.12, r.z + 6.72);
   const k = 1 - Math.exp(-4.8 * dt);
   cameraPos.lerp(desired, k);
   camera.position.copy(cameraPos);
@@ -106,7 +106,7 @@ function updateLighting() {
   const left = new THREE.Vector3(-forward.z, 0, forward.x);
   const keyDir = new THREE.Vector3().copy(forward).multiplyScalar(-0.56).addScaledVector(left, 0.36).add(new THREE.Vector3(0, 0.78, 0)).normalize();
   sharedUniforms.uKeyDir.value.copy(keyDir);
-  const rimDir = new THREE.Vector3().copy(forward).multiplyScalar(-1).add(new THREE.Vector3(0, 0.35, 0)).normalize();
+  const rimDir = new THREE.Vector3(-forward.x, 0.35, -forward.z).normalize();
   sharedUniforms.uRimDir.value.copy(rimDir);
   const r = state.robot;
   keyLight.position.set(r.x + keyDir.x * 22, keyDir.y * 22, r.z + keyDir.z * 22);
