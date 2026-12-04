@@ -1,6 +1,6 @@
-# ミルフィ・スカイカーヴ — 潮風サーキット（007-sky-carve）
+# ミルフィ・スカイカービング — 潮風サーキット（007-sky-carve）
 
-崖の上の空中コースをホバーボードで3周するタイムアタック。カーブで **ドリフト** をためて、離した瞬間に **ブースト**。火花の色が 青 → 橙 → 桃 と変わるほど長く加速する。リングは壁ぎわのギリギリにあり、拾うほどブーストゲージが伸びる。005（収集型プラットフォーマー）、006（カバーシューター）とはゲーム性を変えた。
+崖の上の空中コースをホバーボードで3周するタイムアタック。カーブで **ドリフト** をためて、離した瞬間に **ブースト**。火花の色が ブルー → オレンジ → ピンク と変わるほど長くターボが続く（ミニターボ／スーパーターボ／ウルトラターボ）。リングは壁ぎわのギリギリにあり、拾うほどブーストゲージが伸びる。005（収集型プラットフォーマー）、006（カバーシューター）とはゲーム性を変えた。
 three.js r170、ビルドなし。遊ぶ: https://<TAILNET_HOST>/games/007-sky-carve/ （tailnet内のみ）
 
 Milfy（©有坂みと）のモデルは `/private-assets` から実行時に読み込み、リポジトリには含めない。
@@ -9,7 +9,7 @@ Milfy（©有坂みと）のモデルは `/private-assets` から実行時に読
 | 操作 | キーボード | タッチ |
 |---|---|---|
 | 曲がる（前進は自動） | A / D、← / → | ◀ ▶ |
-| ドリフト → 離してブースト | SPACE / SHIFT 長押し | DRIFT ボタン |
+| ドリフト → 離してブースト | SPACE / SHIFT 長押し | 「ドリフト」ボタン |
 | ブレーキ | S / ↓ | — |
 | すぐやり直し | R | — |
 | 音のオン/オフ | M | ♪ |
@@ -22,7 +22,7 @@ Milfy（©有坂みと）のモデルは `/private-assets` から実行時に読
 ## 面白さ（桜井スキル＋レースゲームの文法）
 - リスクと報酬: リングと最短ラインは壁ぎわ。ドリフトは長いほど得だが、壁に触れると全部失う。
 - 手応え: ティアが上がる瞬間に火花の色・音（電気アークのピッチ）・カメラFOVが同時に変わる。ブーストはFOVキックとスピード線。
-- テンポ: R で即リトライ、「あと○周」と目標メダルタイムを常に表示。
+- テンポ: R で即リトライ、「残り○周」と目標タイムを常に表示。
 
 ## 画づくり（ハイフィデリティ）
 - PBR の世界（Poly Haven CC0 スキャンを Krita＋kritapilot でペイント／グレード → KTX2）× MToon のミルフィ。原神 / 少女前線2 型の「PBR 世界にアニメキャラ」。
@@ -32,6 +32,12 @@ Milfy（©有坂みと）のモデルは `/private-assets` から実行時に読
 - 草地は 140m / 38m / 9m の低周波ノイズで「みずみずしい／乾いた／濃い」色ムラ（Ghost of Tsushima・原神の地形ティント）。
 - ライダーの姿勢は VRM の正規化ボーン（`getNormalizedBoneNode`）にスノーボード系スタンスを書き、モデルの向き（目と頭、左右の肩）を読み込み時に測って軸の符号を決める（VRM0 は `rotateVRM0` で scene ごと回っているので、ボーン用とルート用の向きを別々に測る）。歩き・待機クリップは止め、上に小さな傾き（ロール連動）とクラウチだけ手続きで足す。
 - 詳しくは `knowledge/visual/high-fidelity-threejs-pbr.md`、`knowledge/visual/kritapilot-texture-workflow.md`、`knowledge/design/hover-race-drift-boost.md`。
+
+## 文字・文言・色（v2: AIっぽさの除去）
+- 書体は役割で4つ。ロゴ=Racing Sans One（斜体の太い欧文）＋厚い縁取り＋ずらし影、数字=Barlow Condensed 斜体（等幅数字）、日本語見出し=RocknRoll One、日本語本文=BIZ UDPGothic（UDゴシック）。Oxanium / Noto の一本使いをやめた。
+- 日本語は実在のレースゲームの用語に寄せた（残り○周、ファイナルラップ、目標、ミニターボ、リトライ、ドリフト）。翻訳調のコピー（「しゅわっと、夏まで飛べ。」等）は「シュワッと、爽快。」に。
+- 虹色・ネオンのグラデは全廃。火花は 青／橙／桃 の3段階（マリオカートの色）を段ごとに切り替え、アクセントは橙1色（バリアのシェブロンと同色）。看板・ボード・バリアは平塗りでKritaで描き直し。
+- 詳しくは `knowledge/visual/de-ai-typography-and-copy.md`。
 
 ## 画質ティアと実測（MacBook Pro M2 Max、headless Chrome＋ANGLE Metal、1280×720、vsync オフ、8秒平均）
 | ティア | DPR | fps | 平均 ms | p95 ms | draw calls | 三角形 |
@@ -51,7 +57,7 @@ lumina-sfx のみ（Audio Studio MCP は未接続のため BGM なし。環境�
 ## クレジット
 - Milfy ©有坂みと（モデル非同梱）
 - テクスチャ・HDRI: Poly Haven（CC0）を Krita 5.3.5 ＋ kritapilot で加工
-- 効果音: lumina-sfx　フォント: Oxanium（OFL）
+- 効果音: lumina-sfx　フォント: Racing Sans One / Barlow Condensed / RocknRoll One / BIZ UDPGothic（すべてOFL、使う文字だけにサブセット、`fonts/OFL.txt`）
 - three.js、@pixiv/three-vrm、pmndrs/postprocessing、N8AO（各ライセンスは shared/vendor）
 
 ## テスト

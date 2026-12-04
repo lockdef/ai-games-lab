@@ -1,4 +1,4 @@
-// world.js — the high-fidelity clifftop circuit for 「ミルフィ・スカイカーヴ」.
+// world.js — the high-fidelity clifftop circuit for 「ミルフィ・スカイカービング」.
 // Look (knowledge/visual/high-fidelity-threejs-pbr.md):
 //  * PBR everywhere except Milfy: MeshStandard/Physical with albedo + normal + packed ORM (AO/rough/metal), lit by a
 //    Poly Haven HDRI through PMREM (three.js docs; Three.js Journey "Realistic render"; iodiot "Models, light and shadows").
@@ -14,7 +14,8 @@ import { RULES, sample, toWorld } from './game-core.js';
 import { mergeVertices } from '../../shared/vendor/addons/utils/BufferGeometryUtils.js';
 
 const TEX = new URL('./tex/', import.meta.url).href;
-export const PALETTE = { fog: '#a9c8e4', glow: '#38d0e8', pink: '#ff6fa3', gold: '#ffd23f' };
+// no neon: one warm white for lights, gold for rings, one orange accent (matches the barrier chevrons)
+export const PALETTE = { fog: '#a9c8e4', glow: '#ffe6b8', accent: '#ff7a2a', gold: '#ffc933' };
 
 let ktx2 = null;
 export function initLoaders(renderer) {
@@ -155,7 +156,7 @@ export async function buildWorld(scene, track, tier) {
         const wall = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: barA, normalMap: barN, roughnessMap: barO, metalnessMap: barO, aoMap: barO, roughness: 1, metalness: 1, side: THREE.DoubleSide }));
     wall.castShadow = true; wall.receiveShadow = true; out.group.add(wall);
     const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3)); gg.setIndex(gidx);
-    out.group.add(new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.glow).multiplyScalar(3.2), side: THREE.DoubleSide, toneMapped: true })));
+    out.group.add(new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffffff'), side: THREE.DoubleSide, toneMapped: true })));
   }
   // ---- pillars down to the ground / sea
   {
@@ -270,7 +271,7 @@ export function makeBoard(map) {
   geo.rotateX(-Math.PI / 2); geo.rotateY(Math.PI / 2); // length along -z (forward), top = +y
   const deck = new THREE.Mesh(geo, [new THREE.MeshPhysicalMaterial({ map, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 }), new THREE.MeshStandardMaterial({ color: '#2a2f45', roughness: 0.3, metalness: 0.8 })]);
   deck.castShadow = true; g.add(deck);
-  const glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.glow).multiplyScalar(4) });
+  const glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(PALETTE.glow).multiplyScalar(2) });
   for (const z of [-0.45, 0.45]) { const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.08, 16), new THREE.MeshStandardMaterial({ color: '#d8dde2', metalness: 0.9, roughness: 0.25 })); pod.position.set(0, -0.06, z); g.add(pod);
     const glow = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), glowMat); glow.rotation.x = Math.PI / 2; glow.position.set(0, -0.105, z); g.add(glow); }
   g.userData.glowMat = glowMat;

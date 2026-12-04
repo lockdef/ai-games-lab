@@ -15,7 +15,7 @@ const MIME = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
   ['.mjs', 'text/javascript; charset=utf-8'], ['.css', 'text/css; charset=utf-8'],
   ['.png', 'image/png'], ['.json', 'application/json'], ['.glb', 'model/gltf-binary'],
-  ['.wav', 'audio/wav'], ['.opus', 'audio/ogg'], ['.vrm', 'model/gltf-binary'], ['.ttf', 'font/ttf'], ['.svg', 'image/svg+xml'], ['.vrma', 'model/gltf-binary'], ['.ktx2', 'image/ktx2'], ['.hdr', 'application/octet-stream'], ['.wasm', 'application/wasm']
+  ['.wav', 'audio/wav'], ['.opus', 'audio/ogg'], ['.vrm', 'model/gltf-binary'], ['.ttf', 'font/ttf'], ['.woff2', 'font/woff2'], ['.svg', 'image/svg+xml'], ['.vrma', 'model/gltf-binary'], ['.ktx2', 'image/ktx2'], ['.hdr', 'application/octet-stream'], ['.wasm', 'application/wasm']
 ]);
 function serveStatic() {
   const server = http.createServer(async (req, res) => {
@@ -129,6 +129,8 @@ async function main() {
     if (!titlePixels || titlePixels.unique < 12 || titlePixels.bright < 12) throw new Error(`title canvas blank/flat: ${JSON.stringify(titlePixels)}; console=${errors.join(' / ') || 'none'}`);
     const textures = await evaluate(`Promise.all(['tex/track_albedo.ktx2','tex/sky_2k.hdr','../../shared/vendor/addons/libs/basis/basis_transcoder.wasm'].map(async p => (await fetch(p)).status))`);
     if (textures.some(s => s !== 200)) throw new Error('texture assets not 200: ' + textures);
+    const fonts = await evaluate(`Promise.all([...document.fonts].map(f => f.load().then(() => f.status, () => 'error')))`);
+    if (fonts.length < 6 || fonts.some(s => s !== 'loaded')) throw new Error('webfonts not loaded: ' + fonts);
 
     await nav(`http://127.0.0.1:${appPort}${GAME}?bot=1&autostart=1&seed=3&q=${process.env.Q || 'low'}`);
     await waitFor(() => evaluate('window.__game && window.__game.state === "play" && window.__game.ready').catch(() => false), 60000, 'autostart');

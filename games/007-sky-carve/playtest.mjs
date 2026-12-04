@@ -1,4 +1,4 @@
-// playtest.mjs — headless rules tests for 「ミルフィ・スカイカーヴ」 (node playtest.mjs).
+// playtest.mjs — headless rules tests for 「ミルフィ・スカイカービング」 (node playtest.mjs).
 import assert from 'node:assert/strict';
 import { createGame, step, drainEvents, botInput, RULES, LAPS, MEDALS, medalFor, starsFor, buildTrack, sample, toWorld } from './game-core.js';
 

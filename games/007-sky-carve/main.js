@@ -1,4 +1,4 @@
-// main.js — rendering, quality tiers, input, camera, juice and HUD for 「ミルフィ・スカイカーヴ」.
+// main.js — rendering, quality tiers, input, camera, juice and HUD for 「ミルフィ・スカイカービング」.
 // Rendering (knowledge/visual/high-fidelity-threejs-pbr.md):
 //  * PBR world lit by a Poly Haven HDRI (PMREM) + one sun taken from the HDRI's brightest texel; shadow map follows the
 //    rider with a tight frustum so 1 texel stays small (three.js LightShadow docs; normalBias for grazing light —
@@ -116,13 +116,14 @@ function updateP(dt) {
   }
   pGeo.attributes.position.needsUpdate = true; pGeo.attributes.color.needsUpdate = true;
 }
-const TIER_COL = [new THREE.Color('#ffffff'), new THREE.Color('#3aa8ff').multiplyScalar(3), new THREE.Color('#ff9a3c').multiplyScalar(3), new THREE.Color('#ff5fa0').multiplyScalar(3.4)];
+// three discrete tiers, same order and hues as Mario Kart's drift sparks (Nintendo JP: blue → orange → pink). Kept near 1.6× so bloom never turns them into neon.
+const TIER_COL = [new THREE.Color('#fff1d6'), new THREE.Color('#2f7bff').multiplyScalar(1.7), new THREE.Color('#ff8a1f').multiplyScalar(1.7), new THREE.Color('#ff4f9a').multiplyScalar(1.8)];
 
 function buildRings() {
   const geo = new THREE.TorusGeometry(RULES.ringRadius, 0.11, 12, 48);
-  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 1.5, roughness: 0.3, metalness: 0.2 });
+  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.9, roughness: 0.3, metalness: 0.2 });
   const m = new THREE.InstancedMesh(geo, mat, game.rings.length);
-  game.rings.forEach((r, i) => m.setColorAt(i, new THREE.Color(r.corner ? PALETTE.pink : PALETTE.glow)));
+  game.rings.forEach((r, i) => m.setColorAt(i, new THREE.Color(r.corner ? PALETTE.accent : PALETTE.gold)));
   m.instanceColor.needsUpdate = true; m.frustumCulled = false;
   // emissive follows instance colour via onBeforeCompile (keeps one draw call)
   mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;', 'vec3 totalEmissiveRadiance = emissive;\n#ifdef USE_INSTANCING_COLOR\ntotalEmissiveRadiance *= vColor;\n#endif'); };
@@ -207,7 +208,7 @@ let leanAmt = 0, headYaw = 0;
 let crouch = 0, armSway = 0;
 async function loadMilfy(setP) {
   const tryLoad = async (url) => {
-    const [vrm, idle] = await Promise.all([fetchBuf(url, (g, t) => setP(0.45 + (t ? 0.4 * g / t : 0.2), 'ミルフィを呼んでいます… ' + (g / 1048576).toFixed(1) + 'MB')), fetchBuf(ANIM_IDLE)]);
+    const [vrm, idle] = await Promise.all([fetchBuf(url, (g, t) => setP(0.45 + (t ? 0.4 * g / t : 0.2), 'ミルフィを読み込み中… ' + (g / 1048576).toFixed(1) + 'MB')), fetchBuf(ANIM_IDLE)]);
     const urls = [blobUrl(vrm), blobUrl(idle)];
     try { return await loadHumanoid({ url: urls[0], anims: { idle: urls[1], walk: null }, height: 1.45 }); } finally { urls.forEach(u => URL.revokeObjectURL(u)); }
   };
@@ -291,13 +292,13 @@ function showResult() {
   state = 'result';
   const g = game, medal = medalFor(g.raceT), st = starsFor(g);
   $('resTime').textContent = fmt(g.raceT);
-  const md = $('resMedal'); md.className = 'medal ' + (medal || ''); md.textContent = medal ? medal.toUpperCase() + ' MEDAL' : `GOLD まで ${(g.raceT - MEDALS.gold).toFixed(2)} 秒`;
+  const md = $('resMedal'); md.className = 'medal ' + (medal || ''); md.textContent = medal ? { gold: '金メダル', silver: '銀メダル', bronze: '銅メダル' }[medal] : `金メダルまで あと${(g.raceT - MEDALS.gold).toFixed(2)}秒`;
   [...$('stars').children].forEach((li, i) => li.classList.toggle('got', st[i]));
   for (let i = 0; i < 3; i++) $('rL' + (i + 1)).textContent = g.laps[i] != null ? fmt(g.laps[i]) : '-';
   $('rRing').textContent = `${g.ringsGot}/${g.ringsTotal}`; $('rCombo').textContent = g.bestCombo; $('rPink').textContent = g.stats.drifts[3];
-  $('resTip').textContent = g.stats.drifts[3] < 3 ? 'ヒント：長いカーブはドリフトを桃色の火花まで引っぱると、いちばん長く加速する。'
-    : g.stats.bumps > 3 ? 'ヒント：壁に当たるとためた火花が消える。ドリフト中は外側の壁に注意。'
-    : !g.stats.startBoost ? 'ヒント：「GO」直前に SPACE でロケットスタート。' : 'ナイスライン！ GOLD とリング全取りを狙おう。';
+  $('resTip').textContent = g.stats.drifts[3] < 3 ? 'ヒント：長いカーブでは、火花がピンクになるまでドリフトを続けるとターボが長く伸びます。'
+    : g.stats.bumps > 3 ? 'ヒント：壁に当たると、ためたドリフトがリセットされます。ドリフト中は外側の壁に気をつけて。'
+    : !g.stats.startBoost ? 'ヒント：「GO!」の直前に SPACE を押すとロケットスタート。' : 'いい走りです。次は金メダルとリング全取りを狙ってみましょう。';
   setTimeout(() => { $('result').classList.remove('hidden'); $('hud').classList.add('hidden'); }, 900);
 }
 
@@ -310,12 +311,12 @@ function handleEvents(evs) {
       case 'count': showCount(e.n); audio.play('count', { gain: 0.6 }); break;
       case 'go': { const c = $('count'); c.textContent = 'GO!'; c.classList.add('go'); setTimeout(() => c.classList.add('hidden'), 650); break; }
       case 'tier': audio.play('tier', { pitch: 0.9 + e.tier * 0.15 }); break;
-      case 'boost': audio.play('boost', { gain: 0.6 + e.tier * 0.15, pitch: 0.95 + e.tier * 0.05 }); fovKick = 0.5 + e.tier * 0.25; pop(e.start ? 'ROCKET START!' : ['', 'BOOST', 'SUPER BOOST', 'ULTRA BOOST'][e.tier], 'b' + e.tier); break;
-      case 'ring': audio.play('ring', { pitch: 1 + Math.min(12, e.combo) * 0.045 }); ringFx.push({ i: e.i, t: 0.6 }); if (e.combo >= 3) pop(`RING ×${e.combo}`, 'ring'); break;
-      case 'ringMiss': if (e.combo >= 3) pop('COMBO END', 'bad'); break;
-      case 'bump': audio.play('bump', { gain: e.hard ? 1 : 0.55 }); shake = e.hard ? 0.5 : 0.2; if (e.lostCharge) pop('火花ロスト…', 'bad'); break;
-      case 'lap': audio.play('lap'); banner(e.final ? 'FINAL LAP' : `LAP ${e.lap + 1}`, `LAP ${e.lap} ${fmt(e.time)}`); break;
-      case 'finish': audio.play('finish'); banner('FINISH!', fmt(e.time), 1.6); showResult(); break;
+      case 'boost': audio.play('boost', { gain: 0.6 + e.tier * 0.15, pitch: 0.95 + e.tier * 0.05 }); fovKick = 0.5 + e.tier * 0.25; pop(e.start ? 'ロケットスタート!' : ['', 'ミニターボ', 'スーパーターボ', 'ウルトラターボ'][e.tier], 'b' + e.tier); break;
+      case 'ring': audio.play('ring', { pitch: 1 + Math.min(12, e.combo) * 0.045 }); ringFx.push({ i: e.i, t: 0.6 }); if (e.combo >= 3) pop(`リング ×${e.combo}`, 'ring'); break;
+      case 'ringMiss': if (e.combo >= 3) pop('コンボ終了', 'bad'); break;
+      case 'bump': audio.play('bump', { gain: e.hard ? 1 : 0.55 }); shake = e.hard ? 0.5 : 0.2; if (e.lostCharge) pop('ドリフトリセット', 'bad'); break;
+      case 'lap': audio.play('lap'); banner(e.final ? 'FINAL LAP' : `LAP ${e.lap + 1}`, `${e.lap}周目 ${fmt(e.time)}`); break;
+      case 'finish': audio.play('finish'); banner('ゴール!', fmt(e.time), 1.6); showResult(); break;
     }
   }
 }
@@ -368,7 +369,7 @@ function updateRig(dt, t) {
   armSway = Math.sin(t * 1.7) * 0.3 + (rig.userData.roll || 0) * 2;
   leanAmt = THREE.MathUtils.lerp(leanAmt, -(rig.userData.roll || 0) * 2.2, 1 - Math.exp(-dt * 6));
   headYaw = 1.2 - (rig.userData.roll || 0) * 0.6; // body faces the board's right side; the head turns left toward travel
-  if (board) board.userData.glowMat.color.copy(p.boostT > 0 ? TIER_COL[Math.max(1, p.boostTier)] : new THREE.Color(PALETTE.glow).multiplyScalar(3.2));
+  if (board) board.userData.glowMat.color.copy(p.boostT > 0 ? TIER_COL[Math.max(1, p.boostTier)] : new THREE.Color(PALETTE.glow).multiplyScalar(1.6));
   // particles: drift sparks from the rear edge, boost trail from the pods
   if (state !== 'title' || attract) {
     _fw.set(Math.cos(h), 0, -Math.sin(h));
@@ -391,17 +392,17 @@ let sunDir = new THREE.Vector3(0.4, 0.8, 0.3).normalize();
 function updateHud() {
   if (state === 'title') return;
   const g = game, p = g.p;
-  $('lap').textContent = Math.min(LAPS, p.lap + 1); $('lapsLeft').textContent = lapLeft(g) === 1 ? 'ファイナル' : `あと${lapLeft(g)}周`;
+  $('lap').textContent = Math.min(LAPS, p.lap + 1); $('lapsLeft').textContent = lapLeft(g) === 1 ? 'ファイナルラップ' : `残り${lapLeft(g)}周`;
   $('time').textContent = fmt(g.raceT);
   // gold pace: compare against the medal time scaled by race progress
   const prog = (p.lap * track.length + Math.max(0, p.s - p.lap * track.length)) / (LAPS * track.length);
   const d = g.raceT - MEDALS.gold * prog, el = $('delta');
-  el.textContent = g.phase === 'countdown' ? `GOLD ${fmt(MEDALS.gold)}` : `GOLD ${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}`;
+  el.textContent = g.phase === 'countdown' ? `目標 ${fmt(MEDALS.gold)}` : `目標比 ${d <= 0 ? '−' : '+'}${Math.abs(d).toFixed(1)}`;
   el.className = g.phase === 'countdown' ? '' : d <= 0 ? 'ahead' : 'behind';
   $('rings').textContent = g.ringsGot;
   $('spd').textContent = Math.round(p.speed * 3.6);
   const tag = $('tierTag'), tier = p.drift ? p.tier : 0;
-  tag.className = 'tag' + (tier ? ' b' + tier : ''); tag.textContent = tier ? ['', 'BLUE', 'ORANGE', 'PINK'][tier] : (p.boostT > 0 ? 'BOOST' : '');
+  tag.className = 'tag' + (tier ? ' b' + tier : ''); tag.textContent = tier ? ['', 'ミニターボ', 'スーパーターボ', 'ウルトラターボ'][tier] : (p.boostT > 0 ? 'ターボ中' : '');
   if (!tier && p.boostT > 0) tag.className = 'tag b' + Math.max(1, p.boostTier);
   const T = RULES.tiers, f = p.drift ? Math.min(1, p.driftT / T[2]) : 0, fill = $('driftFill');
   fill.style.width = (f * 100).toFixed(1) + '%'; fill.className = tier >= 3 ? 't3' : tier === 2 ? 't2' : '';
@@ -440,7 +441,7 @@ function frame(now) {
   perfWin.push(dtReal * 1000); if (perfWin.length > 120) perfWin.shift();
   frameMs = perfWin.reduce((a, b) => a + b, 0) / perfWin.length; fps = 1000 / frameMs;
   if (qualityMode === 'auto' && state === 'play' && perfWin.length >= 120 && now - lastDowngrade > 3000 && frameMs > 18.5 && tierKey !== 'low' && !bench.on) {
-    tierKey = ORDER[ORDER.indexOf(tierKey) + 1]; lastDowngrade = now; perfWin.length = 0; buildComposer(); pop('画質 → ' + TIERS[tierKey].name);
+    tierKey = ORDER[ORDER.indexOf(tierKey) + 1]; lastDowngrade = now; perfWin.length = 0; buildComposer(); pop('画質：' + TIERS[tierKey].name);
   }
   if (bench.on && state === 'play') {
     if (!bench.start) bench.start = now;
@@ -478,15 +479,15 @@ window.__game = {
     scene.background = sky.hdr; scene.environment = sky.env; scene.backgroundIntensity = 1.0; scene.environmentIntensity = 1.0;
     sunDir = sky.sunDir.clone(); if (sunDir.y < 0.35) { sunDir.y = 0.35; sunDir.normalize(); }
     scene.fog = new THREE.FogExp2(PALETTE.fog, 0.0009);
-    setP(0.2, 'コースを組み立て中…');
+    setP(0.2, 'コースを読み込み中…');
     world = await buildWorld(scene, track, buildTier);
     board = makeBoard(world.boardMap); slip.add(board);
     rings = buildRings();
-    setP(0.45, 'ミルフィを呼んでいます…');
+    setP(0.45, 'ミルフィを読み込み中…');
     try { await loadMilfy(setP); } catch (e) { console.warn('Milfy could not be loaded, using a stand-in:', e?.message || e); standIn(); }
-    setP(1, 'じゅんび完了！');
+    setP(1, '準備完了');
     ready = true;
-    const b = $('startBtn'); b.disabled = false; b.innerHTML = '<span>START ▸ SPACE</span>';
+    const b = $('startBtn'); b.disabled = false; b.innerHTML = '<span>スタート ▸ SPACE</span>';
     audio.load();
     if (Q.get('hidetitle') === '1') { $('title').classList.add('hidden'); attract = false; game.phase = 'countdown'; }
     if (Q.get('autostart') === '1' || bench.on) { resetRace('play'); if (bot || bench.on) { bot = true; } }

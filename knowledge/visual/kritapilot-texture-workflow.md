@@ -1,6 +1,6 @@
 # kritapilot で PBR テクスチャを作る（Krita をスクリプトで操作）
 
-使用: 007 ミルフィ・スカイカーヴ。https://github.com/jowinjohnchemban/kritapilot（Krita を MCP ツールで操作するプラグイン＋ブリッジ）。
+使用: 007 ミルフィ・スカイカービング。https://github.com/jowinjohnchemban/kritapilot（Krita を MCP ツールで操作するプラグイン＋ブリッジ）。
 
 ## 環境（Linux box、ヘッドレス）
 - Krita 5.3.5 AppImage を展開し、Xvfb 上で起動（`/workspace/krita-tools/run-krita.sh`）。XDG_* と KRITAPILOT_HOME / WORKSPACE を専用フォルダに分けてほかの設定を汚さない。

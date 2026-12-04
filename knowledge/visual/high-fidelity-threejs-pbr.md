@@ -1,6 +1,6 @@
 # ハイフィデリティな three.js（PBR × HDRI × ポストエフェクト × トゥーンキャラ）
 
-使用: 007 ミルフィ・スカイカーヴ。目標は「PBR の世界にアニメ調キャラ」（原神・少女前線2・アークナイツ：エンドフィールド型）を、ブラウザで M2 Max の HIGH 60fps 以上に収めること。
+使用: 007 ミルフィ・スカイカービング。目標は「PBR の世界にアニメ調キャラ」（原神・少女前線2・アークナイツ：エンドフィールド型）を、ブラウザで M2 Max の HIGH 60fps 以上に収めること。
 
 ## 手順（人が書いた手順書をそのまま適用）
 1. **色管理**: カラーマップは `SRGBColorSpace`、法線・ORM は `NoColorSpace`。composer がトーンマップするときは `renderer.toneMapping = NoToneMapping`（three.js Color management マニュアル、pmndrs/postprocessing wiki）。

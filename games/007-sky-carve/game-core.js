@@ -1,4 +1,4 @@
-// game-core.js — deterministic rules for 「ミルフィ・スカイカーヴ」 (fixed 60 Hz, no DOM, no three.js).
+// game-core.js — deterministic rules for 「ミルフィ・スカイカービング」 (fixed 60 Hz, no DOM, no three.js).
 // Design sources (README / knowledge/design/hover-race-drift-boost.md):
 //  * one verb with depth = the drift mini-turbo: hold a drift through a corner, sparks escalate blue → orange → pink,
 //    release for a timed boost (Kotaku "Everything you didn't know about drifting in MK8D"; MK64 director Konno on
