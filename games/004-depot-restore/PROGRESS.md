@@ -1,0 +1,24 @@
+# DEPOT RESTORE progress log
+- started implementation; inspected GLB inputs and reference browser-check
+- wrote package.json and layout-data.js (layout, colliders, patrols)
+- wrote game-core.js (pure deterministic simulation)
+- fixed deterministic cell reuse after delivery
+- wrote bot.js (grid pathfinding greedy autoplay bot)
+- wrote playtest.mjs (30-seed deterministic logic test)
+- wrote assets.js (GLTF loading, palette setup, COLOR_0 fallback masks)
+- wrote toon.js (two-tone shader, shadow terminator, spec/rim/AO/emissive, outlines)
+- wrote level.js (procedural depot, instancing, pipes, fences, conveyors)
+- wrote render-sync.js (dynamic meshes, carry stack, motion, contact shadows)
+- wrote input.js (keyboard and virtual stick)
+- wrote audio.js (WebAudio pickup/delivery/impact blips)
+- wrote index.html (importmap, Japanese UI structure)
+- wrote style.css (Endfield-like cut-corner Japanese HUD)
+- wrote ui.js (HUD, toasts, result panel)
+- wrote main.js (boot, fixed loop, camera-follow lighting, browser hooks)
+- wrote browser-check.mjs (headless Chrome/CDP validation and screenshots)
+- wrote check.sh (syntax, playtest, browser validation)
+- made asset loading sequential for deterministic headless serving
+- switched GLB input to XHR + GLTFLoader.parse for headless robustness
+- fixed vec4 COLOR_0 compatibility and custom outline attribute declaration
+- opened central playfield and raised follow camera to prevent container occlusion
+- narrowed sweeper lanes, restored low central cover, tightened camera framing

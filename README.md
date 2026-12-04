@@ -9,6 +9,7 @@
 1. [Ink Dodge（インクドッジ）](games/001-neon-dodge/) — 技術記事 vol.1 の「AIに試遊させて直すループ（試遊→判定→診断→修正）」を適用
 2. [灯籠ながし / Lantern Drift](games/002-lantern-drift/) — three.js の3Dピクセルアート（t3ssel8r / David Holland 系の手法）。AI試遊ループも適用
 3. [切り絵くずし / Kirie Breaker](games/003-kirie-breaker/) — three.js の切り絵シャドーボックス（紙の積層＋影）のブロックくずし。技術記事 vol.2「Agent Skillsでゲーム開発エージェントを専門家にする」の ④ Juice Skills（SKILL.md → ワンコール演出API）を適用
+4. [搬送ライン復旧 / DEPOT RESTORE](games/004-depot-restore/) — Blender で YouTube チュートリアル準拠にモデリングした工業プロップ18点（glTF）× three.js の終末地（Arknights: Endfield）風トゥーン。2階調＋青寄りの影・背面リム・反転ハル輪郭・ベイクAO
 
 GitHub Pages でのプレイURL:
 
