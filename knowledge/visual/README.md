@@ -22,6 +22,8 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [セル調キャラ×やわらかい背景](anime-cel-character-painted-world.md) | アニメVRM＋輪郭なしの低彩度背景・青い影・球面法線の樹冠 | 005 バズさんぽ（v1 公園） | Painting Pro Guide, Visual Sandbox, CLIP STUDIO TIPS, Inasa Fujio, ghibli-threejs |
 | [終末地風フロンティア前哨](endfield-frontier-outpost.md) | 高級灰の工業ヤード＋ハイキー空＋セル調VRM＋工業HUD | 005 バズさんぽ（v2） | Steam 4732690, ZCOOL, 游戏葡萄, ReEnd, Merci 07, techartnomad 735 |
 | [明るくハイキーな学園都市トゥーン＋UI](blue-archive-style-toon-ui.md) | 柔らかい2階調セル×白と水色の街×明るい昼UI（非公式の画風研究） | 006 ハロー・タクティクス | Steam 3557620, Curio, GameUI Lab, YouTube GpUP21wVf3U, Niconico sm47101007, Bilibili BV1qN41117PS, musoucrow, eathealthy365 |
+| [ハイフィデリティな three.js（PBR×HDRI×ポスト×トゥーンキャラ）](high-fidelity-threejs-pbr.md) | PBR の世界にアニメキャラ（原神型）、AgX とトゥーンの両立、画質ティア | 007 ミルフィ・スカイカーヴ | three.js docs, pmndrs/postprocessing, N8AO, Three.js Journey, Khronos KTX, Don McCurdy, GDC 2021 原神 / Ghost of Tsushima |
+| [kritapilot で PBR テクスチャ](kritapilot-texture-workflow.md) | Krita をスクリプト操作して CC0 スキャンを加工→KTX2 | 007 ミルフィ・スカイカーヴ | kritapilot, Krita API, KTX-Software, Poly Haven |
 | [三人称キャラ操作（three.js）](third-person-controller-threejs.md) | 汎用（カメラ追従・入力・ジャンプの手触り） | 005 バズさんぽ | awesome-gamedev-agent-skills, abratabia, Shane Brumback, orangeduck |
 
 ## 共通の禁止事項（AIスロップの典型）

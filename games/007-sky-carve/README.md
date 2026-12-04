@@ -1,0 +1,58 @@
+# ミルフィ・スカイカーヴ — 潮風サーキット（007-sky-carve）
+
+崖の上の空中コースをホバーボードで3周するタイムアタック。カーブで **ドリフト** をためて、離した瞬間に **ブースト**。火花の色が 青 → 橙 → 桃 と変わるほど長く加速する。リングは壁ぎわのギリギリにあり、拾うほどブーストゲージが伸びる。005（収集型プラットフォーマー）、006（カバーシューター）とはゲーム性を変えた。
+three.js r170、ビルドなし。遊ぶ: https://<TAILNET_HOST>/games/007-sky-carve/ （tailnet内のみ）
+
+Milfy（©有坂みと）のモデルは `/private-assets` から実行時に読み込み、リポジトリには含めない。
+
+## 遊び方
+| 操作 | キーボード | タッチ |
+|---|---|---|
+| 曲がる（前進は自動） | A / D、← / → | ◀ ▶ |
+| ドリフト → 離してブースト | SPACE / SHIFT 長押し | DRIFT ボタン |
+| ブレーキ | S / ↓ | — |
+| すぐやり直し | R | — |
+| 音のオン/オフ | M | ♪ |
+| 画質（AUTO/HIGH/MED/LOW） | Q | タイトルで選択 |
+
+- スタートの「GO」直前に SPACE で **ロケットスタート**。
+- 壁に当たると、ためたドリフトと速度の 20% を失う（ギリギリを攻めるリスクと報酬）。
+- メダル: 金 90 秒 / 銀 97 秒 / 銅 106 秒。リザルトの星は「完走 / 金タイム / リング9割」。
+
+## 面白さ（桜井スキル＋レースゲームの文法）
+- リスクと報酬: リングと最短ラインは壁ぎわ。ドリフトは長いほど得だが、壁に触れると全部失う。
+- 手応え: ティアが上がる瞬間に火花の色・音（電気アークのピッチ）・カメラFOVが同時に変わる。ブーストはFOVキックとスピード線。
+- テンポ: R で即リトライ、「あと○周」と目標メダルタイムを常に表示。
+
+## 画づくり（ハイフィデリティ）
+- PBR の世界（Poly Haven CC0 スキャンを Krita＋kritapilot でペイント／グレード → KTX2）× MToon のミルフィ。原神 / 少女前線2 型の「PBR 世界にアニメキャラ」。
+- HDRI（Poly Haven kloof）を PMREM で環境光に、太陽方向は HDRI の最も明るい画素から。
+- pmndrs/postprocessing: N8AO → SMAA → mipmap Bloom → AgX → コントラスト＋彩度 → ビネット。
+- AgX はわざと低コントラストで彩度が落ちる（Don McCurdy / three.js PR #27618）ので、MToon の色を事前に締める（明部 彩度×1.25 明度×0.86、影色 彩度×1.3 明度×0.72）＋全体コントラスト +0.08。
+- 草地は 140m / 38m / 9m の低周波ノイズで「みずみずしい／乾いた／濃い」色ムラ（Ghost of Tsushima・原神の地形ティント）。
+- ライダーの姿勢は VRM の正規化ボーン（`getNormalizedBoneNode`）にスノーボード系スタンスを書き、モデルの向き（目と頭、左右の肩）を読み込み時に測って軸の符号を決める（VRM0 は `rotateVRM0` で scene ごと回っているので、ボーン用とルート用の向きを別々に測る）。歩き・待機クリップは止め、上に小さな傾き（ロール連動）とクラウチだけ手続きで足す。
+- 詳しくは `knowledge/visual/high-fidelity-threejs-pbr.md`、`knowledge/visual/kritapilot-texture-workflow.md`、`knowledge/design/hover-race-drift-boost.md`。
+
+## 画質ティアと実測（MacBook Pro M2 Max、headless Chrome＋ANGLE Metal、1280×720、vsync オフ、8秒平均）
+| ティア | DPR | fps | 平均 ms | p95 ms | draw calls | 三角形 |
+|---|---|---|---|---|---|---|
+| HIGH | 1 | 317 | 3.16 | 5.2 | 281 | 2.04M |
+| HIGH | 2 | 133 | 7.52 | 14.2 | 281 | 2.04M |
+| MEDIUM | 1 | 453 | 2.21 | 3.6 | 101 | 0.98M |
+| MEDIUM | 2 | 227 | 4.41 | 7.6 | 101 | 0.98M |
+| LOW | 1 | 596 | 1.68 | 3.0 | 63 | 0.51M |
+| LOW | 2 | 429 | 2.33 | 4.0 | 63 | 0.51M |
+
+AUTO は HIGH で始め、平均フレームが 18.5ms を超え続けると1段下げる。HIGH は高品質版 Milfy（30MB VRM）、他は web 版。
+
+## 音
+lumina-sfx のみ（Audio Studio MCP は未接続のため BGM なし。環境音として波と風のループ）。リング、ブースト、ドリフトティア、壁ヒット、カウントダウン、ラップ／ゴール、UI。風は速度でピッチと音量、アークはドリフトティアでピッチが上がる。
+
+## クレジット
+- Milfy ©有坂みと（モデル非同梱）
+- テクスチャ・HDRI: Poly Haven（CC0）を Krita 5.3.5 ＋ kritapilot で加工
+- 効果音: lumina-sfx　フォント: Oxanium（OFL）
+- three.js、@pixiv/three-vrm、pmndrs/postprocessing、N8AO（各ライセンスは shared/vendor）
+
+## テスト
+`bash check.sh` — 構文チェック、ルールの試遊テスト（playtest.mjs）、headless Chrome での起動・描画・ミュート確認（browser-check.mjs）。

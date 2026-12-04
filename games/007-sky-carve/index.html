@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ミルフィ・スカイカーヴ — 潮風サーキット</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{
+  "three":"../../shared/vendor/three.module.min.js",
+  "postprocessing":"../../shared/vendor/postprocessing.module.min.js",
+  "n8ao":"../../shared/vendor/N8AO.module.min.js",
+  "three/examples/jsm/postprocessing/Pass.js":"../../shared/vendor/addons/postprocessing/Pass.js"
+}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="speedlines" aria-hidden="true"></div>
+
+<section id="title" class="screen">
+  <div class="card">
+    <p class="kicker">HOVERBOARD TIME ATTACK ・ No.007</p>
+    <h1 class="logo">SKY <em>CARVE</em></h1>
+    <p class="logo-jp">ミルフィ・スカイカーヴ <small>— 潮風サーキット —</small></p>
+    <p class="lead">崖の上の空中コースを<b>3周</b>。カーブでは<b>ドリフト</b>をためて、離した瞬間に<b>ブースト</b>！<br>
+      火花の色が <span class="t1">青</span> → <span class="t2">橙</span> → <span class="t3">桃</span> と変わるほど長く加速。リングはギリギリ壁ぎわにある。</p>
+    <dl class="keys">
+      <dt><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></dt><dd>曲がる（前進は自動）</dd>
+      <dt><kbd>SPACE</kbd> / <kbd>SHIFT</kbd> 長押し</dt><dd>曲がりながら押すとドリフト → 離してブースト</dd>
+      <dt><kbd>S</kbd> / <kbd>↓</kbd></dt><dd>ブレーキ</dd>
+      <dt><kbd>R</kbd> やり直し ・ <kbd>M</kbd> 音 ・ <kbd>Q</kbd> 画質</dt><dd></dd>
+    </dl>
+    <p class="tip">スタートの「GO」直前に SPACE を押すと<b>ロケットスタート</b>。壁にぶつかるとためた火花は消える。</p>
+    <div class="quality" id="qualityRow"><span>画質</span>
+      <button data-q="auto" class="on">AUTO</button><button data-q="high">HIGH</button><button data-q="medium">MED</button><button data-q="low">LOW</button></div>
+    <div id="loadbar"><i></i><span id="loadtxt">コースを準備中…</span></div>
+    <button id="startBtn" class="btn" disabled><span>LOADING…</span></button>
+  </div>
+</section>
+
+<section id="hud" class="hidden">
+  <div class="tl panel"><small>LAP</small><b id="lap">1</b><span class="of">/3</span><span class="sep"></span><span id="lapsLeft">あと3周</span></div>
+  <div class="tc panel"><span id="time">0:00.00</span><small id="delta">GOLD 1:30.0</small></div>
+  <div class="tr"><div class="panel rings"><small>RING</small><b id="rings">0</b><span class="of" id="ringsTot">/54</span></div><button id="muteBtn" class="sq" title="M">♪</button></div>
+  <div class="br panel speed"><b id="spd">0</b><small>km/h</small><span id="tierTag" class="tag"></span></div>
+  <div class="bc"><div class="drift"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i><b id="driftFill"></b></div><small class="dl">DRIFT</small></div>
+  <div id="qtag" class="qtag">HIGH</div>
+</section>
+<div id="count" class="hidden"></div>
+<div id="banner" class="hidden"><b id="bannerText"></b><small id="bannerSub"></small></div>
+<div id="pops"></div>
+
+<section id="result" class="screen hidden">
+  <div class="card res">
+    <p class="kicker">RACE RESULT</p>
+    <h2 id="resTime">0:00.00</h2>
+    <p id="resMedal" class="medal"></p>
+    <ul class="stars" id="stars"><li><i>★</i>完走</li><li><i>★</i>GOLD タイム</li><li><i>★</i>リング 90% 以上</li></ul>
+    <ul class="stats">
+      <li><span>LAP 1</span><b id="rL1">-</b></li><li><span>LAP 2</span><b id="rL2">-</b></li><li><span>LAP 3</span><b id="rL3">-</b></li>
+      <li><span>RING</span><b id="rRing">0</b></li><li><span>最大コンボ</span><b id="rCombo">0</b></li><li><span>桃ブースト</span><b id="rPink">0</b></li>
+    </ul>
+    <p id="resTip" class="tip"></p>
+    <button id="againBtn" class="btn"><span>RETRY ▸ SPACE / R</span></button>
+  </div>
+</section>
+<div id="touch" class="hidden"><button id="tL">◀</button><button id="tD">DRIFT</button><button id="tR">▶</button></div>
+<div id="credit">©有坂みと (Milfy) ・ Textures: Poly Haven CC0, painted in Krita via kritapilot ・ SFX: lumina-sfx ・ Font: Oxanium (OFL)</div>
+<div id="err" class="hidden"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
