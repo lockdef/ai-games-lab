@@ -25,6 +25,7 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [ハイフィデリティな three.js（PBR×HDRI×ポスト×トゥーンキャラ）](high-fidelity-threejs-pbr.md) | PBR の世界にアニメキャラ（原神型）、AgX とトゥーンの両立、画質ティア | 007 ミルフィ・スカイカービング | three.js docs, pmndrs/postprocessing, N8AO, Three.js Journey, Khronos KTX, Don McCurdy, GDC 2021 原神 / Ghost of Tsushima |
 | [kritapilot で PBR テクスチャ](kritapilot-texture-workflow.md) | Krita をスクリプト操作して CC0 スキャンを加工→KTX2 | 007 ミルフィ・スカイカービング | kritapilot, Krita API, KTX-Software, Poly Haven |
 | [AIっぽいフォント・日本語・虹グラデを抜く](de-ai-typography-and-copy.md) | 役割別の書体（ロゴ/数字/見出し/本文）、実在ゲームの日本語、段切替の火花色 | 007 ミルフィ・スカイカービング（v2） | G-JOB, CEDEC2022 CyberConnect2, Nintendo JP, game8, logoredraws |
+| [レースの沿道・ランドマーク・スピード表現](racing-trackside-and-speed.md) | 実在レースの公式スクショと同じ場面で見比べ、沿道の帯・コーナー予告・スタンド・ランドマーク・風の筋を足す | 007 ミルフィ・スカイカービング（v3） | Forza GDC, gamedesign.gg, PCG-TS, WRC level design, Vector Unit |
 | [三人称キャラ操作（three.js）](third-person-controller-threejs.md) | 汎用（カメラ追従・入力・ジャンプの手触り） | 005 バズさんぽ | awesome-gamedev-agent-skills, abratabia, Shane Brumback, orangeduck |
 
 ## 共通の禁止事項（AIスロップの典型）

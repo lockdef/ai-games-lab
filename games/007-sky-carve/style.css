@@ -11,9 +11,6 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #9cc6e6; color: var(--ink); font-family: var(--ui); -webkit-user-select: none; user-select: none; }
 #c { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
 .hidden { display: none !important; }
-#speedlines { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .15s;
-  background: repeating-conic-gradient(from 0deg at 50% 46%, rgba(255,255,255,.0) 0deg 3deg, rgba(255,255,255,.55) 3deg 3.4deg, rgba(255,255,255,0) 3.4deg 7deg);
-  -webkit-mask: radial-gradient(circle at 50% 46%, transparent 28%, #000 70%); mask: radial-gradient(circle at 50% 46%, transparent 28%, #000 70%); }
 .screen { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(20,30,50,.22); }
 .card { width: min(620px, 92vw); background: var(--paper); backdrop-filter: blur(10px); border-radius: 18px; padding: 26px 30px 24px; box-shadow: 0 24px 60px rgba(20,40,80,.28), inset 0 0 0 1px rgba(255,255,255,.7); position: relative; overflow: hidden; }
 .card::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 8px; background: var(--ink); border-bottom: 3px solid var(--accent); }

@@ -7,15 +7,22 @@
 //  * colour maps tagged SRGBColorSpace, data maps NoColorSpace (three.js colour management manual).
 //  * terrain: one material blending grass / sand / cliff by height and slope (Genshin GDC 2021: custom terrain tinting
 //    instead of many layers), stylised soft trees (Genshin: leaf specular and shadows softened).
+//  * circuit dressing (trackside.js) and landmarks / horizon (landmarks.js) are flat-coloured and baked into a few
+//    merged meshes (props.js); see look/opus-visual-review.md for the reference comparison behind them.
 import * as THREE from 'three';
 import { KTX2Loader } from '../../shared/vendor/addons/loaders/KTX2Loader.js';
 import { RGBELoader } from '../../shared/vendor/addons/loaders/RGBELoader.js';
 import { RULES, sample, toWorld } from './game-core.js';
 import { mergeVertices } from '../../shared/vendor/addons/utils/BufferGeometryUtils.js';
+import { Batch, UVBatch, isBlocked } from './props.js';
+import { buildTrackside, markStartZone } from './trackside.js';
+import { planLandmarks, buildLandmarks } from './landmarks.js';
 
 const TEX = new URL('./tex/', import.meta.url).href;
 // no neon: one warm white for lights, gold for rings, one orange accent (matches the barrier chevrons)
 export const PALETTE = { fog: '#a9c8e4', glow: '#ffe6b8', accent: '#ff7a2a', gold: '#ffc933' };
+// roadside billboards [s, side (+ = left)]; trackside.js keeps flags, boards and palms clear of them
+const BILLBOARDS = [[150, 1], [330, -1], [520, 1], [700, -1], [905, 1], [1060, -1]];
 
 let ktx2 = null;
 export function initLoaders(renderer) {
@@ -196,6 +203,14 @@ export async function buildWorld(scene, track, tier) {
     rocks.forEach(([x, y, z, s, a], i) => m.setMatrixAt(i, M.compose(new THREE.Vector3(x, y, z), q.setFromEuler(new THREE.Euler(0, a * 3, 0)), new THREE.Vector3(s, s * (0.6 + hash(i, 3) * 0.8), s))));
     m.castShadow = true; m.receiveShadow = true; out.group.add(m);
   }
+  // ---- keep-out map shared by trees, palms and landmarks; landmark sites and the grandstands are reserved first
+  const occ = [], tpts = [];
+  for (let s = 0; s < L; s += 4) { const c = sample(track, s); tpts.push(c.x, c.z); }
+  const trackDist = (x, z) => { let b = Infinity; for (let i = 0; i < tpts.length; i += 2) b = Math.min(b, (tpts[i] - x) ** 2 + (tpts[i + 1] - z) ** 2); return Math.sqrt(b); };
+  const animU = { uTime: { value: 0 }, uCheer: { value: 0.35 } };
+  const ctx = { track, tier, terrainH: terrainHeight, fbm, islandC: ISLAND_C, occ, trackDist, billboards: BILLBOARDS, animU };
+  markStartZone(track, occ);
+  const lmPlan = planLandmarks(ctx);
   // ---- stylised trees (soft blobs; Genshin softens leaf shading so foliage reads as shapes)
   {
     let leaf = new THREE.IcosahedronGeometry(1, 4); leaf.deleteAttribute('normal'); leaf.deleteAttribute('uv'); leaf = mergeVertices(leaf); const lp = leaf.attributes.position, v = new THREE.Vector3();
@@ -207,7 +222,7 @@ export async function buildWorld(scene, track, tier) {
       const x = ISLAND_C[0] + (hash(i, 11) - 0.5) * 520, z = ISLAND_C[1] + (hash(i, 23) - 0.5) * 360; const h = terrainHeight(x, z);
       if (h < 5) continue;
       let near = false; for (let s = 0; s < L; s += 10) { const c = sample(track, s); if ((c.x - x) ** 2 + (c.z - z) ** 2 < 15 ** 2) { near = true; break; } }
-      if (!near) spots.push([x, h, z, 0.8 + hash(i, 5) * 0.7]);
+      if (!near && !isBlocked(occ, x, z, 3)) { spots.push([x, h, z, 0.8 + hash(i, 5) * 0.7]); occ.push({ x, z, r: 2.5 }); }
     }
     const tm = new THREE.InstancedMesh(trunk, new THREE.MeshStandardMaterial({ color: '#6b4f3a', roughness: 0.9 }), spots.length);
     const lm = new THREE.InstancedMesh(leaf, new THREE.MeshStandardMaterial({ color: '#5f9a3f', roughness: 0.75, envMapIntensity: 0.6 }), spots.length * 3);
@@ -222,7 +237,7 @@ export async function buildWorld(scene, track, tier) {
     });
     for (const m of [tm, lm]) { m.castShadow = true; m.receiveShadow = true; out.group.add(m); }
   }
-  // ---- billboards and the start gate (Krita-painted signage)
+  // ---- billboards (Krita-painted signage) and the chequered start line
   {
     const mkSign = (map, s, side, w = 9, h = 4.5) => {
       const c = toWorld(track, s, side * (W + 4));
@@ -236,17 +251,9 @@ export async function buildWorld(scene, track, tier) {
       const ahead = toWorld(track, s - 40, 0); g.lookAt(ahead.x, g.position.y, ahead.z);
       g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); out.group.add(g);
     };
-    [[150, 1, billS], [330, -1, billR], [520, 1, billS], [700, -1, billR], [905, 1, billS], [1060, -1, billR]].forEach(([s, side, m]) => mkSign(m, s, side));
-    // start gate
-    const c = toWorld(track, 2, 0), gate = new THREE.Group();
-    const steel = new THREE.MeshStandardMaterial({ color: '#f4f6f8', roughness: 0.35, metalness: 0.7 });
-    for (const sx of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.8, 7, 0.8), steel); leg.position.set(sx * (W + 0.9), 3.5, 0); gate.add(leg); }
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(2 * W + 2.6, 2.4, 0.7), steel); beam.position.y = 7.4; gate.add(beam);
-    const banner = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 1.6, (2 * W + 1.6) / 2 * 0.25), new THREE.MeshStandardMaterial({ map: billR, emissiveMap: billR, emissive: '#fff', emissiveIntensity: 0.35, roughness: 0.4 }));
-    banner.position.set(0, 7.4, -0.37); banner.rotation.y = Math.PI; gate.add(banner);
-    const banner2 = banner.clone(); banner2.position.z = 0.37; banner2.rotation.y = 0; gate.add(banner2);
-    gate.position.set(c.x, c.y, c.z); gate.rotation.y = c.th - Math.PI / 2 + Math.PI / 2 * 0; gate.rotation.y = c.th + Math.PI / 2;
-    gate.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); out.group.add(gate);
+    BILLBOARDS.forEach(([s, side], i) => mkSign(i % 2 ? billR : billS, s, side));
+    // the start/finish gantry is built by trackside.js (start lights, banner, grandstands)
+    const c = toWorld(track, 2, 0);
     // chequered start line
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 32; const x2 = cv.getContext('2d');
     for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) { x2.fillStyle = (i + j) % 2 ? '#111' : '#f5f5f5'; x2.fillRect(i * 16, j * 16, 16, 16); }
@@ -254,8 +261,30 @@ export async function buildWorld(scene, track, tier) {
     const line = new THREE.Mesh(new THREE.PlaneGeometry(2 * W, 1.6), new THREE.MeshStandardMaterial({ map: ct, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
     line.rotation.x = -Math.PI / 2; line.rotation.z = c.th + Math.PI / 2; line.position.set(c.x, c.y + 0.02, c.z); line.receiveShadow = true; out.group.add(line);
   }
+  // ---- circuit dressing + landmarks: 1 static props mesh, 1 animated mesh (flags, crowd), 1 banner mesh
+  const props = new Batch(), anim = new Batch(3), banners = new UVBatch();
+  const ts = buildTrackside(out.group, props, anim, banners, ctx);
+  const marks = buildLandmarks(out.group, props, lmPlan, ctx);
+  {
+    const pm = new THREE.Mesh(props.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.04, envMapIntensity: 0.85 }));
+    pm.castShadow = true; pm.receiveShadow = true; out.group.add(pm);
+    // flags wave along their normal (weight grows toward the free edge), the crowd bobs harder when uCheer rises
+    const am = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+    am.onBeforeCompile = sh => {
+      sh.uniforms.uTime = animU.uTime; sh.uniforms.uCheer = animU.uCheer;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aAnim;\nuniform float uTime;\nuniform float uCheer;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed += objectNormal * (aAnim.x * 0.16 * sin(uTime * 7.0 + aAnim.z + aAnim.x * 3.4));
+        transformed.y += aAnim.y * uCheer * 0.11 * abs(sin(uTime * 6.0 + aAnim.z));`);
+    };
+    const an = new THREE.Mesh(anim.build(), am); an.receiveShadow = true; out.group.add(an);
+    const bn = new THREE.Mesh(banners.build(), new THREE.MeshStandardMaterial({ map: barA, roughness: 0.55, metalness: 0, envMapIntensity: 0.8 }));
+    bn.receiveShadow = true; out.group.add(bn);
+  }
   out.boardMap = boardA;
-  out.update = (t) => { waterN.offset.set(t * 0.004, t * 0.0025); };
+  // main.js writes the race state here every frame (start lights, crowd excitement)
+  out.race = { phase: 'attract', countT: 0, raceT: 0 };
+  out.update = (t) => { waterN.offset.set(t * 0.004, t * 0.0025); ts.update(t, out.race); marks.update(t); };
   return out;
 }
 

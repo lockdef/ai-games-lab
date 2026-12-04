@@ -20,6 +20,7 @@ import { createGame, step, drainEvents, botInput, TICK, LAPS, RULES, MEDALS, med
 import { initLoaders, loadSky, buildWorld, makeBoard, PALETTE } from './world.js';
 import { GameAudio } from './audio.js';
 import { createRecorder, record, finishRecording, poseAt, timeAt, staffGhost, loadBest, saveBest } from './ghost.js';
+import { EdgeBlurEffect, createSpeedStreaks, createBoostTrail } from './speedfx.js';
 
 const Q = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -58,7 +59,7 @@ Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, n
 scene.add(sun, sun.target);
 
 // ---------------------------------------------------------------- composer
-let composer, aoPass, smaaPass, fxPass;
+let composer, aoPass, smaaPass, fxPass, edgeBlur = null;
 function buildComposer() {
   composer?.dispose();
   const T = TIERS[tierKey];
@@ -74,13 +75,18 @@ function buildComposer() {
   }
   const bloom = new BloomEffect({ mipmapBlur: true, intensity: 0.75, luminanceThreshold: 1.0, luminanceSmoothing: 0.25, levels: T.bloomLevels, radius: 0.72 });
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.AGX });
-  const sat = new HueSaturationEffect({ saturation: 0.16 });
-  const vig = new VignetteEffect({ offset: 0.32, darkness: 0.38 });
-  const con = new BrightnessContrastEffect({ contrast: 0.08 }); // AgX base is a grading starting point: push contrast a little (McCurdy)
+  // v3 grade: a little more contrast / saturation and a firmer vignette so the centre of the road wedge leads the eye
+  // (Forza "Art Direct for 100 MPH": light and contrast carry speed; references are punchier than AgX base)
+  const sat = new HueSaturationEffect({ saturation: 0.2 });
+  const vig = new VignetteEffect({ offset: 0.3, darkness: 0.44 });
+  const con = new BrightnessContrastEffect({ contrast: 0.12 }); // AgX base is a grading starting point: push contrast a little (McCurdy)
   const effects = [bloom, tone, con, sat, vig];
   if (T.smaa) effects.unshift(new SMAAEffect({ preset: SMAAPreset.HIGH }));
   fxPass = new EffectPass(camera, ...effects);
   composer.addPass(fxPass);
+  // edge radial blur is a convolution effect → its own pass (SMAA already is one); skipped on LOW
+  edgeBlur = T.name === 'LOW' ? null : new EdgeBlurEffect({ samples: T.name === 'HIGH' ? 10 : 6 });
+  if (edgeBlur) composer.addPass(new EffectPass(camera, edgeBlur));
   sun.shadow.mapSize.set(T.shadow, T.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null;
   $('qtag').textContent = T.name + (qualityMode === 'auto' ? ' · AUTO' : '');
 }
@@ -119,6 +125,9 @@ function updateP(dt) {
 }
 // three discrete tiers, same order and hues as Mario Kart's drift sparks (Nintendo JP: blue → orange → pink). Kept near 1.6× so bloom never turns them into neon.
 const TIER_COL = [new THREE.Color('#fff1d6'), new THREE.Color('#2f7bff').multiplyScalar(1.7), new THREE.Color('#ff8a1f').multiplyScalar(1.7), new THREE.Color('#ff4f9a').multiplyScalar(1.8)];
+// speed FX (speedfx.js): 3D wind streaks + edge blur replace the static CSS ray overlay; boost lays a tier-coloured trail
+const streaks = createSpeedStreaks(scene, buildTier.name), boostTrail = createBoostTrail(scene);
+const TRAIL_HEX = ['#2f7bff', '#ff8a1f', '#ff4f9a'];
 
 function buildRings() {
   const geo = new THREE.TorusGeometry(RULES.ringRadius, 0.11, 12, 48);
@@ -250,7 +259,7 @@ const inputNow = () => {
 let staff = null, best = loadBest(), ghost = null, rec = createRecorder(), newBest = false, prevBest = null;
 const ghostRig = new THREE.Group(); ghostRig.rotation.order = 'YXZ'; ghostRig.visible = false; scene.add(ghostRig);
 {
-  const m = new THREE.MeshStandardMaterial({ color: '#f4f1ea', roughness: 0.6, transparent: true, opacity: 0.38, depthWrite: false });
+  const m = new THREE.MeshStandardMaterial({ color: '#eaf1fa', roughness: 0.5, transparent: true, opacity: 0.55, depthWrite: false });
   const deck = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.1, 4, 10), m); deck.rotation.z = Math.PI / 2; deck.scale.set(1, 1, 0.22); deck.position.y = -0.32;
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.75, 4, 10), m); body.position.y = 0.45;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), m); head.position.y = 1.15;
@@ -280,7 +289,7 @@ function updateGhost(t) {
   ghostRig.position.set(w.x, w.y + 0.42 + Math.sin(t * 3.1 + 1) * 0.05, w.z);
   ghostRig.rotation.y = w.th + pose.yaw - Math.PI / 2; ghostRig.rotation.x = Math.atan2(ahead.y - here.y, 2);
   // fade when it overlaps the player so it never hides the line (ghosts are drawn "so they do not block the view")
-  const near = ghostRig.position.distanceTo(rig.position); ghostRig.userData.mat.opacity = 0.38 * Math.min(1, Math.max(0.15, (near - 1.2) / 3));
+  const near = ghostRig.position.distanceTo(rig.position); ghostRig.userData.mat.opacity = 0.55 * Math.min(1, Math.max(0.15, (near - 1.2) / 3));
   if (mm.gh) { mm.gh.style.display = ''; mmDot(mm.gh, pose.s, pose.d); }
 }
 
@@ -370,7 +379,7 @@ function handleEvents(evs) {
 }
 
 // ---------------------------------------------------------------- camera
-let camInit = true; const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), camOff = new THREE.Vector3(), lookOff = new THREE.Vector3();
+let camInit = true, orbitA = 0; const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), camOff = new THREE.Vector3(), lookOff = new THREE.Vector3();
 function updateCamera(dt, t) {
   const p = game.p;
   const fwd = new THREE.Vector3(Math.cos(rig.userData.h), 0, -Math.sin(rig.userData.h));
@@ -380,8 +389,23 @@ function updateCamera(dt, t) {
     const a = Q.get('view') ? Number(Q.get('view')) : t * 0.12, c = rig.position, r = Q.get('view') ? 3.4 : 9;
     camPos.set(c.x + Math.cos(a) * r, c.y + (Q.get('view') ? 1.3 : 3.2), c.z + Math.sin(a) * r); camLook.copy(c).add(new THREE.Vector3(0, Q.get('view') ? 0.8 : 1, 0));
   } else {
-    const want = rig.position.clone().addScaledVector(fwd, -(4.1 + sp01 * 1.1)).addScaledVector(right, 0.75).add(new THREE.Vector3(0, 1.75 + sp01 * 0.2, 0));
-    const look = rig.position.clone().addScaledVector(fwd, 5 + sp01 * 4).add(new THREE.Vector3(0, 1.2, 0));
+    let want, look;
+    if (state === 'result') {
+      // finish: slow orbit from beside the rider toward her front, rider held in the right third (clear of the result card)
+      orbitA += dt * 0.22;
+      const a = 2.0 - orbitA;
+      want = rig.position.clone().addScaledVector(fwd, Math.cos(a) * 4.2).addScaledVector(right, Math.sin(a) * 4.2).add(new THREE.Vector3(0, 1.35, 0));
+      const toR = rig.position.clone().sub(want).setY(0).normalize(); // aim 2.7 m left of her → ~33° right, outside a centred 620 px card at 16:9
+      look = rig.position.clone().add(new THREE.Vector3(toR.z * 2.7, 0.95, -toR.x * 2.7));
+    } else if (game.phase === 'countdown') {
+      // grid shot: pulled back and up so the gantry with its start lights and both grandstands frame the rider
+      want = rig.position.clone().addScaledVector(fwd, -9.5).addScaledVector(right, 1.1).add(new THREE.Vector3(0, 3.0, 0));
+      look = rig.position.clone().addScaledVector(fwd, 8).add(new THREE.Vector3(0, 3.0, 0));
+    } else {
+      want = rig.position.clone().addScaledVector(fwd, -(4.1 + sp01 * 1.1)).addScaledVector(right, 0.75).add(new THREE.Vector3(0, 1.75 + sp01 * 0.2, 0));
+      look = rig.position.clone().addScaledVector(fwd, 5 + sp01 * 4).add(new THREE.Vector3(0, 1.2, 0));
+    }
+    if (state !== 'result') orbitA = 0;
     // smooth the OFFSET from the rider, not the absolute position: no speed-dependent lag (rider stays framed)
     const offW = want.sub(rig.position), offL = look.sub(rig.position);
     if (camInit) { camOff.copy(offW); lookOff.copy(offL); camInit = false; }
@@ -395,7 +419,20 @@ function updateCamera(dt, t) {
   fovKick = Math.max(0, fovKick - dt * 0.9);
   const fov = 60 + 13 * sp01 + 7 * Math.min(1, fovKick) + (p.boostT > 0 ? 3 : 0);
   if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); }
-  $('speedlines').style.opacity = state === 'play' ? Math.max(0, (sp01 - 0.72) * 2.2 + (p.boostT > 0 ? 0.25 : 0)).toFixed(2) : 0;
+  updateSpeedFx(dt, sp01);
+}
+// speed lines, edge blur and boost trail follow the final camera; also hands the race state to the world (start lights, crowd)
+function updateSpeedFx(dt, sp01) {
+  const p = game.p, racing = state === 'play' && game.phase === 'race', boost = racing && p.boostT > 0;
+  streaks.update(dt, camera, racing ? p.speed : 0, racing ? THREE.MathUtils.smoothstep(sp01, 0.6, 1) + (boost ? 0.45 : 0) : 0, boost ? 1.45 : 1);
+  if (edgeBlur) {
+    const target = racing ? THREE.MathUtils.smoothstep(sp01, 0.72, 1) * 0.45 + (boost ? 0.4 : 0) + Math.min(1, fovKick) * 0.2 : 0;
+    edgeBlur.strength += (target - edgeBlur.strength) * Math.min(1, dt * 5);
+  }
+  const w = toWorld(track, p.s - 0.75 * Math.cos(p.yaw), p.d - 0.75 * Math.sin(p.yaw)), th = sample(track, p.s).th;
+  boostTrail.update(dt, p.boostT > 0 && game.phase === 'race', w.x, w.y + 0.035, w.z, -Math.sin(th), -Math.cos(th), TRAIL_HEX[Math.max(1, p.boostTier) - 1]);
+  const r = world.race;
+  r.phase = attract ? 'attract' : state === 'result' ? 'result' : game.phase; r.countT = game.countT; r.raceT = game.raceT;
 }
 
 // ---------------------------------------------------------------- rig placement
@@ -512,7 +549,7 @@ function readPixels() {
 
 // ---------------------------------------------------------------- boot
 window.__game = {
-  get ready() { return ready; }, get state() { return state; }, get riderAxes() { return H?.userData?.axes; }, get game() { return game; }, get hasMilfy() { return !!H; },
+  get ready() { return ready; }, get state() { return state; }, get riderAxes() { return H?.userData?.axes; }, get game() { return game; }, get hasMilfy() { return !!H; }, get ghostInfo() { return { kind: ghost?.kind, visible: ghostRig.visible, opacity: +ghostRig.userData.mat.opacity.toFixed(2), dist: +ghostRig.position.distanceTo(rig.position).toFixed(1) }; },
   get tier() { return tierKey; }, get fps() { return fps; }, get frameMs() { return frameMs; }, get cpuFrameMs() { return cpuMs; }, get calls() { return calls; }, get tris() { return tris; },
   get bench() { return bench.result; }, get gl() { return glInfo; }, programs: () => renderer.info.programs?.length || 0,
   samplePixels: () => new Promise(r => { pixelReq = r; }), start, setQuality,

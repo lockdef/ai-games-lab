@@ -39,6 +39,12 @@ Milfy（©有坂みと）のモデルは `/private-assets` から実行時に読
 - 虹色・ネオンのグラデは全廃。火花は 青／橙／桃 の3段階（マリオカートの色）を段ごとに切り替え、アクセントは橙1色（バリアのシェブロンと同色）。看板・ボード・バリアは平塗りでKritaで描き直し。
 - 詳しくは `knowledge/visual/de-ai-typography-and-copy.md`。
 
+## v3: 実在のレースゲームと見比べて足したもの
+- ゴースト: 初回はスタッフゴースト（AUTO の走り、1:28.18）、完走後は自己ベスト。タイムの下に「自己ベスト比 −0.35」、ラップ通過で周回差、左上にミニマップ（`ghost.js`）。
+- 沿道とランドマーク（Opus 主導）: 縁石・シェブロン・アーチ・旗・ヤシ、スタートゲート＋6灯ランプ、グランドスタンドと観客、灯台・風車・崖上の町・ヨット・遠景の島（`props.js` `trackside.js` `landmarks.js`）。
+- スピード表現: 3D の風の筋、画面外周の放射ブラー、ブースト軌跡（`speedfx.js`）。リザルトは回り込むカメラ。
+- 詳しくは `knowledge/visual/racing-trackside-and-speed.md`、`knowledge/design/ghost-rival-time-attack.md`。
+
 ## 画質ティアと実測（MacBook Pro M2 Max、headless Chrome＋ANGLE Metal、1280×720、vsync オフ、8秒平均）
 | ティア | DPR | fps | 平均 ms | p95 ms | draw calls | 三角形 |
 |---|---|---|---|---|---|---|
