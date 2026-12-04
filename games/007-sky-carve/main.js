@@ -491,6 +491,9 @@ window.__game = {
     audio.load();
     if (Q.get('hidetitle') === '1') { $('title').classList.add('hidden'); attract = false; game.phase = 'countdown'; }
     if (Q.get('autostart') === '1' || bench.on) { resetRace('play'); if (bot || bench.on) { bot = true; } }
+    // debug/screenshot aid: ?warp=<sec> fast-forwards the race with the bot driver (deterministic sim)
+    const warp = Number(Q.get('warp')) || 0;
+    if (warp && state === 'play') { for (let i = 0; i < warp * 60; i++) { step(game, botInput(game)); const ev = drainEvents(game); if (ev.some(e => e.type === 'finish')) { handleEvents(ev); break; } } $('count').classList.add('hidden'); camInit = true; }
   } catch (e) { console.error(e); showErr('読み込みに失敗しました: ' + (e?.message || e)); }
 })();
 requestAnimationFrame(frame);
