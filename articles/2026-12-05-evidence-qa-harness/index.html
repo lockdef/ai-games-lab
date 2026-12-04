@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.3｜「できました」を証拠で確かめる：AIゲーム制作の検証ハーネス</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 vol.3 · 2026-12-05（日本時間）</p>
+    <h1>技術記事 vol.3｜「できました」を証拠で確かめる：AIゲーム制作の検証ハーネス</h1>
+    <p class="lede">AIはゲームを「動く」ところまでは速い。でも頼んだ通りかは別。仕様の1行ずつをスクショとログで判定する検証ハーネスの仕組みと試し方を、図とコマンドで。</p>
+<nav><ul class="toc">
+  <li><a href="#sum">30秒まとめ</a></li>
+  <li><a href="#why">① なぜ「証拠」が要るのか</a></li>
+  <li><a href="#arch">② 検証ハーネスの全体図</a></li>
+  <li><a href="#ccgs">③ Claude Code Game Studios の /prototype</a></li>
+  <li><a href="#pw">④ playwright-cli でエージェントに「目」</a></li>
+  <li><a href="#three">⑤ three.js Game Skills の証拠リスト</a></li>
+  <li><a href="#omg">⑥ OhMyGame（アプリで丸ごと）</a></li>
+  <li><a href="#compare">⑦ 4つの比較</a></li>
+  <li><a href="#card">⑧ 引き継ぎカードの型</a></li>
+  <li><a href="#vrc">⑨ Unity / VRChat 目線</a></li>
+  <li><a href="#pit">⑩ 落とし穴</a></li>
+  <li><a href="#today">⑪ 今日試せること</a></li>
+  <li><a href="#refs">参考リンク</a></li>
+</ul></nav>
+<section id="sum"><h2>30秒まとめ</h2>
+<div class="metrics">
+<div class="metric"><div class="value">69.85</div><div class="label">要件の実装度（最高）</div><div class="detail">GameBench・Claude Code（Opus 5.5）</div></div>
+<div class="metric"><div class="value">100</div><div class="label">でも Playability は満点</div><div class="detail">動くけど、頼んだ機能が抜けている</div></div>
+<div class="metric"><div class="value">42,023★</div><div class="label">Claude Code Game Studios</div><div class="detail">/prototype が自分で遊んでスクショ判定</div></div>
+<div class="metric"><div class="value">5,326★</div><div class="label">OhMyGame</div><div class="detail">12/5朝 GitHub</div></div>
+</div>
+<div class="pipeline">
+<div class="step"><strong>仕様</strong><span>1ページの brief</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>操作</strong><span>ヘッドレスで押す</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>証拠</strong><span>スクショ・ログ・画素</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>判定</strong><span>built / missing / broken / 不明</span></div>
+</div>
+<p class="back-note">↺ 足りなければ直してもう一周。最後は「人がまだ遊んでいない」と正直に書く</p>
+<p>AIの「できました」は、エラーが出ないだけのことが多い。</p>
+<p>今日のテーマは、<strong>仕様の1行ずつを証拠で判定する仕組み</strong>＝検証ハーネスです。</p>
+</section>
+<section id="why"><h2>① なぜ「証拠」が要るのか</h2>
+<figure>
+  <img src="https://pbs.twimg.com/media/HYo_H0TawAAKX_h.jpg" alt="GameBench 解説投稿の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>3AGameFactory-GameBench の解説（@itarutomy）</figcaption>
+</figure>
+<p>北京大・Tencentなどのチームが、ゲーム制作を3段階に分けて採点するベンチを公開。</p>
+<p>白箱（仮の形だけで遊べる試作）→ 素材生成 → 素材を組み込んで試遊・修正。</p>
+<h3>白箱づくりの結果</h3>
+<div class="table-wrap"><table><thead><tr><th>構成</th><th>実装度</th><th>参照画像との一致</th><th>Playability</th></tr></thead><tbody><tr><td>Claude Code（Opus 5.5）</td><td>69.85</td><td>46.43</td><td>100</td></tr><tr><td>Codex（GPT-6 Astra）</td><td>67.44</td><td>34.76</td><td>99.15</td></tr><tr><td>Codex（Sol 6.1）</td><td>67.00</td><td>27.26</td><td>96.15</td></tr><tr><td>Kimi Code（Kimi K3）</td><td>52.21</td><td>12.03</td><td>92.59</td></tr><tr><td>Zcode（GLM 5.3）</td><td>40.94</td><td>4.17</td><td>93.94</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">ここがポイント</p><p>Playability（起動して作った部分が動く割合）はほぼ満点。なのに要件の3割以上が抜けている。「動く」と「頼んだ通り」は別物です。</p></div>
+<p>採点も人ではなく「計画→記録→判定」の自動化。証拠がない項目は Unknown として点数から外します。</p>
+<p>出典：@itarutomy の解説投稿と GitHub（OpenDCAI/GameFactory-3A）。数字は解説投稿より。</p>
+</section>
+<section id="arch"><h2>② 検証ハーネスの全体図</h2>
+<div class="pipeline">
+<div class="step"><strong>brief</strong><span>要件を箇条書き</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>ビルド</strong><span>AIが実装</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>ヘッドレス操作</strong><span>キー入力・クリック</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>証拠</strong><span>スクショ / コンソール / 画素</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>判定表</strong><span>1行ずつ ○×？</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>引き継ぎ</strong><span>人が遊ぶ</span></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>部品</th><th>役割</th><th>今日の道具</th></tr></thead><tbody><tr><td>仕様</td><td>何を確かめるかの元</td><td>Game Studios の design/game-brief.md</td></tr><tr><td>操作する手</td><td>実ブラウザで押す・撮る</td><td>Playwright / playwright-cli</td></tr><tr><td>証拠の置き場</td><td>あとで人が見返せる</td><td>production/qa/evidence/（Game Studios）</td></tr><tr><td>判定ルール</td><td>証拠がなければ「未確認」</td><td>GameBench の Unknown、Game Studios の not assessed</td></tr><tr><td>品質チェック</td><td>画面が真っ黒でないか等</td><td>three.js Game Skills の canvas 画素チェック</td></tr></tbody></table></div>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2128762767746469888/img/-DHljOkbbNaQl2Wz.jpg" alt="無料OSS 20選の投稿動画サムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>「1人AIゲームスタジオ」を組む無料OSS 20選。最後の枠が自動試遊（Playwright）（@double_burger_2・♥2,448）</figcaption>
+</figure>
+</section>
+<section id="ccgs"><h2>③ Claude Code Game Studios の /prototype</h2>
+<p>「ゲームを説明すると、質問→1ページの brief→ブラウザで遊べる試作」まで作るテンプレート。</p>
+<p>特徴は<strong>渡す前にヘッドレスブラウザで自分で押して確かめる</strong>こと。</p>
+<ol class="steps-list"><li>リポジトリを自分のゲーム用フォルダとして clone</li><li>そのフォルダ（CLAUDE.md と project.yaml がある場所）で claude を起動</li><li>/prototype に続けてアイデアを1行で書く</li><li>質問に答える（「おまかせ」でもOK）→ brief を読んで Build it</li><li>引き継ぎカードを読む：通った項目・壊れている項目・推測した項目</li></ol>
+<pre><code>git clone https://github.com/Donchitos/Claude-Code-Game-Studios.git my-game
+cd my-game
+claude</code></pre>
+<pre><code>/prototype a fishing game where the rare fish only bite at dusk</code></pre>
+<div class="table-wrap"><table><thead><tr><th>チェック内容（README より）</th><th>中身</th></tr></thead><tbody><tr><td>起動とエラー</td><td>スクリプトでキーを押し、エラーなく開いて反応するか</td></tr><tr><td>見た目の崩れ</td><td>小さすぎ・重なり・画面外の文字、固まる画面を1回で修正</td></tr><tr><td>brief との照合</td><td>brief の各行を built / missing / broken、確認できなければ not assessed</td></tr><tr><td>最後の一言</td><td>引き継ぎカードは「Not yet played by a person」で終わる</td></tr></tbody></table></div>
+<div class="callout warn"><p class="lead">前提</p><p>Git・Claude Code・Python 3・Bash に加え、Chrome / Edge / Chromium が必要。ブラウザが無いと見た目チェックは「未確認」扱いになります。</p></div>
+<div class="callout"><p class="lead">面白いデータ</p><p>README によると、ドキュメント30本の重い進め方は、1ページ brief だけの軽い進め方より人の試遊で評価が低かった。だから軽い方が既定。</p></div>
+</section>
+<section id="pw"><h2>④ playwright-cli でエージェントに「目」</h2>
+<figure>
+  <img src="https://i.ytimg.com/vi/RUIlBLA8e6E/maxresdefault.jpg" alt="Learn with Ben の動画サムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Codex Cloud にブラウザゲームを遊ばせる動画（Learn with Ben）</figcaption>
+</figure>
+<p>Playwright は実ブラウザを動かすテストの定番。</p>
+<p>その CLI 版は「コーディングエージェント向け」で、MCP よりトークン効率が良いと README に明記。</p>
+<pre><code>npm install -g @playwright/cli@latest
+playwright-cli install --skills</code></pre>
+<p>エージェントには、こう頼むだけ（README の例）。</p>
+<pre><code>Test the &quot;add todo&quot; flow on https://demo.playwright.dev/todomvc using playwright-cli.
+Take screenshots for all successful and failing scenarios.</code></pre>
+<p>ゲームなら URL と操作を差し替えて「スタート→移動→ゴールの各場面でスクショ」と頼めばOK。</p>
+<p>人が手で叩くときのコマンド（README の例）：</p>
+<pre><code>playwright-cli open https://demo.playwright.dev/todomvc/ --headed
+playwright-cli type &quot;Buy groceries&quot;
+playwright-cli press Enter
+playwright-cli screenshot</code></pre>
+<div class="callout"><p class="lead">ダッシュボード</p><p>playwright-cli show で、動いている全ブラウザのライブ画面を一覧できます。AIが何をしているか横から見られる。</p></div>
+<p>テストとして残すなら Playwright Test：</p>
+<pre><code>npm init playwright@latest
+npx playwright test</code></pre>
+</section>
+<section id="three"><h2>⑤ three.js Game Skills の証拠リスト</h2>
+<p>ブラウザ3Dゲーム用のスキル集。完成と言う前に集める証拠が README に列挙されています。</p>
+<pre><code>npx skills add majidmanzarpour/threejs-game-skills --skill &#x27;*&#x27; -a claude-code -g -y</code></pre>
+<p>Codex なら -a codex、Antigravity なら -a antigravity。</p>
+<div class="table-wrap"><table><thead><tr><th>証拠（README の Expected Evidence より抜粋）</th><th>何が分かる</th></tr></thead><tbody><tr><td>npm run build</td><td>本番ビルドが通る</td></tr><tr><td>ブラウザのコンソール・ページエラー確認</td><td>裏で落ちていない</td></tr><tr><td>Playwright スクリーンショット</td><td>実際の見た目</td></tr><tr><td>canvas の非空白ピクセル＋計測値</td><td>真っ黒・真っ白画面の検出</td></tr><tr><td>デスクトップ／モバイル両方の表示</td><td>画面サイズで崩れない</td></tr><tr><td>主要操作のインタラクション確認</td><td>遊べる</td></tr><tr><td>ボット試遊のメトリクス</td><td>ゲームとして回る</td></tr></tbody></table></div>
+<pre><code>Use threejs-game-director to debug and finish this Three.js game. First get it running,
+then improve gameplay feel, UI, graphics, performance, and release verification until
+the remaining risks are explicit.</code></pre>
+<div class="callout"><p class="lead">ルール</p><p>README は「静止画面・仮置きの立方体・未検証スクショで高品質を名乗らない」と明記。証拠は別ファイルに、最終回答は動くもの＋残りリスクだけ。</p></div>
+</section>
+<section id="omg"><h2>⑥ OhMyGame（アプリで丸ごと）</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/WhiteTowerAI/ohmygame/main/docs/assets/screenshot.webp" alt="OhMyGame の画面" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>左でエージェントと会話、右で作ったゲームが動く（OhMyGame README）</figcaption>
+</figure>
+<p>設計書→素材→コード→<strong>自分で遊んで直す</strong>→リンクで公開、までを1つのアプリに。</p>
+<p>Claude Code / Codex / OpenCode を持ち込み可。逆に、試遊機能を MCP で外のエージェントから使うこともできます。</p>
+<div class="grid cols-2">
+<figure>
+  <img src="https://raw.githubusercontent.com/WhiteTowerAI/ohmygame/main/docs/assets/showcase/island-builder.webp" alt="OhMyGame で作った島づくりゲーム" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>島づくり（公式作例）</figcaption>
+</figure>
+<figure>
+  <img src="https://raw.githubusercontent.com/WhiteTowerAI/ohmygame/main/docs/assets/showcase/deckbuilding-roguelike.webp" alt="OhMyGame で作ったデッキ構築ローグライク" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>デッキ構築ローグライク（公式作例）</figcaption>
+</figure>
+</div>
+<p>配布は Mac（Apple silicon）と Windows。ソースからなら：</p>
+<pre><code>git clone https://github.com/WhiteTowerAI/ohmygame.git
+cd ohmygame
+bun install --frozen-lockfile
+bun run dev            # web renderer + local daemon
+bun run dev:desktop    # or the Electron app</code></pre>
+<div class="callout warn"><p class="lead">注意</p><p>まだベータ。Bun 1.4.5+ と Node.js 22.19+ が必要。Windows 版は未署名で SmartScreen 警告が出ることがあります。</p></div>
+</section>
+<section id="compare"><h2>⑦ 4つの比較</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Game Studios</th><th>playwright-cli</th><th>three.js Skills</th><th>OhMyGame</th></tr></thead><tbody><tr><td>形</td><td>Claude Code テンプレ</td><td>CLI＋スキル</td><td>Agent Skills</td><td>デスクトップアプリ</td></tr><tr><td>試遊のしかた</td><td>ヘッドレスでキー入力＋スクショ</td><td>エージェントが実ブラウザ操作</td><td>Playwright＋画素チェック＋ボット試遊</td><td>可視ウィンドウで自己試遊</td></tr><tr><td>判定の出力</td><td>brief 各行を built/missing/broken</td><td>スクショ（判定は自分で）</td><td>証拠ファイル＋スコアカード</td><td>アプリ内で修正</td></tr><tr><td>向いている</td><td>ゼロから試作</td><td>既存ゲームに後付け</td><td>three.js の仕上げ</td><td>素材も含め全部</td></tr><tr><td>ライセンス</td><td>MIT</td><td>Apache-2.0</td><td>MIT</td><td>Apache-2.0</td></tr></tbody></table></div>
+</section>
+<section id="card"><h2>⑧ 引き継ぎカードの型（ゲーム制作ボット向け）</h2>
+<p>上の4つに共通する「完了報告」の形を表にしました。そのまま最終報告に使えます。</p>
+<div class="table-wrap"><table><thead><tr><th>欄</th><th>書くこと</th><th>例</th></tr></thead><tbody><tr><td>要件</td><td>brief の1行</td><td>ジャンプ中にもう一度押すと2段ジャンプ</td></tr><tr><td>判定</td><td>built / missing / broken / 未確認</td><td>built</td></tr><tr><td>証拠</td><td>スクショやログのパス</td><td>evidence/02-double-jump.png</td></tr><tr><td>どう確かめた</td><td>押したキー・待ち時間</td><td>Space→0.2秒後に Space</td></tr><tr><td>推測したこと</td><td>仕様に無く AI が決めた点</td><td>ジャンプ高さは1段目の8割</td></tr><tr><td>最後の一行</td><td>人の試遊がまだかどうか</td><td>まだ人は遊んでいません</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">コツ</p><p>証拠が取れない項目は「未確認」と書いて点数に入れない。GameBench も Game Studios も同じ考え方です。</p></div>
+</section>
+<section id="vrc"><h2>⑨ Unity / VRChat 目線</h2>
+<figure>
+  <img src="https://i.ytimg.com/vi/ZyLF43FNEkI/maxresdefault.jpg" alt="コスパエンジニアの動画サムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>1プロンプトで Unity のコインゲームを作って AI が試遊まで（Claude Code × Unity MCP Pro）</figcaption>
+</figure>
+<p>Unity でも「MCP でエディタを操作→Play→画面を撮って確認」の流れが出てきています。</p>
+<figure>
+  <img src="https://pbs.twimg.com/media/HYoOY9abAAAe8_C.jpg" alt="VRChat 衣装改変の投稿画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:4/3;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Codex で非対応衣装を合わせた例。「もちふぃったーの方が早かったかも」（@nariesu）</figcaption>
+</figure>
+<p>マテリアルやシェーダーも同じ発想が使えます。</p>
+<ol class="steps-list"><li>確認したい見た目を文章で列挙（例：リムライトが逆光で光る、影色が暗すぎない）</li><li>固定のカメラ・ライトでスクショを撮らせる（前と後）</li><li>各行を ○×？で判定させ、？は人が目で見る</li></ol>
+<div class="callout"><p class="lead">正直なところ</p><p>見た目の良し悪しの最終判断はまだ人の目。AIには「崩れていない証拠」を集めさせるのが現実的です。</p></div>
+</section>
+<section id="pit"><h2>⑩ 落とし穴</h2>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2128428787687911424/img/pNzcDr4N4Vsc3_ZF.jpg" alt="Codex 製メトロイドヴァニアの動画サムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Codex でメトロイドヴァニア → Claude のレビューで「最初からやり直し」（@FerdyFennec）</figcaption>
+</figure>
+<div class="procon">
+  <div class="pro"><p class="lead">効くこと</p><ul>
+    <li>エラー無しなのに抜けている機能が見つかる</li>
+    <li>画面外の文字・真っ黒画面を自動検出</li>
+    <li>証拠が残るので人の確認が速い</li>
+  </ul></div>
+  <div class="con"><p class="lead">気をつける点</p><ul>
+    <li>判定役のAIにも癖がある（GameBench の人手照合は80%一致）</li>
+    <li>手触り・面白さは自動では測れない</li>
+    <li>ブラウザ未導入だと「未確認」だらけになる</li>
+  </ul></div>
+</div>
+</section>
+<section id="today"><h2>⑪ 今日試せること</h2>
+<ol class="steps-list"><li>【5分】npm install -g @playwright/cli@latest を入れ、手元のブラウザゲームで open → screenshot</li><li>【10分】エージェントに「スタート・移動・ゲームオーバーの3場面をスクショして」と頼む</li><li>【20分】Claude Code Game Studios を clone して /prototype で1本作り、引き継ぎカードを読む</li><li>【10分】⑧の表を自分のプロジェクトの「完了報告テンプレ」にする</li><li>【任意】Unity / VRChat のマテリアルで「前・後スクショ＋○×？判定」を試す</li></ol>
+</section>
+<section id="refs"><h2>参考リンク</h2>
+<div class="links">
+<a href="https://github.com/Donchitos/Claude-Code-Game-Studios" rel="noopener"><strong>Donchitos/Claude-Code-Game-Studios</strong><div class="site">GitHub · MIT · 42,023★（12/5朝）</div></a>
+<a href="https://github.com/microsoft/playwright" rel="noopener"><strong>microsoft/playwright（Playwright CLI の節）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/microsoft/playwright-cli" rel="noopener"><strong>microsoft/playwright-cli</strong><div class="site">GitHub · Apache-2.0</div></a>
+<a href="https://github.com/majidmanzarpour/threejs-game-skills" rel="noopener"><strong>majidmanzarpour/threejs-game-skills</strong><div class="site">GitHub · MIT · 3,400★（12/5朝）</div></a>
+<a href="https://github.com/WhiteTowerAI/ohmygame" rel="noopener"><strong>WhiteTowerAI/ohmygame</strong><div class="site">GitHub · Apache-2.0 · 5,326★（12/5朝）</div></a>
+<a href="https://github.com/OpenDCAI/GameFactory-3A" rel="noopener"><strong>OpenDCAI/GameFactory-3A（GameBench）</strong><div class="site">GitHub · Apache-2.0</div></a>
+<a href="https://x.com/itarutomy/status/2128629101758160990" rel="noopener"><strong>GameBench 解説（@itarutomy）</strong><div class="site">X · 2026-12-04</div></a>
+<a href="https://x.com/double_burger_2/status/2128762823241277481" rel="noopener"><strong>無料OSS 20選（@double_burger_2）</strong><div class="site">X · 2026-12-04</div></a>
+<a href="https://www.youtube.com/watch?v=ZyLF43FNEkI" rel="noopener"><strong>One Prompt → A Unity Coin Game, Built AND Playtested by AI</strong><div class="site">YouTube · コスパエンジニア</div></a>
+<a href="https://www.youtube.com/watch?v=RUIlBLA8e6E" rel="noopener"><strong>Codex Cloud has a desktop. I gave it a browser game to play.</strong><div class="site">YouTube · Learn with Ben</div></a>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-05（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>
