@@ -49,7 +49,7 @@ URL パラメータ: `?seed=N` で乱数seed、`?q=low|high` で画質、`?state
 
 ## 藍摺絵の実装手法と出典
 
-1. **限定パレット**: 墨 `#1e1f26`、濃藍 `#1d3557`、藍 `#2f5d8a`、浅葱 `#8fb3c9`、紙 `#efe6d2`、紅 `#b8322a`、黄土 `#c8a464` だけ。紅はウキ・鳥居・判子・夕の帯に限定しています。藍摺絵がベロ藍を主版にしたこと、北斎・広重の青い風景版画であることを下記で確認しました。
+1. **限定パレット**: 墨 `#1e1f26`、濃藍 `#1d3557`、藍 `#2f5d8a`、浅葱 `#8fb3c9`、紙 `#efe6d2`、紅 `#b8322a` だけ。紅はウキ・鳥居・判子・夕の帯に限定しています。藍摺絵がベロ藍を主版にしたこと、北斎・広重の青い風景版画であることを下記で確認しました。
    - British Museum, technique of printing: https://www.britishmuseum.org/blog/technique-making-good-impression
    - Bristol Museums, Hokusai/Hiroshige landscapes: https://exhibitions.bristolmuseums.org.uk/japanese-prints/hokusai-hiroshige-landscapes/
    - Ota Memorial Museum, HIROSHIGE BLUE: https://www.ukiyoe-ota-muse.jp/hiroshigeblue-eng/
@@ -83,9 +83,11 @@ pass 2/3 で、CGの帯や貼り絵に見えた部分を上記の広重資料へ
 - **水**: 段状の水平帯をやめ、ノイズで縁を崩した near-dark → light → 地平の細い濃藍のぼかしに統一。波線はsinで上下にうねらせ、幅を変え、距離で間隔が開くようにし、x方向へ群れて切れる輪郭線にしました。明るい水面の濃藍線と、手前の暗い水面の紙色波頭線を分け、1 draw callのままです（RISD / Worcester / Bokashi）。
 - **前景の松**: 富士と鳥居を隠していた枝を左上隅だけから入るrepoussoirに移動。曲がった墨の幹、紙残しの樹皮線、墨線で縁取った平らな葉の pad、葉脈の短い墨線を重ね、単なる楕円にならないようにしました（Armour-Hanging Pine / Stewart ch.18）。
 - **岬の松**: 棒状の木をやめ、曲がった幹と2〜4枚の平らな葉 pad を持つ広重型の松に作り替え、InstancedMeshのまま数と大小・傾きを増やしました。low tier では数を減らしています。
-- **船**: 米色の三角錐に見えた船首を、黄土を墨・藍へ寄せた muted wood の和船 bow に変更。舷縁、4本の墨の板目、魚籠、昼は発光しない黄土の提灯を甲板に置きました。
+- **船**: 米色の三角錐に見えた船首を、浅葱から藍へ落ちる和船 bow に変更。生成りの舷縁、4本の墨の板目、魚籠、昼は発光しない生成りの提灯を甲板に置きました。
 - **空**: カメラに見える範囲へ print band を写し直し、上部に狭い濃藍の一文字、山や岬の後ろを横切る薄藍・紙色のすやり霞、夕マヅメの紅帯を分離しました。雁のV編隊は夕状態で画面中央上空に見える大きさ・位置に調整しました。
-- **墨線**: 富士・雪・遠山・岬・帆船・船・浮き・竿の輪郭を1280×720で約1.5〜2.5pxに揃え、稜線は太さのあるopen ribbonで引き直しました。
+- **墨線**: 富士・雪・遠山・岬・帆船・船・浮きの輪郭を1280×720で約1.5〜2.5pxに揃え、稜線は太さのあるopen ribbonで引き直しました。
+- **r2**: 副題箋を縦書き「湾内夕景」に直し、空の一文字・すやり霞を指定値へ、竿を墨 `#1e1f26` のぼかしなし先細り線（見た目4→1.5px、outline hullなし）へ変更しました。竿の一本線は北斎『千絵の海』の釣り版画に倣っています。
+  - Minneapolis Institute of Art, “Line-fishing in the Miyato River” / One Thousand Pictures of the Ocean: https://collections.artsmia.org/art/62727/line-fishing-in-the-miyato-river-katsushika-hokusai
 
 ## 書体
 
@@ -160,10 +162,10 @@ AI Games Reporter 技術記事 vol.3「『できました』を証拠で確か�
 
 最新harnessのfight 120フレーム（SwiftShader上の相対値）:
 
-- draw calls: 92 / budget < 120
-- triangles: 48,880 / budget < 300k
+- draw calls: 81 / budget < 120
+- triangles: 48,576 / budget < 300k
 - programs: 13
-- renderer frame time: 約28ms（SwiftShader、CPU rasterizerの相対値）
+- renderer frame time: 20.87ms（SwiftShader、CPU rasterizerの相対値）
 
 出典: Utsubo 100 three.js tips、Discover three.js tips、MDN WebGL best practices、three.js manual optimize/tips（`knowledge/visual/threejs-performance.md` にURL一覧）。
 

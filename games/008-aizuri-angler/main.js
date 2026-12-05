@@ -46,7 +46,6 @@ const pigment = {
   asagi: createBokashiMaterial({ pigment: 'asagi', dark: 'ai', strength: 0.62, noiseAmp: 0.1 }),
   paper: createBokashiMaterial({ pigment: 'paper', dark: 'asagi', strength: 0.45, noiseAmp: 0.08 }),
   beni: createBokashiMaterial({ pigment: 'beni', dark: 'sumi', strength: 0.48, noiseAmp: 0.06 }),
-  ochre: createBokashiMaterial({ pigment: 'ochre', dark: 'deep', strength: 0.48, noiseAmp: 0.09 }),
   sumi: createBokashiMaterial({ pigment: 'sumi', dark: 'sumi', strength: 0.28, noiseAmp: 0.04 }),
 };
 const flatInk = new THREE.MeshBasicMaterial({ color: hex('sumi'), side: THREE.DoubleSide });
@@ -435,14 +434,14 @@ nightMarks.visible = false; scene.add(nightMarks);
 // --- player's boat bow, bamboo rod, line, float ---
 const boat = new THREE.Group();
 const boatWood = createBokashiMaterial({
-  pigment: mixPalette('ochre', 'sumi', 0.28),
-  dark: mixPalette('ochre', 'deep', 0.58),
+  pigment: 'asagi',
+  dark: 'ai',
   center: [0, 0, 1.0], lightScreen: [0.05, 0.9], strength: 0.82, noiseAmp: 0.10,
 });
-const rimMat = new THREE.MeshBasicMaterial({ color: mixPalette('ochre', 'sumi', 0.34), side: THREE.DoubleSide });
-const lanternMat = createBokashiMaterial({ pigment: mixPalette('ochre', 'paper', 0.14), dark: 'ochre', center: [-1, 0, 0], strength: 0.48, noiseAmp: 0.055 });
-const lanternDayColor = mixPalette('ochre', 'paper', 0.14);
-const lanternDuskColor = hex('ochre');
+const rimMat = new THREE.MeshBasicMaterial({ color: hex('paper'), side: THREE.DoubleSide });
+const lanternMat = createBokashiMaterial({ pigment: 'paper', dark: 'asagi', center: [-1, 0, 0], strength: 0.42, noiseAmp: 0.055 });
+const lanternDayColor = hex('paper');
+const lanternDuskColor = mixPalette('paper', 'asagi', 0.34);
 {
   // A small wasen bow: broad at the cropped near edge, narrowing to a blunt bow.
   // The flatter end and heavy gunwale keep it from reading as a triangular sail or tent.
@@ -489,7 +488,7 @@ const lanternDuskColor = hex('ochre');
     hoop.rotation.x = Math.PI / 2; hoop.position.set(0.98, 0.58 + yy, -0.86); boat.add(hoop);
   }
 
-  // Ochre paper lantern: a flat pigment shape with ink ribs, never a glowing light source.
+  // Paper lantern: a flat pigment shape with ink ribs and a sumi cap, never a glowing light source.
   const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 8), lanternMat);
   lamp.scale.y = 1.24; lamp.position.set(-1.10, 0.82, -0.68); add(lamp, boat, 1.9);
   for (const yy of [-0.20, 0.0, 0.20]) {
@@ -506,14 +505,11 @@ rodPivot.position.set(2.05, 0.62, 3.55);
 rodPivot.rotation.set(-0.78, 0, -0.34);
 scene.add(rodPivot);
 {
-  let y = 0;
-  for (let i = 0; i < 6; i++) {
-    const len = [1.35, 1.25, 1.15, 1.05, 0.95, 0.85][i];
-    const rad = 0.075 - i * 0.008;
-    const seg = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.74, rad, len, 7), pigment.ochre);
-    seg.position.y = y + len / 2; add(seg, rodPivot, i < 2 ? 1.9 : 1.6);
-    y += len * 0.92;
-  }
+  // One flat ink stroke, tapering from a 4 px-looking butt to a 1.5 px-looking tip.
+  const rodLen = 6.35;
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.020, rodLen, 8), flatInk);
+  rod.position.y = rodLen / 2;
+  rodPivot.add(rod);
 }
 const rodTip = new THREE.Object3D(); rodTip.position.y = 6.55; rodPivot.add(rodTip);
 
@@ -617,18 +613,53 @@ hookedShadow.tailMat.opacity = 0.5;
 // ripple rings and splash flecks: thin paper marks, never sparkle particles
 // Core distance z+ means "out into the bay"; the print camera looks toward world -z.
 const seaZ = z => 1.2 - z;
+function brokenRippleGeometry() {
+  // Two printed hairlines: an outer 1.2 px-looking ring and an inner 0.8 px-looking one.
+  // Three equal arcs cover 75% of each circle; the remaining 25% is open paper.
+  const rings = [{ radius: 1.0, width: 0.034, seg: 22 }, { radius: 0.68, width: 0.022, seg: 18 }];
+  const pos = [], idx = [];
+  const arcs = 3, gapRatio = 0.25;
+  const gapTotal = Math.PI * 2 * gapRatio;
+  const arcSpan = (Math.PI * 2 - gapTotal) / arcs;
+  const gapSpan = gapTotal / arcs;
+  let base = 0;
+  for (const ring of rings) {
+    for (let a = 0; a < arcs; a++) {
+      const start = -Math.PI / 2 + a * (arcSpan + gapSpan);
+      for (let j = 0; j <= ring.seg; j++) {
+        const ang = start + arcSpan * (j / ring.seg);
+        const co = Math.cos(ang), si = Math.sin(ang);
+        const ro = ring.radius + ring.width * 0.5, ri = ring.radius - ring.width * 0.5;
+        pos.push(co * ro, si * ro, 0, co * ri, si * ri, 0);
+      }
+      for (let j = 0; j < ring.seg; j++) {
+        const q = base + j * 2;
+        idx.push(q, q + 1, q + 2, q + 2, q + 1, q + 3);
+      }
+      base += (ring.seg + 1) * 2;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+const rippleGeometry = brokenRippleGeometry();
 const ripples = [];
 for (let i = 0; i < 14; i++) {
   const mat = new THREE.MeshBasicMaterial({ color: hex('paper'), transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false });
-  const r = new THREE.Mesh(new THREE.RingGeometry(1.42, 1.62, 48), mat);
+  const r = new THREE.Mesh(rippleGeometry, mat);
   r.rotation.x = -Math.PI / 2; r.visible = false; r.renderOrder = 3; scene.add(r);
-  ripples.push({ mesh: r, age: 0, dur: 1, size: 1 });
+  ripples.push({ mesh: r, age: 0, dur: 1.2, size: 1 });
 }
 let rippleCursor = 0;
 function spawnRipple(x, z, strong = 1) {
   const r = ripples[rippleCursor++ % ripples.length];
-  r.age = 0; r.dur = 1.45 + strong * 0.65; r.size = strong;
-  r.mesh.position.set(x, 0.24, seaZ(z)); r.mesh.visible = true;
+  r.age = 0; r.dur = 1.2; r.size = 1;
+  r.mesh.position.set(x, 0.24, seaZ(z));
+  r.mesh.scale.setScalar(1);
+  r.mesh.material.opacity = 0.7;
+  r.mesh.visible = true;
 }
 const flecks = [];
 for (let i = 0; i < 22; i++) {
@@ -790,7 +821,7 @@ function handleEvents(events) {
       case 'lineBreak': audio.snap(); cameraNudge = 0.8; break;
       case 'barashi': audio.nibble(); break;
       case 'caught':
-        hitstop = 0.12; showCatchCard(e); spawnSplashFlecks(game.float.x, Math.max(5, game.float.z - 3), 1.8); spawnRipple(game.float.x, Math.max(5, game.float.z - 3), 1.8);
+        hitstop = 0.12; showCatchCard(e); spawnSplashFlecks(game.float.x, Math.max(5, game.float.z - 3), 1.8);
         audio.splash(1.5); audio.koto(!!e.rare); break;
       case 'result': renderResult(); break;
     }
@@ -914,9 +945,9 @@ function updateWorld(dt) {
     r.age += dt;
     const t = r.age / r.dur;
     if (t >= 1) { r.mesh.visible = false; r.mesh.material.opacity = 0; continue; }
-    const sc = (0.72 + t * 3.35) * r.size;
+    const sc = (1.0 + t * 0.6) * r.size;
     r.mesh.scale.setScalar(sc);
-    r.mesh.material.opacity = Math.pow(1 - t, 0.72) * 0.95;
+    r.mesh.material.opacity = (1 - t) * 0.7;
   }
   for (const f of flecks) {
     if (!f.m.visible) continue;

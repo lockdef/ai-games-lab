@@ -10,7 +10,6 @@ export const PALETTE = {
   asagi: '#8fb3c9',     // 浅葱・薄藍
   paper: '#efe6d2',     // 胡粉・生成り
   beni: '#b8322a',      // 紅（唯一の暖色）
-  ochre: '#c8a464',     // 黄土（ごく少量）
 };
 export const hex = n => new THREE.Color(PALETTE[n]);
 
@@ -319,7 +318,7 @@ void main() {
   float ys = skyCoord(vUv.y);
   float rag = (noise(vec2(vUv.x * 6.0 + uTime * 0.012, ys * 8.0)) - 0.5) * 0.075;
   float paleWash = smoothstep(0.08 + rag, 0.70 + rag, ys);
-  float topBand = smoothstep(0.775 + rag * 0.52, 0.905 + rag * 0.52, ys);
+  float topBand = smoothstep(0.70 + rag * 0.9, 0.86 + rag * 0.9, ys);
   vec3 paperS = toSrgb(uPaper), aiS = toSrgb(uAi), asagiS = toSrgb(uAsagi), deepS = toSrgb(uDeep), beniS = toSrgb(uBeni);
   vec3 washS = mix(asagiS, aiS, 0.38);
   vec3 colS = mix(paperS, washS, paleWash * 0.58);
@@ -327,21 +326,23 @@ void main() {
 
   // Suyari-gasumi: two thin blue haze bands and one paper reserve crossing behind
   // the mountain and headlands. They are broken like separately printed cloud blocks.
-  float kasumiLow = cloudBand(0.335, 0.013, 0.017, 1.0) * 0.72;
-  float kasumiPaper = cloudBand(0.485, 0.010, 0.015, 2.0) * 0.66;
-  float kasumiHigh = cloudBand(0.635, 0.012, 0.017, 3.0) * 0.56;
+  float kasumiLow = cloudBand(0.335, 0.013, 0.005, 1.0) * 0.72;
+  float kasumiPaper = cloudBand(0.485, 0.010, 0.005, 2.0) * 0.9;
+  float kasumiHigh = cloudBand(0.635, 0.012, 0.005, 3.0) * 0.56;
   colS = mix(colS, asagiS, clamp(kasumiLow + kasumiHigh, 0.0, 0.76) * (1.0 - uNight * 0.72));
   colS = mix(colS, paperS, kasumiPaper * (1.0 - uNight * 0.68));
 
   // At yūmazume a single beni fukiage band rises from the horizon. Blue is first lifted
   // back toward paper inside the band, keeping the edges red/paper rather than purple.
-  float bandCenter = 0.155 + uDusk * 0.030;
-  float redD = ys - bandCenter - rag * 0.11;
-  float redBand = (redD >= 0.0 ? exp(-pow(redD / 0.145, 2.0)) : exp(-pow(redD / 0.040, 2.0))) * uDusk;
+  float bandCenter = 0.305 + uDusk * 0.030;
+  float redD = ys - bandCenter - rag * 0.6;
+  float upperFalloff = 0.02 + 0.065 * uDusk;
+  float redStrength = 0.95 * clamp(uDusk / 0.15, 0.0, 1.0);
+  float redBand = (redD >= 0.0 ? exp(-pow(redD / upperFalloff, 2.0)) : exp(-pow(redD / 0.040, 2.0))) * redStrength;
   redBand *= smoothstep(0.025, 0.10, ys);
   redBand = clamp(redBand, 0.0, 1.0);
-  colS = mix(colS, paperS, redBand * 0.42);
-  colS = mix(colS, beniS, redBand * 0.92 * (1.0 - uNight * 0.45));
+  colS = mix(colS, paperS, redBand * 0.20);
+  colS = mix(colS, beniS, redBand * (1.0 - uNight * 0.45));
 
   vec3 nightS = toSrgb(uDeep * 0.58);
   colS = mix(colS, nightS, uNight * smoothstep(0.12, 0.42, ys) * 0.92);
