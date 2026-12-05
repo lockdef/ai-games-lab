@@ -1,0 +1,1455 @@
+{
+  "runId": "run-2026-12-05T05-52-39-674Z",
+  "created": "2026-12-05T05:53:14.458Z",
+  "captures": [
+    {
+      "mode": "desktop",
+      "state": "title",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 122,
+          "luminanceStdDev": 39.32
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "title",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0,
+          "power": 0,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": true
+        }
+      },
+      "image": "desktop-title.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 122,
+        "luminanceStdDev": 39.32
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "cast-aim",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 119,
+          "luminanceStdDev": 39.28
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 7,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "aim",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": true,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-cast-aim.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 119,
+        "luminanceStdDev": 39.28
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "waiting",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 120,
+          "luminanceStdDev": 39.39
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 5,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "waiting",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": [
+            {
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.89,
+              "sc": 1.13
+            }
+          ]
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-waiting.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 120,
+        "luminanceStdDev": 39.39
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "nibble",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 120,
+          "luminanceStdDev": 39.39
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 5,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "waiting",
+          "time": "16:30",
+          "minutes": 990.04,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": [
+            {
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.89,
+              "sc": 1.13
+            },
+            {
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.87,
+              "sc": 0.5
+            }
+          ]
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-nibble.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 120,
+        "luminanceStdDev": 39.39
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "bite",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 131,
+          "luminanceStdDev": 39.56
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "bite",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": "mebaru",
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": [
+            {
+              "age": 0.32,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.85,
+              "sc": 1.33
+            },
+            {
+              "age": 0.32,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.86,
+              "sc": 1.79
+            }
+          ]
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": true,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-bite.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 131,
+        "luminanceStdDev": 39.56
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "fight",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9998,
+          "distinctColors": 121,
+          "luminanceStdDev": 39.4
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 10,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "fight",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": 0.58,
+          "line": 19,
+          "stamina": 48,
+          "fish": "kurodai",
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": [
+            {
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.89,
+              "sc": 1.13
+            }
+          ]
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": true,
+          "powerVisible": false,
+          "cueVisible": true,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-fight.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9998,
+        "distinctColors": 121,
+        "luminanceStdDev": 39.4
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "linebreak",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 127,
+          "luminanceStdDev": 39.4
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "notice",
+          "time": "16:30",
+          "minutes": 990.04,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": 0.98,
+          "line": 23.95,
+          "stamina": 77.94,
+          "fish": "kurodai",
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 1,
+          "bara": 0,
+          "noticeReason": "糸切れ",
+          "muted": false,
+          "quality": "high",
+          "ripples": [
+            {
+              "age": 0.25,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.87,
+              "sc": 1.22
+            }
+          ]
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-linebreak.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 127,
+        "luminanceStdDev": 39.4
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "caught",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9997,
+          "distinctColors": 122,
+          "luminanceStdDev": 39.71
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 9,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "caught",
+          "time": "16:30",
+          "minutes": 990.04,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 1,
+          "points": 91,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": [
+            {
+              "age": 0.27,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.86,
+              "sc": 1.25
+            },
+            {
+              "age": 0.27,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -19.75,
+              "o": 0.88,
+              "sc": 1.91
+            }
+          ]
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": true,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-caught.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9997,
+        "distinctColors": 122,
+        "luminanceStdDev": 39.71
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "dusk",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 137,
+          "luminanceStdDev": 38.59
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "waiting",
+          "time": "17:50",
+          "minutes": 1070,
+          "dusk": true,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": true,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-dusk.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 137,
+        "luminanceStdDev": 38.59
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "result",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 100,
+          "luminanceStdDev": 27.66
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 20,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "result",
+          "time": "19:00",
+          "minutes": 1140,
+          "dusk": false,
+          "aim": 0,
+          "power": 0,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 3,
+          "points": 450,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": true,
+          "resultRows": 3,
+          "gyotaku": true,
+          "best": "450点",
+          "titleVisible": false
+        }
+      },
+      "image": "desktop-result.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 100,
+        "luminanceStdDev": 27.66
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "title",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 1,
+          "distinctColors": 111,
+          "luminanceStdDev": 42.23
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "title",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0,
+          "power": 0,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": true
+        }
+      },
+      "image": "mobile-title.jpg",
+      "pixelMetrics": {
+        "diffFraction": 1,
+        "distinctColors": 111,
+        "luminanceStdDev": 42.23
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "cast-aim",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 1,
+          "distinctColors": 110,
+          "luminanceStdDev": 42.26
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 10,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "aim",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": true,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-cast-aim.jpg",
+      "pixelMetrics": {
+        "diffFraction": 1,
+        "distinctColors": 110,
+        "luminanceStdDev": 42.26
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "waiting",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 1,
+          "distinctColors": 117,
+          "luminanceStdDev": 42.74
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 8,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "waiting",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": [
+            {
+              "age": 0.23,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.88,
+              "sc": 1.19
+            }
+          ]
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-waiting.jpg",
+      "pixelMetrics": {
+        "diffFraction": 1,
+        "distinctColors": 117,
+        "luminanceStdDev": 42.74
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "nibble",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9996,
+          "distinctColors": 121,
+          "luminanceStdDev": 42.6
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 8,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "waiting",
+          "time": "16:30",
+          "minutes": 990.04,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": [
+            {
+              "age": 0.25,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.87,
+              "sc": 1.22
+            },
+            {
+              "age": 0.25,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.85,
+              "sc": 0.54
+            }
+          ]
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-nibble.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9996,
+        "distinctColors": 121,
+        "luminanceStdDev": 42.6
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "bite",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9999,
+          "distinctColors": 116,
+          "luminanceStdDev": 42.72
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 9,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "bite",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": "mebaru",
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": [
+            {
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.89,
+              "sc": 1.13
+            },
+            {
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.89,
+              "sc": 1.54
+            }
+          ]
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": true,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-bite.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9999,
+        "distinctColors": 116,
+        "luminanceStdDev": 42.72
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "fight",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9997,
+          "distinctColors": 117,
+          "luminanceStdDev": 42.63
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "fight",
+          "time": "16:30",
+          "minutes": 990,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": 0.58,
+          "line": 19,
+          "stamina": 48,
+          "fish": "kurodai",
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": [
+            {
+              "age": 0.22,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.88,
+              "sc": 1.16
+            }
+          ]
+        },
+        "extra": {
+          "notice": "空アワセ",
+          "duskVisible": false,
+          "tensionVisible": true,
+          "powerVisible": false,
+          "cueVisible": true,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-fight.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9997,
+        "distinctColors": 117,
+        "luminanceStdDev": 42.63
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "linebreak",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 1,
+          "distinctColors": 114,
+          "luminanceStdDev": 42.42
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 9,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "notice",
+          "time": "16:30",
+          "minutes": 990.04,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": 0.98,
+          "line": 23.95,
+          "stamina": 77.94,
+          "fish": "kurodai",
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 1,
+          "bara": 0,
+          "noticeReason": "糸切れ",
+          "muted": false,
+          "quality": "low",
+          "ripples": [
+            {
+              "age": 0.17,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.9,
+              "sc": 1.08
+            }
+          ]
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-linebreak.jpg",
+      "pixelMetrics": {
+        "diffFraction": 1,
+        "distinctColors": 114,
+        "luminanceStdDev": 42.42
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "caught",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9993,
+          "distinctColors": 123,
+          "luminanceStdDev": 43.56
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 12,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "caught",
+          "time": "16:30",
+          "minutes": 990.04,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 1,
+          "points": 91,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": [
+            {
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.89,
+              "sc": 1.13
+            },
+            {
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -19.75,
+              "o": 0.9,
+              "sc": 1.76
+            }
+          ]
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": true,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-caught.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9993,
+        "distinctColors": 123,
+        "luminanceStdDev": 43.56
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "dusk",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 1,
+          "distinctColors": 117,
+          "luminanceStdDev": 41.84
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 9,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "waiting",
+          "time": "17:50",
+          "minutes": 1070,
+          "dusk": true,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": true,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-dusk.jpg",
+      "pixelMetrics": {
+        "diffFraction": 1,
+        "distinctColors": 117,
+        "luminanceStdDev": 41.84
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "result",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 1,
+          "distinctColors": 88,
+          "luminanceStdDev": 35.84
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 20,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "result",
+          "time": "19:00",
+          "minutes": 1140,
+          "dusk": false,
+          "aim": 0,
+          "power": 0,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 3,
+          "points": 450,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": true,
+          "resultRows": 3,
+          "gyotaku": true,
+          "best": "450点",
+          "titleVisible": false
+        }
+      },
+      "image": "mobile-result.jpg",
+      "pixelMetrics": {
+        "diffFraction": 1,
+        "distinctColors": 88,
+        "luminanceStdDev": 35.84
+      }
+    }
+  ],
+  "perf": {
+    "calls": 92,
+    "triangles": 48880,
+    "programs": 13,
+    "frameMs": 41.6,
+    "budget": {
+      "calls": 120,
+      "triangles": 300000
+    },
+    "ok": true
+  },
+  "errors": [],
+  "input": {
+    "desktop": {
+      "startPhase": "title",
+      "afterStart": "aim",
+      "aim": -0.242,
+      "afterCast": "cast",
+      "muted": true,
+      "ok": true
+    },
+    "mobile": {
+      "afterStart": "aim",
+      "actionRect": {
+        "x": 330,
+        "y": 794,
+        "w": 88,
+        "h": 76
+      },
+      "afterCast": "waiting",
+      "ok": true
+    }
+  }
+}

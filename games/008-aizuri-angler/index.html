@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>藍摺り夕釣り AIZURI ANGLER</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "../../shared/vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="c" aria-label="藍摺絵の海湾"></canvas>
+
+<div id="hud" class="hidden" aria-live="polite">
+  <div class="cartouche hud-time"><span>時刻</span><b id="time">16:30</b></div>
+  <div class="cartouche hud-count"><span>釣果</span><b id="countFish">0尾</b></div>
+  <div id="duskTag" class="cartouche hud-dusk hidden">時合</div>
+  <button id="muteBtn" class="cartouche hud-sound" type="button" aria-label="音の切り替え">音</button>
+  <div id="powerBox" class="paper-strip power hidden">
+    <span>力</span><div class="strip-track"><i id="powerFill"></i></div>
+  </div>
+  <div id="tensionBox" class="paper-strip tension hidden">
+    <div class="zoneNames"><span>ゆるみ</span><span>適正</span><span>危険</span></div>
+    <div class="strip-track zones">
+      <i class="z1"></i><i class="z2"></i><i class="z3"></i><b id="needle"></b>
+    </div>
+    <div id="fightMsg" class="fight-msg">巻け！</div>
+  </div>
+  <div id="cue" class="cue hidden">アタリ！</div>
+  <div id="notice" class="notice hidden">空アワセ</div>
+  <div id="aimHelp" class="aim-help hidden">A/Dで向き SPACE長押しで投げる</div>
+</div>
+
+<section id="titleScreen" class="screen title-screen">
+  <div class="daisen">
+    <h1>藍摺り夕釣り</h1>
+    <p>AIZURI ANGLER</p>
+  </div>
+  <div class="hanko title-seal">夕<br>釣</div>
+  <div class="fukudai">湾内<br>夕景</div>
+  <div class="title-menu">
+    <p class="catchcopy"><span class="yuu">夕</span>マヅメ、大物の気配。</p>
+    <div class="title-buttons">
+      <button id="startBtn" class="inkbtn" type="button">はじめる</button>
+      <button id="howBtn" class="inkbtn secondary" type="button">あそびかた</button>
+    </div>
+    <p class="smallnote">16:30 → 19:00　一夜の釣り</p>
+  </div>
+</section>
+
+<section id="howScreen" class="screen hidden">
+  <div class="paper-card howto">
+    <h2>あそびかた</h2>
+    <table>
+      <tr><th>A / D・← / →</th><td>竿の向き、やり取り中は竿を立てる向き</td></tr>
+      <tr><th>SPACE長押し</th><td>力をためて投げる</td></tr>
+      <tr><th>SPACE・タップ</th><td>アタリにアワセ、やり取り中は押している間だけ巻く</td></tr>
+      <tr><th>M</th><td>音の切り替え</td></tr>
+    </table>
+    <p>ちょんちょんはまだアタリではありません。ウキが消し込んだらアワセ。糸の張りすぎは糸切れ、ゆるめすぎはバラシ。大物は時合に近づきます。</p>
+    <button id="closeHow" class="inkbtn" type="button">もどる</button>
+  </div>
+</section>
+
+<section id="catchCard" class="catch-card hidden" aria-live="polite">
+  <div class="paper-card catch-inner">
+    <div id="catchCall" class="brush">釣り上げ</div>
+    <h2 id="catchName">アジ</h2>
+    <div id="catchSize" class="size">26.4cm</div>
+    <p id="catchFlavor">群れで回る、夕餉の魚。</p>
+    <div class="hanko catch-seal">藍<br>印</div>
+  </div>
+</section>
+
+<section id="resultScreen" class="screen hidden">
+  <div class="paper-card result-card">
+    <div class="result-head">
+      <div>
+        <h2>本日の釣果</h2>
+        <p id="rankLine" class="rank">見習い</p>
+      </div>
+      <div class="hanko result-seal">釣<br>果</div>
+    </div>
+    <div class="result-body">
+      <div class="result-list-wrap">
+        <ol id="catchList" class="catch-list"></ol>
+        <p id="noFish" class="nofish hidden">ボウズ</p>
+      </div>
+      <div id="gyotaku" class="gyotaku" aria-label="最も大きな魚の魚拓"></div>
+    </div>
+    <div class="result-stats">
+      <div><span>点数</span><b id="points">0点</b></div>
+      <div><span>尾数</span><b id="fishTotal">0尾</b></div>
+      <div><span>最大</span><b id="biggest">−</b></div>
+      <div><span>最高</span><b id="bestScore">0点</b></div>
+    </div>
+    <p id="tsunuke" class="tsunuke hidden">ツ抜け</p>
+    <button id="againBtn" class="inkbtn" type="button">もう一度</button>
+  </div>
+</section>
+
+<div id="touch" aria-hidden="true">
+  <div class="touch-left">
+    <button id="touchLeft" type="button">左</button>
+    <button id="touchRight" type="button">右</button>
+  </div>
+  <button id="touchAction" type="button">押</button>
+</div>
+
+<div id="err" class="hidden"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

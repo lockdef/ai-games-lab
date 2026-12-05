@@ -13,6 +13,7 @@
 5. [ミルフィのバズさんぽ](games/005-buzz-stroll/) — 人型アバター Milfy（©有坂みと、VRM・tailnet内配信のみ）が主役の三人称3D。Talos-II 前哨で ◆いいねを集めて UPLINK 投稿、炎上くんは上から踏める。桜井スキル（リスクと報酬・あと○）＋終末地風の工業ヤード／セル調。記事 vol.2 ② の platformer / camera 手順書も継続
 6. [ハロー・タクティクス](games/006-halo-tactics/) — 同じく Milfy（©有坂みと、モデルは非同梱）主役。学園都市の交差点で遮蔽と JUST GUARD、時間回復する Cost で EX を撃つカバーシューター。ブルーアーカイブ調のハイキーな街とUIの画風研究（非公式、商標・公式アセットなし）
 7. [ミルフィ・スカイカービング](games/007-sky-carve/) — Milfy（©有坂みと、モデルは非同梱）がホバーボードで崖上のサーキットを3周するタイムアタック。ドリフトでためて離してブースト。PBR（Poly Haven CC0 を Krita＋kritapilot で加工、KTX2）× HDRI × N8AO/Bloom/AgX のハイフィデリティな世界に MToon キャラ（原神型）。M2 Max で画質ティアを実測
+8. [藍摺り夕釣り](games/008-aizuri-angler/) — 夕暮れの湾で小舟から釣る3D釣りゲーム（約3分）。アタリとちょんちょんを見分けてアワセ、テンションを保って取り込む。大物は夕マヅメ（時合）だけ。藍摺絵（ベロ藍の浮世絵）を一文字ぼかし・墨線・和紙・見当ずれで再現。技術記事 vol.3 の検証ハーネス（brief の各行を証拠で built/missing/broken/未確認 判定、`qa/handoff.md`）を同梱
 
 GitHub Pages でのプレイURL:
 

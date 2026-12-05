@@ -6,7 +6,8 @@
 | 手法 | 使う場面 | 使用ゲーム | 主な出典 |
 |---|---|---|---|
 | [ゲームSFXの設計・ミックスと Web Audio の実装手順](game-sfx-mix-and-web-audio.md) | 効果音の選び方、バリエーション、バス、ダック、ブラウザ再生 | 004 DEPOT RESTORE | GameDesignerX, MDN, W3C, Uppsala GAME, JSAM, A Sound Effect, Cotorano, SfxMaker, lumina-sfx SKILL |
-| [Audio Studio MCP でレースの効果音と BGM を作る](audio-studio-mcp-racing-sfx-bgm.md) | ローカル Stable Audio 3 で効果音と BGM を生成→候補から選ぶ→ループ・LUFS 正規化、Web Audio で BGM 切り替えとダック | 007 ミルフィ・スカイカービング（v5） | Stable Audio 3 prompt guide, Audio Studio MCP, GDC Forza audio, SF Rush postmortem |
+| [Audio Studio MCP でレースの効果音と BGM を作る](audio-studio-mcp-racing-sfx-bgm.md) | ローカル Stable Audio 3 で効果音と BGM を生成→候補から選ぶ→ループ・LUFS 正規化、Web Audio で BGM 切り替えとダック | 007 ミルフィ・スカイカービング（v5）、008 藍摺り夕釣り（釣りの段ごとの音、巻き／ドラグを張りでクロスフェード、箏と尺八の BGM） | Stable Audio 3 prompt guide, Audio Studio MCP, GDC Forza audio, SF Rush postmortem, Outta This World Audio, Cotorano, CSAF Slackwater, evertrove Driftstrike |
+| [Audio Studio が使えない日の代替（既存生成音の再利用＋Web Audio 合成）](offline-fallback-reuse-and-synthesis.md) | Mac がオフラインの日: 過去の Audio Studio 生成ループを流用し、残りは手順に沿って合成（水しぶき、リール、拍子木、Karplus–Strong の琴） | 008 藍摺り夕釣り（午前の暫定版。午後に Audio Studio で差し替え） | MDN, Varun Godham, deepwiki otel-sonifier, game-sfx-mix-and-web-audio.md |
 
 ## このリポジトリでの道具
 

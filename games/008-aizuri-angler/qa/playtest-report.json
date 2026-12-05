@@ -1,0 +1,288 @@
+{
+  "competent": [
+    {
+      "seed": 1,
+      "count": 9,
+      "points": 1122,
+      "rare": 0,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 2,
+      "count": 7,
+      "points": 1102,
+      "rare": 1,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 3,
+      "count": 8,
+      "points": 1236,
+      "rare": 1,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 4,
+      "count": 8,
+      "points": 1057,
+      "rare": 1,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 5,
+      "count": 8,
+      "points": 894,
+      "rare": 0,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 6,
+      "count": 7,
+      "points": 624,
+      "rare": 0,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 7,
+      "count": 7,
+      "points": 1032,
+      "rare": 1,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 8,
+      "count": 11,
+      "points": 1113,
+      "rare": 1,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 9,
+      "count": 8,
+      "points": 890,
+      "rare": 0,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 10,
+      "count": 7,
+      "points": 888,
+      "rare": 1,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 11,
+      "count": 10,
+      "points": 902,
+      "rare": 0,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 12,
+      "count": 8,
+      "points": 757,
+      "rare": 0,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 13,
+      "count": 8,
+      "points": 759,
+      "rare": 0,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 14,
+      "count": 8,
+      "points": 1207,
+      "rare": 2,
+      "empty": 0,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    }
+  ],
+  "random": [
+    {
+      "seed": 21,
+      "count": 0,
+      "empty": 66,
+      "bait": 0
+    },
+    {
+      "seed": 22,
+      "count": 0,
+      "empty": 66,
+      "bait": 0
+    },
+    {
+      "seed": 23,
+      "count": 0,
+      "empty": 67,
+      "bait": 0
+    },
+    {
+      "seed": 24,
+      "count": 0,
+      "empty": 68,
+      "bait": 0
+    },
+    {
+      "seed": 25,
+      "count": 0,
+      "empty": 62,
+      "bait": 0
+    },
+    {
+      "seed": 26,
+      "count": 0,
+      "empty": 69,
+      "bait": 0
+    },
+    {
+      "seed": 27,
+      "count": 0,
+      "empty": 66,
+      "bait": 0
+    },
+    {
+      "seed": 28,
+      "count": 1,
+      "empty": 60,
+      "bait": 0
+    },
+    {
+      "seed": 29,
+      "count": 0,
+      "empty": 67,
+      "bait": 0
+    },
+    {
+      "seed": 30,
+      "count": 0,
+      "empty": 67,
+      "bait": 0
+    },
+    {
+      "seed": 31,
+      "count": 0,
+      "empty": 64,
+      "bait": 0
+    },
+    {
+      "seed": 32,
+      "count": 0,
+      "empty": 65,
+      "bait": 0
+    },
+    {
+      "seed": 33,
+      "count": 0,
+      "empty": 67,
+      "bait": 0
+    },
+    {
+      "seed": 34,
+      "count": 0,
+      "empty": 65,
+      "bait": 0
+    }
+  ],
+  "dipStrike": [
+    {
+      "seed": 51,
+      "count": 0,
+      "empty": 33,
+      "bait": 0
+    },
+    {
+      "seed": 52,
+      "count": 0,
+      "empty": 32,
+      "bait": 0
+    },
+    {
+      "seed": 53,
+      "count": 0,
+      "empty": 26,
+      "bait": 0
+    },
+    {
+      "seed": 54,
+      "count": 0,
+      "empty": 29,
+      "bait": 0
+    },
+    {
+      "seed": 55,
+      "count": 0,
+      "empty": 30,
+      "bait": 0
+    },
+    {
+      "seed": 56,
+      "count": 0,
+      "empty": 28,
+      "bait": 0
+    },
+    {
+      "seed": 57,
+      "count": 0,
+      "empty": 29,
+      "bait": 0
+    },
+    {
+      "seed": 58,
+      "count": 0,
+      "empty": 32,
+      "bait": 0
+    }
+  ],
+  "summary": {
+    "compAvg": 8.142857142857142,
+    "compRareSeeds": 7,
+    "rndAvg": 0.07142857142857142,
+    "dipEmptyAvg": 29.875,
+    "rareOutside": 0,
+    "rareInside": 8
+  }
+}

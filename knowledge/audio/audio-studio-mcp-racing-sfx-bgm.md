@@ -42,3 +42,27 @@
 - Web Audio を直接使う（ヘルパーなし）。Vorbis の `.ogg` が使えれば ogg、なければ AAC の `.m4a`（合計 3.6MB）。
 - BGM バス < 海 < 風・ホバー < ドリフト < リング・火花 < ブースト・壁 < ラップ・ゴール。BGM は −16 LUFS の素材を約 −8dB で鳴らす。ゴールのファンファーレ中はレース BGM を 0.35 倍に下げ、リザルトでタイトル BGM へフェード。
 - browser-check で全ファイルの 200 と、ブラウザでのデコード（長さ）を確認する。
+
+## 008 藍摺り夕釣り（釣り）で同じ手順を使った記録（2026-12-05）
+- 1 回の Mac 呼び出しで 12 種 × 3 候補を生成（`ai-games-lab-build/008-audio/jobs1.json`、合計約 70 秒）。flac にして box へ移し、`007-audio/analyze.py` のスペクトログラム・エンベロープで選んだ。トリム・ループのクロスフェード・正規化は box で同じ内容（numpy + pyloudnorm + ffmpeg、`008-audio/process.py`）を行い、Mac の承認回数を減らした。
+- 釣りゲームの音の組み立て（人の書いた解説）:
+  - 段ごとに別の音（投げる→待つ→アタリ→アワセ→やり取り→取り込み／バラシ）。水のベッドはループ、上にワンショット（Outta This World Audio「What sound effects does a fishing game need?」 https://sounds.moneywithjj.net/guides/fishing-game-sound-effects/ ）。
+  - アタリは聞き逃せない短い音で BGM を少し下げる。釣果は明るい短いジングルで、珍しい魚ほど長く（Cotorano Audio「Fishing Game Music」 https://bgm.cotorano.com/blog/fishing-game-music-guide/ ）。
+  - リールの巻きとドラグは別ファイルにして、糸の張りでクロスフェード（CSAF「Slackwater」 https://csaf.itch.io/slackwater-fishing-sound-effects 、evertrove「Driftstrike」 https://evertrovestudio.itch.io/driftstrike 、SFX Engine の解説 https://sfxengine.com/blog/fishing-sound-effect ）。
+- 採用テイク（`games/008-aizuri-angler/sound/`）:
+
+| 音 | 種類 | 長さ | 採用 | プロンプトの要点 |
+|---|---|---|---|---|
+| 着水 | SFX | 0.6s | splash v2 | 紅白の木のウキとオモリが凪の海に落ちる、1 回のポチャン |
+| ちょんちょん | SFX | 0.6s | nibble v1 | 下から小魚につつかれる小さな水音 2 回 |
+| アタリ | SFX | 0.9s | atari v2（ピッチ固定） | ウキが一気に引き込まれる低い「ドボッ」 |
+| アワセ／投げ | SFX | 0.48s | awase v1 | 竹竿を振り上げる風切り（2 発目のない候補） |
+| 糸切れ | SFX | 0.48s | snap v3 の後半 | ナイロン糸が張りで切れる |
+| 巻き（ループ） | SFX | 4.65s | reel v2 | スピニングリールのハンドルを一定で巻くクリック |
+| ドラグ（ループ） | SFX | 4.65s | drag v1 | 魚に糸を出されるドラグ音。張り 0.55 から上げる |
+| UI | SFX | 0.2s | ui v3 | 木の拍子を 1 回 |
+| 海（ループ） | SFX | 12.6s | sea v3 | 小舟の板に寄せる小波 |
+| 釣果 | Instrument | 2.4s | catch v1 | 箏の 3 音上行（陰旋法） |
+| 大物 | Instrument | 5.4s | catch_big v1 | 箏のグリッサンド＋和音、最後に太鼓 1 打 |
+| BGM | Music | 53.2s | bgm v1 | 尺八の旋律＋箏のオスティナート＋三味線、72 BPM、太鼓・シンセなし。16 小節で切り −16 LUFS |
+- 風だけ 007 のループを再利用。BGM は太鼓なしにして、待ちの静けさを残した（Cotorano の「ゆったりしたループを水のベッドの上に」）。
