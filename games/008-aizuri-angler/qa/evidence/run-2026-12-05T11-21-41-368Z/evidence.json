@@ -1,6 +1,6 @@
 {
-  "runId": "run-2026-12-05T05-52-39-674Z",
-  "created": "2026-12-05T05:53:14.458Z",
+  "runId": "run-2026-12-05T11-21-41-368Z",
+  "created": "2026-12-05T11:22:37.806Z",
   "captures": [
     {
       "mode": "desktop",
@@ -10,7 +10,7 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 0.9999,
-          "distinctColors": 122,
+          "distinctColors": 121,
           "luminanceStdDev": 39.32
         },
         "layout": {
@@ -61,7 +61,7 @@
       "image": "desktop-title.jpg",
       "pixelMetrics": {
         "diffFraction": 0.9999,
-        "distinctColors": 122,
+        "distinctColors": 121,
         "luminanceStdDev": 39.32
       }
     },
@@ -136,8 +136,8 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 0.9999,
-          "distinctColors": 120,
-          "luminanceStdDev": 39.39
+          "distinctColors": 122,
+          "luminanceStdDev": 39.45
         },
         "layout": {
           "outside": [],
@@ -170,12 +170,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.89,
-              "sc": 1.13
+              "o": 0.88,
+              "sc": 1.19
             }
           ]
         },
@@ -196,8 +196,8 @@
       "image": "desktop-waiting.jpg",
       "pixelMetrics": {
         "diffFraction": 0.9999,
-        "distinctColors": 120,
-        "luminanceStdDev": 39.39
+        "distinctColors": 122,
+        "luminanceStdDev": 39.45
       }
     },
     {
@@ -207,9 +207,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9999,
+          "diffFraction": 0.9998,
           "distinctColors": 120,
-          "luminanceStdDev": 39.39
+          "luminanceStdDev": 39.45
         },
         "layout": {
           "outside": [],
@@ -242,20 +242,20 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.89,
-              "sc": 1.13
+              "o": 0.88,
+              "sc": 1.19
             },
             {
-              "age": 0.2,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.87,
-              "sc": 0.5
+              "o": 0.86,
+              "sc": 0.53
             }
           ]
         },
@@ -275,9 +275,9 @@
       },
       "image": "desktop-nibble.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9999,
+        "diffFraction": 0.9998,
         "distinctColors": 120,
-        "luminanceStdDev": 39.39
+        "luminanceStdDev": 39.45
       }
     },
     {
@@ -287,9 +287,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9999,
-          "distinctColors": 131,
-          "luminanceStdDev": 39.56
+          "diffFraction": 0.9998,
+          "distinctColors": 127,
+          "luminanceStdDev": 39.66
         },
         "layout": {
           "outside": [],
@@ -322,20 +322,20 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.32,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.85,
-              "sc": 1.33
+              "o": 0.88,
+              "sc": 1.19
             },
             {
-              "age": 0.32,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.86,
-              "sc": 1.79
+              "o": 0.88,
+              "sc": 1.61
             }
           ]
         },
@@ -355,9 +355,9 @@
       },
       "image": "desktop-bite.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9999,
-        "distinctColors": 131,
-        "luminanceStdDev": 39.56
+        "diffFraction": 0.9998,
+        "distinctColors": 127,
+        "luminanceStdDev": 39.66
       }
     },
     {
@@ -367,7 +367,7 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9998,
+          "diffFraction": 0.9997,
           "distinctColors": 121,
           "luminanceStdDev": 39.4
         },
@@ -402,12 +402,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.25,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.89,
-              "sc": 1.13
+              "o": 0.87,
+              "sc": 1.22
             }
           ]
         },
@@ -427,7 +427,7 @@
       },
       "image": "desktop-fight.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9998,
+        "diffFraction": 0.9997,
         "distinctColors": 121,
         "luminanceStdDev": 39.4
       }
@@ -440,8 +440,8 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 0.9999,
-          "distinctColors": 127,
-          "luminanceStdDev": 39.4
+          "distinctColors": 124,
+          "luminanceStdDev": 39.44
         },
         "layout": {
           "outside": [],
@@ -474,12 +474,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.25,
+              "age": 0.32,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.87,
-              "sc": 1.22
+              "o": 0.85,
+              "sc": 1.33
             }
           ]
         },
@@ -500,8 +500,8 @@
       "image": "desktop-linebreak.jpg",
       "pixelMetrics": {
         "diffFraction": 0.9999,
-        "distinctColors": 127,
-        "luminanceStdDev": 39.4
+        "distinctColors": 124,
+        "luminanceStdDev": 39.44
       }
     },
     {
@@ -513,7 +513,7 @@
         "pixels": {
           "diffFraction": 0.9997,
           "distinctColors": 122,
-          "luminanceStdDev": 39.71
+          "luminanceStdDev": 39.73
         },
         "layout": {
           "outside": [],
@@ -546,20 +546,20 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.27,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.86,
-              "sc": 1.25
+              "o": 0.88,
+              "sc": 1.19
             },
             {
-              "age": 0.27,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -19.75,
-              "o": 0.88,
-              "sc": 1.91
+              "o": 0.89,
+              "sc": 1.83
             }
           ]
         },
@@ -581,7 +581,7 @@
       "pixelMetrics": {
         "diffFraction": 0.9997,
         "distinctColors": 122,
-        "luminanceStdDev": 39.71
+        "luminanceStdDev": 39.73
       }
     },
     {
@@ -592,7 +592,7 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 0.9999,
-          "distinctColors": 137,
+          "distinctColors": 138,
           "luminanceStdDev": 38.59
         },
         "layout": {
@@ -643,7 +643,7 @@
       "image": "desktop-dusk.jpg",
       "pixelMetrics": {
         "diffFraction": 0.9999,
-        "distinctColors": 137,
+        "distinctColors": 138,
         "luminanceStdDev": 38.59
       }
     },
@@ -719,7 +719,7 @@
         "pixels": {
           "diffFraction": 1,
           "distinctColors": 111,
-          "luminanceStdDev": 42.23
+          "luminanceStdDev": 42
         },
         "layout": {
           "outside": [],
@@ -770,7 +770,7 @@
       "pixelMetrics": {
         "diffFraction": 1,
         "distinctColors": 111,
-        "luminanceStdDev": 42.23
+        "luminanceStdDev": 42
       }
     },
     {
@@ -781,7 +781,7 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 1,
-          "distinctColors": 110,
+          "distinctColors": 111,
           "luminanceStdDev": 42.26
         },
         "layout": {
@@ -832,7 +832,7 @@
       "image": "mobile-cast-aim.jpg",
       "pixelMetrics": {
         "diffFraction": 1,
-        "distinctColors": 110,
+        "distinctColors": 111,
         "luminanceStdDev": 42.26
       }
     },
@@ -845,7 +845,7 @@
         "pixels": {
           "diffFraction": 1,
           "distinctColors": 117,
-          "luminanceStdDev": 42.74
+          "luminanceStdDev": 42.56
         },
         "layout": {
           "outside": [],
@@ -878,12 +878,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.23,
+              "age": 0.22,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
               "o": 0.88,
-              "sc": 1.19
+              "sc": 1.16
             }
           ]
         },
@@ -905,7 +905,7 @@
       "pixelMetrics": {
         "diffFraction": 1,
         "distinctColors": 117,
-        "luminanceStdDev": 42.74
+        "luminanceStdDev": 42.56
       }
     },
     {
@@ -916,8 +916,8 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 0.9996,
-          "distinctColors": 121,
-          "luminanceStdDev": 42.6
+          "distinctColors": 120,
+          "luminanceStdDev": 42.52
         },
         "layout": {
           "outside": [],
@@ -950,20 +950,20 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.25,
+              "age": 0.2,
+              "x": 1.2,
+              "y": 0.24,
+              "z": -22.75,
+              "o": 0.89,
+              "sc": 1.13
+            },
+            {
+              "age": 0.2,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
               "o": 0.87,
-              "sc": 1.22
-            },
-            {
-              "age": 0.25,
-              "x": 1.2,
-              "y": 0.24,
-              "z": -22.75,
-              "o": 0.85,
-              "sc": 0.54
+              "sc": 0.5
             }
           ]
         },
@@ -984,8 +984,8 @@
       "image": "mobile-nibble.jpg",
       "pixelMetrics": {
         "diffFraction": 0.9996,
-        "distinctColors": 121,
-        "luminanceStdDev": 42.6
+        "distinctColors": 120,
+        "luminanceStdDev": 42.52
       }
     },
     {
@@ -996,8 +996,8 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 0.9999,
-          "distinctColors": 116,
-          "luminanceStdDev": 42.72
+          "distinctColors": 115,
+          "luminanceStdDev": 42.77
         },
         "layout": {
           "outside": [],
@@ -1030,20 +1030,20 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.13,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.89,
-              "sc": 1.13
+              "o": 0.91,
+              "sc": 1.02
             },
             {
-              "age": 0.2,
+              "age": 0.13,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.89,
-              "sc": 1.54
+              "o": 0.91,
+              "sc": 1.4
             }
           ]
         },
@@ -1064,8 +1064,8 @@
       "image": "mobile-bite.jpg",
       "pixelMetrics": {
         "diffFraction": 0.9999,
-        "distinctColors": 116,
-        "luminanceStdDev": 42.72
+        "distinctColors": 115,
+        "luminanceStdDev": 42.77
       }
     },
     {
@@ -1075,9 +1075,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9997,
-          "distinctColors": 117,
-          "luminanceStdDev": 42.63
+          "diffFraction": 1,
+          "distinctColors": 115,
+          "luminanceStdDev": 42.49
         },
         "layout": {
           "outside": [],
@@ -1110,12 +1110,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.22,
+              "age": 0.17,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.88,
-              "sc": 1.16
+              "o": 0.9,
+              "sc": 1.08
             }
           ]
         },
@@ -1135,9 +1135,9 @@
       },
       "image": "mobile-fight.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9997,
-        "distinctColors": 117,
-        "luminanceStdDev": 42.63
+        "diffFraction": 1,
+        "distinctColors": 115,
+        "luminanceStdDev": 42.49
       }
     },
     {
@@ -1148,8 +1148,8 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 1,
-          "distinctColors": 114,
-          "luminanceStdDev": 42.42
+          "distinctColors": 115,
+          "luminanceStdDev": 42.31
         },
         "layout": {
           "outside": [],
@@ -1208,8 +1208,8 @@
       "image": "mobile-linebreak.jpg",
       "pixelMetrics": {
         "diffFraction": 1,
-        "distinctColors": 114,
-        "luminanceStdDev": 42.42
+        "distinctColors": 115,
+        "luminanceStdDev": 42.31
       }
     },
     {
@@ -1219,9 +1219,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9993,
-          "distinctColors": 123,
-          "luminanceStdDev": 43.56
+          "diffFraction": 0.9994,
+          "distinctColors": 120,
+          "luminanceStdDev": 43.43
         },
         "layout": {
           "outside": [],
@@ -1254,20 +1254,20 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.17,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.89,
-              "sc": 1.13
+              "o": 0.9,
+              "sc": 1.08
             },
             {
-              "age": 0.2,
+              "age": 0.17,
               "x": 1.2,
               "y": 0.24,
               "z": -19.75,
-              "o": 0.9,
-              "sc": 1.76
+              "o": 0.91,
+              "sc": 1.68
             }
           ]
         },
@@ -1287,9 +1287,9 @@
       },
       "image": "mobile-caught.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9993,
-        "distinctColors": 123,
-        "luminanceStdDev": 43.56
+        "diffFraction": 0.9994,
+        "distinctColors": 120,
+        "luminanceStdDev": 43.43
       }
     },
     {
@@ -1300,8 +1300,8 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 1,
-          "distinctColors": 117,
-          "luminanceStdDev": 41.84
+          "distinctColors": 116,
+          "luminanceStdDev": 41.85
         },
         "layout": {
           "outside": [],
@@ -1351,8 +1351,8 @@
       "image": "mobile-dusk.jpg",
       "pixelMetrics": {
         "diffFraction": 1,
-        "distinctColors": 117,
-        "luminanceStdDev": 41.84
+        "distinctColors": 116,
+        "luminanceStdDev": 41.85
       }
     },
     {
@@ -1363,8 +1363,8 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 1,
-          "distinctColors": 88,
-          "luminanceStdDev": 35.84
+          "distinctColors": 80,
+          "luminanceStdDev": 35.98
         },
         "layout": {
           "outside": [],
@@ -1414,8 +1414,8 @@
       "image": "mobile-result.jpg",
       "pixelMetrics": {
         "diffFraction": 1,
-        "distinctColors": 88,
-        "luminanceStdDev": 35.84
+        "distinctColors": 80,
+        "luminanceStdDev": 35.98
       }
     }
   ],
@@ -1423,19 +1423,119 @@
     "calls": 92,
     "triangles": 48880,
     "programs": 13,
-    "frameMs": 41.6,
+    "frameMs": 32.49,
     "budget": {
       "calls": 120,
       "triangles": 300000
     },
     "ok": true
   },
+  "soundDecode": {
+    "ok": true,
+    "ext": "ogg",
+    "count": 13,
+    "total": 13,
+    "files": [
+      {
+        "name": "sea",
+        "file": "sea.ogg",
+        "duration": 12.6,
+        "channels": 2,
+        "sampleRate": 44100
+      },
+      {
+        "name": "wind",
+        "file": "wind.ogg",
+        "duration": 10,
+        "channels": 2,
+        "sampleRate": 44100
+      },
+      {
+        "name": "bgm",
+        "file": "bgm.ogg",
+        "duration": 53.183,
+        "channels": 2,
+        "sampleRate": 44100
+      },
+      {
+        "name": "ui",
+        "file": "ui.ogg",
+        "duration": 0.197,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "splash",
+        "file": "splash.ogg",
+        "duration": 0.597,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "nibble",
+        "file": "nibble.ogg",
+        "duration": 0.597,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "atari",
+        "file": "atari.ogg",
+        "duration": 0.897,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "awase",
+        "file": "awase.ogg",
+        "duration": 0.477,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "snap",
+        "file": "snap.ogg",
+        "duration": 0.477,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "reel",
+        "file": "reel.ogg",
+        "duration": 4.59,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "drag",
+        "file": "drag.ogg",
+        "duration": 4.65,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "catch",
+        "file": "catch.ogg",
+        "duration": 2.4,
+        "channels": 1,
+        "sampleRate": 44100
+      },
+      {
+        "name": "catch_big",
+        "file": "catch_big.ogg",
+        "duration": 5.4,
+        "channels": 1,
+        "sampleRate": 44100
+      }
+    ],
+    "failures": []
+  },
   "errors": [],
   "input": {
     "desktop": {
       "startPhase": "title",
       "afterStart": "aim",
-      "aim": -0.242,
+      "aim": -0.169,
       "afterCast": "cast",
       "muted": true,
       "ok": true

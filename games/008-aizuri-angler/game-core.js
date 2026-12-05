@@ -486,6 +486,21 @@ export function makeCompetentBot() {
     return { action: false };
   };
 }
+export function makeNoviceBot() {
+  const comp = makeCompetentBot();
+  const mem = { fightHold: true };
+  return function noviceInput(g) {
+    if (g.phase === 'bite') return { action: !!(g.bite && g.bite.t >= 0.45) };
+    if (g.phase === 'fight') {
+      const f = g.fight;
+      if (!f) return {};
+      if (f.tension > 0.73) mem.fightHold = false;
+      else if (f.tension < 0.49 || (f.stamina <= 0 && f.tension < 0.68)) mem.fightHold = true;
+      return { action: mem.fightHold, steer: 0 };
+    }
+    return comp(g);
+  };
+}
 export function makeRandomBot(seed = 99) {
   const rand = mulberry32(seed);
   return function randomInput(g) {

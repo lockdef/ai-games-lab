@@ -327,9 +327,8 @@ if (quality === 'high') scene.add(pineNeedles);
 // Foreground repoussoir: a crooked pine limb enters only from the upper-left
 // corner and frames the sky. Fuji, the water horizon, and the torii stay clear.
 const fgScale = isCoarse ? 0.22 : 1;
-const fgOx = isCoarse ? 0.0 : 0;
 const fgOy = isCoarse ? 0.35 : 0;
-const fgx = x => x * fgScale + fgOx;
+const fgx = x => x * fgScale;
 const fgy = y => 8.15 + (y - 8.15) * fgScale + fgOy;
 const fgZ = 4.8;
 const fgBranchItems = [
@@ -730,7 +729,7 @@ function showCatchCard(rec) {
   dom.catchName.textContent = rec.name;
   dom.catchSize.textContent = rec.size.toFixed(1) + 'cm';
   dom.catchFlavor.textContent = rec.flavor;
-  dom.catchCall.textContent = rec.rare ? '大物、釣り上げ' : '釣り上げ';
+  dom.catchCall.textContent = rec.rare ? '大物、釣りあげた！' : '釣りあげた！';
   dom.catchCard.classList.remove('hidden');
   catchingCardTimer = sceneTime + 2.05;
 }
@@ -747,7 +746,7 @@ function gyotakuSvg(rec) {
 <path fill="#1e1f26" d="M72 ${h * .18} L98 -10 L104 ${h * .22} Z M88 ${h * .82} L112 ${h + 12} L116 ${h * .78} Z"/>
 <circle cx="24" cy="${h * .42}" r="5.5" fill="#efe6d2"/>
 <path d="M10 ${h * .52} C22 ${h * .1} 56 2 ${len * .48} ${h * .08}" fill="none" stroke="#efe6d2" stroke-width="1.4" opacity=".55"/>
-</g></svg><div class="hanko gseal">藍<br>印</div>`;
+</g></svg><div class="hanko gseal">藍<br>摺</div>`;
 }
 function renderResult() {
   if (!game.result) return;
@@ -785,7 +784,7 @@ function handleEvents(events) {
       case 'bite':
         showCue('アタリ！', 0.82); spawnRipple(game.float.x, game.float.z, 1.55); spawnSplashFlecks(game.float.x, game.float.z, 1.4);
         cameraNudge = 1; audio.atari(); break;
-      case 'hook': showCue('アワセ', 0.48, true); audio.awase(); break;
+      case 'hook': showCue('掛かった！', 0.48, true); audio.awase(); break;
       case 'emptyStrike': audio.awase(); cameraNudge = 0.45; break;
       case 'baitLost': break;
       case 'lineBreak': audio.snap(); cameraNudge = 0.8; break;
@@ -932,9 +931,16 @@ function updateWorld(dt) {
   rodPivot.rotation.z = -0.34 + game.aim * 0.08 + (game.fight ? game.fight.runDir * tension * 0.09 : 0);
   cameraNudge = Math.max(0, cameraNudge - dt * 2.8);
   const shake = cameraNudge * cameraNudge;
+  const scenicPortrait = camera.aspect < 0.75 && (game.phase === 'title' || game.phase === 'result');
+  const scenicPineX = scenicPortrait ? -1.1 : 0;
+  fgBranch.position.x = scenicPineX; fgBark.position.x = scenicPineX;
+  fgPadInk.position.x = scenicPineX; fgPadDeep.position.x = scenicPineX; fgPadNeedles.position.x = scenicPineX;
+  const nextFov = scenicPortrait ? 38 : 30;
+  if (camera.fov !== nextFov) { camera.fov = nextFov; camera.updateProjectionMatrix(); }
   const titlePan = game.phase === 'title' ? Math.sin(sceneTime * 0.11) * 1.25 : 0;
+  const scenicYawX = scenicPortrait ? -Math.tan(THREE.MathUtils.degToRad(4.5)) * 32.5 : 0;
   camera.position.set(titlePan + Math.sin(sceneTime * 41) * shake * 0.12, 8.2 + Math.sin(sceneTime * 37) * shake * 0.06, 15.5);
-  cameraTarget.set(titlePan * 0.34, 0.8, -17);
+  cameraTarget.set(titlePan * 0.34 + scenicYawX, 0.8, -17);
   camera.lookAt(cameraTarget);
 }
 function updateHud() {
@@ -1050,7 +1056,7 @@ else installRecorder();
 function installRecorder() {
   const dt = 1 / REC, bot = makeCompetentBot();
   const W0 = 0.8, W1 = 0.6, F0 = 3.5, F1 = 1.2; // seconds kept: start/end of waiting, start/end of fight
-  let keep = [], i = 0, started = false, filmed = 0, recLog = [];
+  let keep = [], i = 0, started = false, filmed = 0, recLog = [], skippedFrames = 0;
   function buildMask() {
     const g = createGame(seed), b = makeCompetentBot(), ph = [];
     step(g, { action: true }, 1 / 60); drainEvents(g);
@@ -1072,15 +1078,22 @@ function installRecorder() {
       let film = true;
       if (started && game.phase !== 'result') { film = keep[i] !== false; i++; step(game, bot(game), dt); handleEvents(drainEvents(game)); hitstop = 0; }
       audio.log = film && started ? recLog : null;
+      const seam = film && skippedFrames > 0;
+      let staleFx = 0;
       sceneTime += dt;
       updateWorld(dt); updateHud();
       if (catchingCardTimer && sceneTime > catchingCardTimer) { dom.catchCard.classList.add('hidden'); catchingCardTimer = 0; }
       audio.update({ reeling: game.phase === 'fight' && bot(game).action, tension: game.fight?.tension || 0, night: skyMat.uniforms.uNight.value });
       if (film) {
+        if (seam) {
+          for (const r of ripples) if (r.mesh.visible) { staleFx++; r.mesh.visible = false; r.mesh.material.opacity = 0; }
+          for (const f of flecks) if (f.m.visible) { staleFx++; f.m.visible = false; }
+        }
         for (const a of document.getAnimations()) { a.pause(); a.currentTime = (a.__rt = (a.__rt ?? 0) + 1000 * dt); }
         renderer.info.reset(); post.render(scene, camera, sceneTime); filmed++;
-      }
-      return { film, state: game.phase === 'result' ? 'result' : game.phase, phase: game.phase, filmed, i };
+        skippedFrames = 0;
+      } else skippedFrames++;
+      return { film, seam, staleFx, state: game.phase === 'result' ? 'result' : game.phase, phase: game.phase, filmed, i };
     },
   };
 }

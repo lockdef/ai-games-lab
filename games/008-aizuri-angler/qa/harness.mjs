@@ -129,6 +129,7 @@ async function main() {
   const captures = [];
   const modeReports = {};
   let perf = null;
+  let soundDecode = null;
   try {
     await waitFor(async () => {
       try { return await fetch(`http://127.0.0.1:${debugPort}/json/version`).then(r => r.json()); } catch { return null; }
@@ -242,6 +243,32 @@ async function main() {
     modeReports.desktop.input = await desktopInputTest(desktop);
     modeReports.mobile.input = await mobileInputTest(mobile);
 
+    // Decode the same logical sound files audio.js loads, inside the browser page.
+    try {
+      soundDecode = await desktop.evaluate(`(async () => {
+        const mod = await import(new URL('./audio.js', location.href).href);
+        const names = mod.SOUND_FILES || [];
+        const ext = new Audio().canPlayType('audio/ogg; codecs="vorbis"') ? 'ogg' : 'm4a';
+        const AC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const ctx = new AC(1, 1, 44100);
+        const files = [], failures = [];
+        for (const name of names) {
+          const file = name + '.' + ext;
+          try {
+            const r = await fetch(new URL('./sound/' + file, location.href).href);
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+            files.push({ name, file, duration: +buf.duration.toFixed(3), channels: buf.numberOfChannels, sampleRate: buf.sampleRate });
+          } catch (e) {
+            failures.push({ name, file, error: String(e?.message || e) });
+          }
+        }
+        return { ok: names.length > 0 && files.length === names.length && failures.length === 0, ext, count: files.length, total: names.length, files, failures };
+      })()`);
+    } catch (e) {
+      soundDecode = { ok: false, count: 0, files: [], failures: [{ name: 'decode-check', error: String(e?.message || e) }] };
+    }
+
     // performance during a live fight over 120 rendered frames (desktop high tier)
     await cdp.send('Target.activateTarget', { targetId: desktop.targetId }).catch(() => {});
     await desktop.evaluate('window.__qa.setState("fight")');
@@ -261,7 +288,7 @@ async function main() {
   }
 
   const playtest = JSON.parse(await readFile(path.join(gameDir, 'qa', 'playtest-report.json'), 'utf8').catch(() => '{}'));
-  const manifest = { runId, created: new Date().toISOString(), captures, perf, errors, input: { desktop: modeReports.desktop?.input, mobile: modeReports.mobile?.input } };
+  const manifest = { runId, created: new Date().toISOString(), captures, perf, soundDecode, errors, input: { desktop: modeReports.desktop?.input, mobile: modeReports.mobile?.input } };
   await writeFile(path.join(outDir, 'evidence.json'), JSON.stringify(manifest, null, 2));
 
   const get = (mode, st) => modeReports[mode]?.captures?.[st];
@@ -288,6 +315,9 @@ async function main() {
   add('R14', allLayout ? 'built' : 'broken', 'evidence.json layout per capture', '各captureでviewport外・テキスト重なりを走査', '切り抜き内部の見た目は人の目では未確認');
   add('R15', noErr ? 'built' : 'broken', 'evidence.json errors', 'console error / exception / Log error を収集', errors.slice(0, 2).join(' / ') || 'なし');
   add('R16', perf?.ok ? 'built' : 'broken', 'evidence.json perf', `戦闘中120フレーム: calls=${perf?.calls}, triangles=${perf?.triangles}, programs=${perf?.programs}, swiftshader frameMs=${perf?.frameMs}`, 'SwiftShader時間は相対値。実機GPUでは未確認');
+  const soundNames = soundDecode?.files?.map(f => `${f.name}:${f.duration}s`).join(' ') || '';
+  const soundTotal = soundDecode?.total ?? (soundDecode?.count || 0) + (soundDecode?.failures?.length || 0);
+  add('R17', soundDecode?.ok ? 'built' : 'broken', 'evidence.json soundDecode.files', `audio.jsのSOUND_FILESを${soundDecode?.ext || '拡張子不明'}でfetchしdecodeAudioData: ${soundDecode?.count ?? 0}/${soundTotal}件。${soundNames}`, soundDecode?.failures?.length ? soundDecode.failures.map(f => `${f.name}: ${f.error}`).join(' / ') : '実際の音量・音色は人の耳では未確認');
   const counts = rows.reduce((a, r) => (a[r.verdict] = (a[r.verdict] || 0) + 1, a), {});
   const fail = rows.filter(r => r.verdict === 'broken' || r.verdict === 'missing');
   const rel = img => `evidence/${runId}/${img}`;
@@ -296,7 +326,7 @@ async function main() {
       R01: [rel('desktop-title.jpg'), rel('mobile-title.jpg')], R02: [rel('desktop-cast-aim.jpg'), 'evidence.json input'], R03: [rel('desktop-waiting.jpg')],
       R04: [rel('desktop-nibble.jpg')], R05: [rel('desktop-bite.jpg')], R06: ['qa/playtest-report.json'], R07: [rel('desktop-fight.jpg'), rel('desktop-linebreak.jpg')],
       R08: [rel('desktop-caught.jpg')], R09: [rel('desktop-dusk.jpg')], R10: ['qa/playtest-report.json'], R11: [rel('desktop-result.jpg'), rel('mobile-result.jpg')],
-      R12: [rel('evidence.json')], R13: [rel('evidence.json')], R14: [rel('evidence.json')], R15: [rel('evidence.json')], R16: [rel('evidence.json')],
+      R12: [rel('evidence.json')], R13: [rel('evidence.json')], R14: [rel('evidence.json')], R15: [rel('evidence.json')], R16: [rel('evidence.json')], R17: [rel('evidence.json')],
     };
     return (map[id] || []).join('<br>');
   };
@@ -306,7 +336,7 @@ async function main() {
   md += `\n## 集計\n\n`;
   for (const k of ['built', 'missing', 'broken', '未確認']) md += `- ${k}: ${counts[k] || 0}\n`;
   md += `\n## 性能\n\n- draw calls: ${perf?.calls ?? '不明'} / budget < 120\n- triangles: ${perf?.triangles ?? '不明'} / budget < 300k\n- programs: ${perf?.programs ?? '不明'}\n- SwiftShader renderer frame time: ${perf?.frameMs ?? '不明'} ms（CPU rasterizerの相対値）\n`;
-  md += `\n## playtest要約\n\n- 上手いbot平均: ${playtest.summary?.compAvg?.toFixed?.(1) ?? '不明'}尾、rareあり ${playtest.summary?.compRareSeeds ?? '不明'}/14 seeds\n- 無作為bot平均: ${playtest.summary?.rndAvg?.toFixed?.(1) ?? '不明'}尾\n- 空アワセbot平均: ${playtest.summary?.dipEmptyAvg?.toFixed?.(1) ?? '不明'}回\n- 夕マヅメ外rare: ${playtest.summary?.rareOutside ?? '不明'}件\n`;
+  md += `\n## playtest要約\n\n- 上手いbot平均: ${playtest.summary?.compAvg?.toFixed?.(1) ?? '不明'}尾、rareあり ${playtest.summary?.compRareSeeds ?? '不明'}/14 seeds\n- 初心者bot平均: ${playtest.summary?.noviceAvg?.toFixed?.(1) ?? '不明'}尾（0.45秒遅れ・竿あてなし）\n- 無作為bot平均: ${playtest.summary?.rndAvg?.toFixed?.(1) ?? '不明'}尾\n- 空アワセbot平均: ${playtest.summary?.dipEmptyAvg?.toFixed?.(1) ?? '不明'}回\n- 夕マヅメ外rare: ${playtest.summary?.rareOutside ?? '不明'}件\n`;
   md += `\nまだ人は遊んでいません。\n`;
   await writeFile(path.join(gameDir, 'qa', 'handoff.md'), md);
   console.log(`harness evidence: qa/evidence/${runId}`);

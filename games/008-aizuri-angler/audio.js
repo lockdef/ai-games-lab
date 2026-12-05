@@ -6,7 +6,8 @@
 // tension (CSAF "Slackwater", evertrove "Driftstrike"), a short catch jingle scaled by rarity (Cotorano Audio).
 const ROOT = new URL('./sound/', import.meta.url).href;
 const MASTER = 0.8;
-const FILES = ['sea', 'wind', 'bgm', 'ui', 'splash', 'nibble', 'atari', 'awase', 'snap', 'reel', 'drag', 'catch', 'catch_big'];
+export const SOUND_FILES = ['sea', 'wind', 'bgm', 'ui', 'splash', 'nibble', 'atari', 'awase', 'snap', 'reel', 'drag', 'catch', 'catch_big'];
+const FILES = SOUND_FILES;
 
 export class FishingAudio {
   constructor() {

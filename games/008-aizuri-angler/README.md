@@ -140,7 +140,7 @@ AI Games Reporter 技術記事 vol.3「『できました』を証拠で確か�
 
 ## deterministic playtest
 
-`game-core.js` は DOM/threeなしで動く seeded RNG + `step(state,input,dt)` です。`playtest.mjs` は上手いbot、無作為bot、ちょんちょん毎に合わせるbot、糸切れ/バラシの強制確認、rare fishの時合外ゼロ、決定性を確認します。
+`game-core.js` は DOM/threeなしで動く seeded RNG + `step(state,input,dt)` です。`playtest.mjs` は上手いbot、0.45秒遅れで本アタリに合わせ竿あてをしない初心者bot、無作為bot、ちょんちょん毎に合わせるbot、糸切れ/バラシの強制確認、rare fishの時合外ゼロ、決定性を確認します。
 
 調整前後（実際に失敗したrunから）:
 
@@ -149,6 +149,7 @@ AI Games Reporter 技術記事 vol.3「『できました』を証拠で確か�
 | rareを釣ったseed | 1/14（初回調整前） | 7/14 |
 | 時合外rare | 7件の違反 | 0件（bite時刻で魚種決定） |
 | 上手いbot平均釣果 | — | 8.1尾（範囲7〜11） |
+| 初心者bot平均釣果 | — | 7.3尾（範囲5〜9、hook窓の再調整なし） |
 | 無作為bot平均 | — | 0.1尾 |
 | ちょんちょんbot空アワセ | — | 29.9回 |
 | 張り続け / 巻かない | — | 糸切れ / バラシ（assert済み） |

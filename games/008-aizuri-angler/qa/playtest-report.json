@@ -141,6 +141,120 @@
       "bara": 0
     }
   ],
+  "novice": [
+    {
+      "seed": 1,
+      "count": 8,
+      "points": 1005,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 2,
+      "count": 7,
+      "points": 606,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 3,
+      "count": 7,
+      "points": 787,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 4,
+      "count": 7,
+      "points": 772,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 5,
+      "count": 8,
+      "points": 819,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 6,
+      "count": 7,
+      "points": 746,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 7,
+      "count": 5,
+      "points": 780,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 8,
+      "count": 9,
+      "points": 700,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 9,
+      "count": 7,
+      "points": 818,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 10,
+      "count": 7,
+      "points": 811,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 11,
+      "count": 9,
+      "points": 837,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 12,
+      "count": 7,
+      "points": 551,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 13,
+      "count": 7,
+      "points": 706,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    },
+    {
+      "seed": 14,
+      "count": 7,
+      "points": 969,
+      "bait": 0,
+      "line": 0,
+      "bara": 0
+    }
+  ],
   "random": [
     {
       "seed": 21,
@@ -280,6 +394,7 @@
   "summary": {
     "compAvg": 8.142857142857142,
     "compRareSeeds": 7,
+    "noviceAvg": 7.285714285714286,
     "rndAvg": 0.07142857142857142,
     "dipEmptyAvg": 29.875,
     "rareOutside": 0,

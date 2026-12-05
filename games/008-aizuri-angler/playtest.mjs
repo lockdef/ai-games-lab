@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createGame, step, drainEvents, installState, snapshot, SPECIES,
-  makeCompetentBot, makeRandomBot, makeNibbleStrikeBot,
+  makeCompetentBot, makeNoviceBot, makeRandomBot, makeNibbleStrikeBot,
   SESSION_SECONDS, timeMinutes, isDusk, DUSK_START, DUSK_END,
 } from './game-core.js';
 
@@ -47,7 +47,18 @@ assert.ok(compCounts.filter(n => n >= 5 && n <= 15).length >= 11, `competent spr
 assert.ok(compRareSeeds >= 4, `rare caught in ${compRareSeeds}/14 seeds`);
 ok(`上手いbot: 平均${compAvg.toFixed(1)}尾（${Math.min(...compCounts)}〜${Math.max(...compCounts)}）、夕マヅメ魚あり ${compRareSeeds}/14 seeds`);
 
-// 2) random bot: mostly blanks or tiny bags
+const noviceRows = [];
+for (let seed = 1; seed <= 14; seed++) {
+  const { g } = runEvening(seed, makeNoviceBot());
+  noviceRows.push({ seed, count: g.catches.length, points: g.points, bait: g.baitLost, line: g.lineBreaks, bara: g.bara });
+  assert.ok(g.over, `novice seed ${seed} finished`);
+}
+const noviceCounts = noviceRows.map(r => r.count);
+const noviceAvg = noviceCounts.reduce((a, b) => a + b, 0) / noviceCounts.length;
+assert.ok(noviceAvg >= 1, `novice average ${noviceAvg}`);
+ok(`初心者bot: 平均${noviceAvg.toFixed(1)}尾（${Math.min(...noviceCounts)}〜${Math.max(...noviceCounts)}）、0.45秒遅れ・竿あてなし`);
+
+// 3) random bot: mostly blanks or tiny bags
 const rndRows = [];
 for (let seed = 21; seed <= 34; seed++) {
   const { g } = runEvening(seed, makeRandomBot(seed));
@@ -122,8 +133,8 @@ ok('張り続ければ糸切れ、巻かなければバラシになる');
 ok('同じseedと入力で同じ状態、QA状態は実コアの局面');
 
 const report = {
-  competent: compRows, random: rndRows, dipStrike: dipRows,
-  summary: { compAvg, compRareSeeds, rndAvg, dipEmptyAvg, rareOutside, rareInside },
+  competent: compRows, novice: noviceRows, random: rndRows, dipStrike: dipRows,
+  summary: { compAvg, compRareSeeds, noviceAvg, rndAvg, dipEmptyAvg, rareOutside, rareInside },
 };
 await mkdir(path.join(here, 'qa'), { recursive: true });
 await writeFile(path.join(here, 'qa', 'playtest-report.json'), JSON.stringify(report, null, 2));
