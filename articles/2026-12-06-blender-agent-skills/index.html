@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.4｜Blenderを「エージェントの手」にする：blender-skills 28本</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-06/">レポート 12/06</a>
+      <a href="../../articles/2026-12-06-blender-agent-skills/">技術記事 vol.4</a>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 vol.4 · 2026-12-06（日本時間）</p>
+    <h1>技術記事 vol.4｜Blenderを「エージェントの手」にする：blender-skills 28本</h1>
+    <p class="lede">Claude Code / Codex に Blender を操作させる Agent Skills 集「EL4CTEO/blender-skills」の仕組み・入れ方・使いどころを、図とコマンドで。</p>
+<nav><ul class="toc"><li><a href="#s0">30秒まとめ</a></li><li><a href="#s1">① 何がうれしい？</a></li><li><a href="#s2">② 仕組み</a></li><li><a href="#s3">③ 2つの動かし方</a></li><li><a href="#s4">④ 入れ方</a></li><li><a href="#s5">⑤ 28スキル早見表</a></li><li><a href="#s6">⑥ QAゲート</a></li><li><a href="#s7">⑦ 書き出し</a></li><li><a href="#s8">⑧ VRChat / Unity 目線</a></li><li><a href="#s9">⑨ 落とし穴</a></li><li><a href="#s10">⑩ 今日試せること</a></li><li><a href="#s11">参考リンク</a></li></ul></nav>
+<section id="s0"><h2>30秒まとめ</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/EL4CTEO/blender-skills/main/assets/banner.png" alt="Blender Agent Skills のバナー（リポジトリより）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:2000/590;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  
+</figure>
+<div class="metrics">
+<div class="metric"><div class="value">28本</div><div class="label">Blender 用スキル</div><div class="detail">モデリング〜書き出し・QA</div></div>
+<div class="metric"><div class="value">4,907★</div><div class="label">GitHub スター</div><div class="detail">12/6 朝の取得値</div></div>
+<div class="metric"><div class="value">5.2 LTS+</div><div class="label">対応 Blender</div><div class="detail">5.3 で検証済み</div></div>
+<div class="metric"><div class="value">MIT</div><div class="label">ライセンス</div><div class="detail">無料・OSS</div></div>
+</div>
+<ul><li>AI に「Blender の正しい手順」を覚えさせるスキル集。</li><li>最初に blender-core が仕事を振り分け、最後に asset-qa が検品。</li><li>Claude Code・Codex・Cursor など複数のエージェントで使える。</li></ul>
+<div class="callout warn"><p class="lead">公式ではありません</p><p>X では「Blender 官方（公式）」と紹介されましたが、作者は GitHub ユーザー EL4CTEO。Blender 財団や Anthropic の公式品ではありません。</p></div>
+</section>
+<section id="s1"><h2>① 何がうれしい？</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/EL4CTEO/blender-skills/main/docs/comparison/media/preview.jpg" alt="コンクリート壁：スキルなし（左）とスキルあり（右）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1600/450;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>同じモデル・同じプロンプトで、スキルなし（左）とあり（右）を比べた公式比較ページの画像</figcaption>
+</figure>
+<div class="table-wrap"><table><thead><tr><th></th><th>スキルなし</th><th>スキルあり</th></tr></thead><tbody><tr><td>API</td><td>古いチュートリアルの書き方を使いがち</td><td>Blender 5.x の変更点をルール化</td></tr><tr><td>手順</td><td>毎回その場で bpy を書く</td><td>テスト済みスクリプトを呼ぶ</td></tr><tr><td>完了判定</td><td>「できました」の自己申告</td><td>QA の数字＋見た目チェック</td></tr><tr><td>書き出し</td><td>スケール100倍などの事故</td><td>エンジン別プリセット＋往復テスト</td></tr></tbody></table></div>
+<div class="grid cols-2"><a class="card" href="https://x.com/Chenfacai0/status/2129061449502753180" rel="noopener">
+  <div class="thumb" style="aspect-ratio:1200/628">
+    <img src="https://pbs.twimg.com/media/HYrd-ewaEAA86Oh.jpg:large" alt="@Chenfacai0 の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>X で拡散</h3>
+    <p class="meta">X · @Chenfacai0 · ♥130 · ブクマ109 · 12/05 12:53</p>
+    <p class="summary">中国語圏で「ノーコードで3D」と紹介。</p>
+    <p class="go">開く →</p>
+  </div>
+</a><a class="card" href="https://www.youtube.com/watch?v=eLCYdZWx4oY" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/eLCYdZWx4oY/maxresdefault.jpg" alt="Nochu Here の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>別作者の Blender スキルでも効果</h3>
+    <p class="meta">YouTube · Nochu Here · 19,523回</p>
+    <p class="summary">同じプロンプトで Roblox モデルの仕上がりが変わる、という比較。</p>
+    <p class="go">開く →</p>
+  </div>
+</a></div>
+</section>
+<section id="s2"><h2>② 仕組み：core が振り分けて QA で締める</h2>
+<div class="pipeline">
+<div class="step"><strong>お願い</strong><span>「Unity用の木箱を」</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>blender-core</strong><span>振り分け・5.x ルール</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>専門スキル</strong><span>モデル・UV・PBR…</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>実行</strong><span>MCP or ヘッドレス</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>asset-qa</strong><span>数字＋見た目</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>書き出し</strong><span>FBX / GLB / USD</span></div>
+</div>
+<p class="back-note">↺ QA でエラーなら専門スキルに戻って直す（pass: true で書き出し）</p>
+<div class="table-wrap"><table><thead><tr><th>AGENTS.md のルール</th><th>意味</th></tr></thead><tbody><tr><td>どの作業も blender-core から始める</td><td>入口を1つにして迷わせない</td></tr><tr><td>スクリプトは読まずに実行する</td><td>各スクリプトは JSON 1行で結果を返す</td></tr><tr><td>references は SKILL.md が指したときだけ読む</td><td>コンテキストを節約</td></tr><tr><td>形を作ったら必ず asset-qa で終える</td><td>数字と目視の両方で確認</td></tr></tbody></table></div>
+</section>
+<section id="s3"><h2>③ 2つの動かし方</h2>
+<div class="table-wrap"><table><thead><tr><th>モード</th><th>どう動く</th><th>向いている場面</th></tr></thead><tbody><tr><td>ライブ</td><td>Blender MCP の execute_blender_code で、開いている Blender を操作</td><td>画面を見ながら一緒に作る</td></tr><tr><td>ヘッドレス</td><td>run_in_blender.py が裏で Blender を起動して実行</td><td>一括処理・CI・サーバー</td></tr></tbody></table></div>
+<p>MCP サーバーは任意。無くてもヘッドレスで動きます。</p>
+<pre><code>python &lt;skills_dir&gt;/blender-core/scripts/run_in_blender.py --blend in.blend &lt;script.py&gt; -- --objects Chair --save out.blend
+python &lt;skills_dir&gt;/blender-core/scripts/run_in_blender.py --expr &quot;import bpy; print(len(bpy.data.objects))&quot;</code></pre>
+<div class="callout"><p class="lead">Windows でも</p><p>Git Bash のパス書き換えや、WSL2 から Windows 版 blender.exe を探す処理もスクリプト側で吸収（blender-core の SKILL.md より）。</p></div>
+</section>
+<section id="s4"><h2>④ 入れ方（3通り）</h2>
+<ol class="steps-list"><li>Blender 5.2 LTS 以上を入れる（5.3 で検証済み）</li><li>使うエージェントに合わせてスキルを入れる（下のどれか1つ）</li><li>エージェントに Blender の作業を頼む（core が自動で振り分け）</li><li>QA 結果（pass と警告）を確認する</li></ol>
+<h3>Claude Code（プラグイン）</h3><pre><code>/plugin marketplace add EL4CTEO/blender-skills
+/plugin install blender-agent-skills@blender-agent-skills</code></pre>
+<h3>Codex</h3><pre><code>codex plugin marketplace add EL4CTEO/blender-skills
+codex plugin add blender-agent-skills@blender-agent-skills</code></pre>
+<h3>npm（クローン不要・どのエージェントでも）</h3><pre><code>npx @el4cteo/blender-skills                      # Claude Code + ~/.agents/skills
+npx @el4cteo/blender-skills --agent all          # every agent below
+npx @el4cteo/blender-skills --project . --skills blender-core,blender-asset-qa
+npx @el4cteo/blender-skills uninstall</code></pre>
+<div class="callout"><p class="lead">小さく始めるなら</p><p>--skills blender-core,blender-asset-qa のように必要なスキルだけプロジェクトに入れられます。</p></div>
+<p>README の「Try it」の例（そのまま頼める）</p><pre><code>Make a game-ready crate for Unreal with baked normals and LODs.
+Rig this character with Rigify and export it to Unity with a walk cycle.
+Make this street a rainy night with puddles and lightning.</code></pre>
+</section>
+<section id="s5"><h2>⑤ 28スキル早見表</h2>
+<div class="table-wrap"><table><thead><tr><th>工程</th><th>スキル</th><th>ひとこと</th></tr></thead><tbody><tr><td>入口</td><td>core / scene-setup</td><td>実行・振り分け／単位・命名</td></tr><tr><td>形</td><td>hardsurface-modeling / sculpting / geometry-nodes</td><td>ベベル・ブーリアン／有機形状／JSONから手続き生成</td></tr><tr><td>UV・質感</td><td>retopology-uv / pbr-materials / texturing / texture-baking</td><td>リトポ・UV／PBR／汚し・デカール／法線・AO・ORM焼き</td></tr><tr><td>キャラ</td><td>character-rigging / facial-shapekeys / animation</td><td>Rigify・ゲーム用骨格／ARKit 52・口形素／モーション</td></tr><tr><td>衣装・髪</td><td>clothing / hair-grooming</td><td>体に沿う服／ヘアカード</td></tr><tr><td>見た目</td><td>stylized-npr / lighting-lookdev / rendering</td><td>トゥーン・アウトライン／ライティング／Cycles・EEVEE</td></tr><tr><td>背景・演出</td><td>environment-kits / time-of-day / weather-fx / simulation</td><td>地形・森／時間帯・霧／雨・雪・雷／布・流体</td></tr><tr><td>ゲーム化</td><td>game-optimization / export-pipelines</td><td>LOD・ドローコール／エンジン別書き出し</td></tr><tr><td>その他</td><td>video-editing / addon-development / pipeline-automation / workflow-recipes</td><td>動画編集／アドオン／一括処理／完成までのレシピ</td></tr><tr><td>検品</td><td>asset-qa</td><td>Zファイト・浮き・法線・ウェイト・テクスチャ</td></tr></tbody></table></div>
+<p>名前はすべて blender- で始まります（例：blender-asset-qa）。</p></section>
+<section id="s6"><h2>⑥ QAゲート：「できました」の前に数字で確認</h2>
+<pre><code>scripts/qa_check.py -- --objects Body Head Hat --profile game</code></pre>
+<div class="table-wrap"><table><thead><tr><th>プロファイル</th><th>厳しさ</th></tr></thead><tbody><tr><td>game（既定）</td><td>ゲーム用の標準チェック</td></tr><tr><td>render</td><td>ゆるめ</td></tr><tr><td>print</td><td>水密（穴なし）必須</td></tr><tr><td>roblox</td><td>1メッシュ2万三角形・水密・n-gonなし・影響ボーン4以下</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>見つかる問題</th><th>直し方（SKILL.md より）</th></tr></thead><tbody><tr><td>zfighting（面のちらつき）</td><td>隠れた重複を消す／2〜5mm ずらす</td></tr><tr><td>floating（浮いた部品）</td><td>スナップして接触させる・結合</td></tr><tr><td>inside_out_islands（裏返り）</td><td>法線を外向きに再計算</td></tr><tr><td>boundary_edges（穴）</td><td>穴埋め・キャップ</td></tr><tr><td>未適用・負のスケール</td><td>transform_apply（負スケールは書き出しで法線反転）</td></tr><tr><td>法線マップが sRGB</td><td>Non-Color に設定</td></tr><tr><td>影響ボーン 5 以上</td><td>character-rigging でウェイト整理</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">目視も必須</p><p>数字のあと、角度を変えたスクショ（部品ごとに色分け・ワイヤーフレーム）で確認。シルエットや比率はまだ人の目で判断します。</p></div>
+</section>
+<section id="s7"><h2>⑦ エンジンへの書き出し</h2>
+<pre><code>scripts/export_asset.py -- --preset unreal_skeletal --objects SK_Hero --out //export/SK_Hero.fbx
+scripts/export_asset.py -- --preset web --collection Export --out //export/scene.glb
+scripts/export_asset.py -- --preset unity --objects SM_A SM_B SM_C --batch --out //export/x.fbx   # one file each, at origin</code></pre>
+<div class="table-wrap"><table><thead><tr><th>行き先</th><th>形式</th><th>プリセット</th></tr></thead><tbody><tr><td>Unity / Unreal</td><td>FBX（スケルタルが安定）</td><td>unity / unity_skeletal / unreal / unreal_skeletal</td></tr><tr><td>Godot / Web / Roblox</td><td>glTF 2.0（.glb）</td><td>godot / web / gltf / roblox_gltf</td></tr><tr><td>映像・AR</td><td>USD</td><td>usd</td></tr></tbody></table></div>
+<ul><li>書き出し後に再インポートして寸法・アーマチュアのスケール（100ではなく1）を確認。</li><li>マテリアル名は M_*、テクスチャは T_*。手続きノードは焼いてから。</li></ul></section>
+<section id="s8"><h2>⑧ VRChat / Unity 目線</h2>
+<div class="grid cols-2"><a class="card" href="https://www.youtube.com/watch?v=H9ggaQVg_no" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/H9ggaQVg_no/maxresdefault.jpg" alt="Nikandr Surkov の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Claude＋Blender で3Dアニメ</h3>
+    <p class="meta">YouTube · Nikandr Surkov · 61,624回</p>
+    <p class="summary">Claude が Blender のコードを書いて3Dアニメを作る事例まとめ。</p>
+    <p class="go">開く →</p>
+  </div>
+</a><a class="card" href="https://www.youtube.com/watch?v=p6ieQXvH-bw" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/p6ieQXvH-bw/maxresdefault.jpg" alt="Dan Kieft の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Claude＋Blender でカメラワーク</h3>
+    <p class="meta">YouTube · Dan Kieft · 68,072回</p>
+    <p class="summary">AI動画のカメラを Blender で操る方法。</p>
+    <p class="go">開く →</p>
+  </div>
+</a></div>
+<div class="table-wrap"><table><thead><tr><th>やりたいこと</th><th>使うスキル</th><th>ポイント</th></tr></thead><tbody><tr><td>トゥーン調の確認用レンダー</td><td>stylized-npr（toon_setup.py）</td><td>段数・リム・アウトライン幅を引数で指定</td></tr><tr><td>Unity のアウトラインシェーダー用データ</td><td>stylized-npr（--smooth-normals）</td><td>溶接した法線を頂点カラーに格納。ハードエッジで線が割れにくい</td></tr><tr><td>口パク用シェイプキー</td><td>facial-shapekeys（--create visemes）</td><td>Oculus の15口形素を正しい名前で作成</td></tr><tr><td>Unity へ書き出し</td><td>export-pipelines（unity_skeletal）</td><td>Humanoid 向け設定。スケール1で往復確認</td></tr></tbody></table></div>
+<pre><code>scripts/toon_setup.py -- --objects Hero --bands 3 --spec 0.3 --smooth-normals      # + engine outline data</code></pre>
+<div class="callout"><p class="lead">アバター改変での使い方</p><p>購入アバターの「検品係」に向きます。改変後に asset-qa で裏返り・浮き・影響ボーン数を数字で確かめてから Unity へ。</p></div>
+</section>
+<section id="s9"><h2>⑨ 落とし穴</h2><ul><li>Blender 5.2 未満は非対応（古い API はわざと避けている）。</li><li>ヘッドレスは画面がないぶん、確認はレンダー画像頼みで遅め。</li><li>アートの良し悪し（比率・雰囲気）は QA では分からない。</li><li>アバターなど有料素材は、エージェントに渡す前に規約を確認。</li></ul></section>
+<section id="s10"><h2>⑩ 今日試せること</h2>
+<ol class="steps-list"><li>【5分】Blender のバージョンを確認（5.2 LTS 以上か）</li><li>【5分】npx @el4cteo/blender-skills --project . --skills blender-core,blender-asset-qa で最小構成を入れる</li><li>【10分】手持ちの .blend に qa_check.py（--profile game）をかけて問題一覧を見る</li><li>【15分】README の例「game-ready crate for Unreal…」を頼み、QA 結果まで報告させる</li><li>【任意】アバターの顔メッシュで --create visemes を試し、Unity へ unity_skeletal で書き出す</li></ol>
+</section>
+<section id="s11"><h2>参考リンク</h2>
+<div class="links">
+<a href="https://github.com/EL4CTEO/blender-skills" rel="noopener"><strong>EL4CTEO/blender-skills</strong><div class="site">GitHub · MIT · 4,907★（12/6朝）</div></a>
+<a href="https://github.com/EL4CTEO/blender-skills/blob/main/AGENTS.md" rel="noopener"><strong>AGENTS.md（エージェント向けルール）</strong><div class="site">GitHub</div></a>
+<a href="https://el4cteo.github.io/blender-skills/comparison/" rel="noopener"><strong>スキルあり／なし比較ページ</strong><div class="site">el4cteo.github.io</div></a>
+<a href="https://x.com/Chenfacai0/status/2129061449502753180" rel="noopener"><strong>@Chenfacai0 の紹介投稿</strong><div class="site">X · ♥130</div></a>
+<a href="https://www.youtube.com/watch?v=H9ggaQVg_no" rel="noopener"><strong>Claude + Blender Just Destroyed Video AI?!</strong><div class="site">YouTube · Nikandr Surkov</div></a>
+<a href="https://www.youtube.com/watch?v=eLCYdZWx4oY" rel="noopener"><strong>How to Make GOOD Roblox Models With AI</strong><div class="site">YouTube · Nochu Here</div></a>
+<a href="https://cursor.com/canvas/<REDACTED>" rel="noopener"><strong>Cursor Page 版（この記事の原本）</strong><div class="site">cursor.com</div></a>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-06（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>
