@@ -497,7 +497,7 @@ const boat = new THREE.Group();
 const boatWood = createBokashiMaterial({ low: quality === 'low',
   pigment: 'asagi',
   dark: 'ai',
-  center: [0, 0, 1.0], lightScreen: [0.05, 0.9], strength: 0.82, noiseAmp: 0.10, nightAmt: 0.5,
+  center: [0, 0, 1.0], lightScreen: [0.05, 0.9], strength: 0.82, noiseAmp: 0.10, nightAmt: 0.75,
 });
 const rimMat = new THREE.MeshBasicMaterial({ color: hex('paper'), side: THREE.DoubleSide });
 const lanternMat = createBokashiMaterial({ low: quality === 'low', pigment: 'paper', dark: 'asagi', center: [-1, 0, 0], strength: 0.42, noiseAmp: 0.055, nightAmt: 0.0 });

@@ -126,7 +126,7 @@ vec3 printGrain(vec3 c) {
 #endif
   vec3 outc = c * (1.0 + grain * ink);
 #ifdef PG_LOW
-  outc *= 1.0 + (pg.z - 0.5) * 0.07 * (1.0 - ink);
+  outc *= 1.0 + (pg.z - 0.5) * 0.16 * (1.0 - ink);
 #endif
   return outc;
 }
@@ -367,6 +367,9 @@ void main() {
   float horizon = smoothstep(0.875, 0.925, t) * (1.0 - smoothstep(0.948, 0.988, t));
   col = mix(col, uDeep, horizon * 0.78);
   col = mix(col, uDeep * 0.68, uNight * 0.52);
+  if (uDusk > 0.0 && uNight < 1.0) {
+    col *= mix(vec3(1.0), vec3(0.70, 0.74, 0.86), uDusk * (1.0 - uNight) * (1.0 - smoothstep(0.70, 0.92, vis)));
+  }
 
   // Rhythmic wave contours. Their coordinate is displaced sideways by overlapping
   // low-frequency sines, so each printed line undulates instead of ruling straight
@@ -428,12 +431,19 @@ void main() {
   float nearInk = (1.0 - lightWater) * darkWater;
   col = mix(col, uDeep, clamp(contour * (lightWater * 0.82 + nearInk * 0.50), 0.0, 0.82));
   col = mix(col, uPaper, clamp(crest * darkWater * 0.70 + contour * (1.0 - lightWater) * (1.0 - darkWater) * 0.16, 0.0, 0.78));
-  vec4 vp = viewMatrix * vec4(vWorld, 1.0);
-  float sx = vp.x / max(0.001, -vp.z);
-  float moonPath = (1.0 - smoothstep(0.55, 1.0, abs(sx - uMoonSx) / mix(0.020, 0.007, vis))) * smoothstep(0.28, 0.60, vis) * (1.0 - smoothstep(0.93, 0.99, vis)) * smoothstep(0.34, 0.60, uNight);
-  col = mix(col, uPaper, clamp((contour + crest) * moonPath, 0.0, 1.0) * 0.85);
-  float duskStroke = smoothstep(0.70, 0.76, vis) * (1.0 - smoothstep(0.86, 0.90, vis)) * clamp(uDusk / 0.15, 0.0, 1.0) * (1.0 - uNight);
-  col = mix(col, uBeni, clamp(contour * duskStroke, 0.0, 1.0) * 0.70);
+  if (uNight > 0.0) {
+    vec4 vp = viewMatrix * vec4(vWorld, 1.0);
+    float sx = vp.x / max(0.001, -vp.z);
+    float mW = mix(0.020, 0.007, vis);
+    float mHalf = mW * mix(0.45, 1.30, hash(vec2(row, 21.7)));
+    float mCx = uMoonSx + (hash(vec2(row, 4.9)) - 0.5) * mW * 0.9;
+    float moonPath = (1.0 - smoothstep(0.35, 1.0, abs(sx - mCx) / mHalf)) * smoothstep(0.28, 0.60, vis) * (1.0 - smoothstep(0.93, 0.99, vis)) * smoothstep(0.34, 0.60, uNight);
+    col = mix(col, uPaper, clamp((contour + crest) * moonPath, 0.0, 1.0) * 0.85);
+  }
+  if (uDusk > 0.0 && uNight < 1.0) {
+    float duskStroke = smoothstep(0.70, 0.76, vis) * (1.0 - smoothstep(0.86, 0.90, vis)) * clamp(uDusk / 0.15, 0.0, 1.0) * (1.0 - uNight);
+    col = mix(col, uBeni, clamp(contour * duskStroke, 0.0, 1.0) * 0.70);
+  }
   col = printGrain(col);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
@@ -587,14 +597,16 @@ void main() {
   float darkKey = 1.0 - smoothstep(0.020, 0.0246, lum0);
   aaCol *= mix(1.0, min(1.0, lum0 * 1.08 / lumAa), darkKey);
   col = aaCol;
-  // Kentō-zure: the beni impression is one whole pixel up-left of the key impression;
+  // Kentō-zure: the beni impression is two whole pixels up-left of the key impression;
   // sumi stays fixed, leaving a narrow paper sliver rather than a blurry colour halo.
-  vec3 offB = texture2D(tDiffuse, vUv - vec2(1.0, -1.0) * px).rgb;
   float beniHere = smoothstep(0.10, 0.22, col.r - max(col.g, col.b));
-  float beniOff = smoothstep(0.10, 0.22, offB.r - max(offB.g, offB.b));
-  float notInk = smoothstep(0.03, 0.08, dot(col, vec3(0.2126, 0.7152, 0.0722)));
-  col = mix(col, offB, beniOff * (1.0 - beniHere) * notInk * 0.9);
-  col = mix(col, uPaper, beniHere * (1.0 - beniOff) * 0.65);
+  if (beniHere > 0.0) {
+    vec3 offB = texture2D(tDiffuse, vUv - vec2(2.0, -2.0) * px).rgb;
+    vec3 inB = texture2D(tDiffuse, vUv + vec2(2.0, -2.0) * px).rgb;
+    float beniOff = smoothstep(0.10, 0.22, offB.r - max(offB.g, offB.b));
+    float beniIn = smoothstep(0.10, 0.22, inB.r - max(inB.g, inB.b));
+    col = mix(col, uPaper, beniHere * beniIn * (1.0 - beniOff) * 0.85);
+  }
   // Washi tooth and sparse fibres, strongest where the paper was left light.
   vec2 fc = vUv * uResolution;
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -603,7 +615,7 @@ void main() {
   float tooth = paperTex.x - 0.5;
   float fib = smoothstep(0.64, 0.90, paperTex.y);
   float grain = (paperTex.z * 2.0 - 1.0) * 0.012;
-  col *= 1.0 + tooth * mix(0.025, 0.07, paperArea) - fib * 0.05 * paperArea - grain;
+  col *= 1.0 + tooth * mix(0.05, 0.16, paperArea) - fib * 0.12 * paperArea - grain;
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
