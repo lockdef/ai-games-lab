@@ -769,9 +769,6 @@ let cameraNudge = 0;
 let sceneTime = 0;
 let lastFrame = performance.now();
 let frameMsAvg = 16.7;
-let msaaLevel = quality === 'high' ? 4 : 0;
-let perfTuneFrames = 0;
-let lastPerfTuneFrame = 0;
 const keys = new Set();
 const touch = { left: false, right: false, action: false };
 let resultRendered = false;
@@ -904,7 +901,7 @@ function updateScreens() {
 }
 
 // --- visual animation helpers ---
-const tmpV = new THREE.Vector3(), tipV = new THREE.Vector3();
+const tmpV = new THREE.Vector3(), tipV = new THREE.Vector3(), moonV = new THREE.Vector3();
 function waterY(x, z, t) { return Math.sin(x * 0.16 + t * 0.7) * 0.08 + Math.sin(z * 0.31 - t * 0.42) * 0.05; }
 function floatVisiblePhase() { return ['cast', 'waiting', 'bite', 'fight', 'notice', 'caught'].includes(game.phase); }
 function updateFloat(dt) {
@@ -1040,6 +1037,10 @@ function updateWorld(dt) {
   camera.position.set(titlePan + Math.sin(sceneTime * 41) * shake * 0.12, 8.2 + Math.sin(sceneTime * 37) * shake * 0.06, 15.5);
   cameraTarget.set(titlePan * 0.34 + scenicYawX, 0.8, -17);
   camera.lookAt(cameraTarget);
+  camera.updateMatrixWorld();
+  moonV.set(6.0, 9.4, -78.8).applyMatrix4(camera.matrixWorldInverse);
+  waterMat.uniforms.uMoonSx.value = moonV.x / -moonV.z;
+  waterMat.uniforms.uDusk.value = dusk;
 }
 function updateHud() {
   dom.time.textContent = timeText(game);
@@ -1162,14 +1163,6 @@ function frame(nowMs) {
   const r0 = performance.now();
   post.render(scene, camera, sceneTime);
   frameMsAvg = frameMsAvg * 0.9 + (performance.now() - r0) * 0.1;
-  if (post.enabled && msaaLevel > 2) {
-    perfTuneFrames++;
-    if (perfTuneFrames >= 24 && perfTuneFrames - lastPerfTuneFrame >= 24 && frameMsAvg > 35) {
-      msaaLevel = 2;
-      lastPerfTuneFrame = perfTuneFrames;
-      post.setSamples(msaaLevel);
-    }
-  }
   if (pixelWaiter) { const fn = pixelWaiter; pixelWaiter = null; fn(sampleCanvasNow()); }
 }
 if (!REC) requestAnimationFrame(frame);

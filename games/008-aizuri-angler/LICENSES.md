@@ -12,7 +12,7 @@ Licence: self-made for this project.
 
 ## Textures
 
-No bitmap texture files are used. Paper grain, woodgrain, wave marks, pigment variation, and print texture are generated procedurally in shaders in `print-shader.js`.
+No bitmap texture files are used. Paper grain, woodgrain, wave marks, pigment variation, print texture, and the small noise/grain data textures are generated procedurally in `print-shader.js`.
 
 Licence: self-made for this project.
 
