@@ -1,6 +1,6 @@
 {
-  "runId": "run-2026-12-05T14-23-33-013Z",
-  "created": "2026-12-05T14:23:57.903Z",
+  "runId": "run-2026-12-05T18-10-57-444Z",
+  "created": "2026-12-05T18:12:05.210Z",
   "captures": [
     {
       "mode": "desktop",
@@ -9,9 +9,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.995,
-          "distinctColors": 102,
-          "luminanceStdDev": 38.1
+          "diffFraction": 0.9933,
+          "distinctColors": 119,
+          "luminanceStdDev": 38.21
         },
         "layout": {
           "outside": [],
@@ -82,15 +82,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "desktop-title.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.995,
-        "distinctColors": 102,
-        "luminanceStdDev": 38.1
+        "diffFraction": 0.9933,
+        "distinctColors": 119,
+        "luminanceStdDev": 38.21
       }
     },
     {
@@ -100,9 +105,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.995,
-          "distinctColors": 103,
-          "luminanceStdDev": 38.4
+          "diffFraction": 0.9933,
+          "distinctColors": 115,
+          "luminanceStdDev": 38.45
         },
         "layout": {
           "outside": [],
@@ -173,15 +178,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "desktop-cast-aim.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.995,
-        "distinctColors": 103,
-        "luminanceStdDev": 38.4
+        "diffFraction": 0.9933,
+        "distinctColors": 115,
+        "luminanceStdDev": 38.45
       }
     },
     {
@@ -191,9 +201,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9949,
-          "distinctColors": 102,
-          "luminanceStdDev": 38.44
+          "diffFraction": 0.9933,
+          "distinctColors": 116,
+          "luminanceStdDev": 38.5
         },
         "layout": {
           "outside": [],
@@ -226,12 +236,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.32,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.58,
-              "sc": 1.1
+              "o": 0.52,
+              "sc": 1.16
             }
           ]
         },
@@ -273,15 +283,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "desktop-waiting.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9949,
-        "distinctColors": 102,
-        "luminanceStdDev": 38.44
+        "diffFraction": 0.9933,
+        "distinctColors": 116,
+        "luminanceStdDev": 38.5
       }
     },
     {
@@ -291,9 +306,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9949,
-          "distinctColors": 103,
-          "luminanceStdDev": 38.43
+          "diffFraction": 0.9933,
+          "distinctColors": 115,
+          "luminanceStdDev": 38.5
         },
         "layout": {
           "outside": [],
@@ -326,20 +341,20 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.28,
+              "age": 0.32,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.53,
-              "sc": 1.14
+              "o": 0.52,
+              "sc": 1.16
             },
             {
-              "age": 0.28,
+              "age": 0.32,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.53,
-              "sc": 1.14
+              "o": 0.52,
+              "sc": 1.16
             }
           ]
         },
@@ -381,15 +396,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "desktop-nibble.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9949,
-        "distinctColors": 103,
-        "luminanceStdDev": 38.43
+        "diffFraction": 0.9933,
+        "distinctColors": 115,
+        "luminanceStdDev": 38.5
       }
     },
     {
@@ -399,9 +419,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9949,
-          "distinctColors": 102,
-          "luminanceStdDev": 38.4
+          "diffFraction": 0.9935,
+          "distinctColors": 122,
+          "luminanceStdDev": 38.42
         },
         "layout": {
           "outside": [],
@@ -434,20 +454,20 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.32,
+              "age": 0.2,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.52,
-              "sc": 1.16
+              "o": 0.58,
+              "sc": 1.1
             },
             {
-              "age": 0.32,
+              "age": 0.2,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.52,
-              "sc": 1.16
+              "o": 0.58,
+              "sc": 1.1
             }
           ]
         },
@@ -489,15 +509,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "desktop-bite.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9949,
-        "distinctColors": 102,
-        "luminanceStdDev": 38.4
+        "diffFraction": 0.9935,
+        "distinctColors": 122,
+        "luminanceStdDev": 38.42
       }
     },
     {
@@ -507,9 +532,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9949,
-          "distinctColors": 102,
-          "luminanceStdDev": 38.51
+          "diffFraction": 0.9933,
+          "distinctColors": 116,
+          "luminanceStdDev": 38.57
         },
         "layout": {
           "outside": [],
@@ -542,12 +567,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.23,
+              "age": 0.32,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.56,
-              "sc": 1.12
+              "o": 0.52,
+              "sc": 1.16
             }
           ]
         },
@@ -589,15 +614,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "desktop-fight.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9949,
-        "distinctColors": 102,
-        "luminanceStdDev": 38.51
+        "diffFraction": 0.9933,
+        "distinctColors": 116,
+        "luminanceStdDev": 38.57
       }
     },
     {
@@ -607,9 +637,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9949,
-          "distinctColors": 103,
-          "luminanceStdDev": 38.42
+          "diffFraction": 0.9933,
+          "distinctColors": 116,
+          "luminanceStdDev": 38.49
         },
         "layout": {
           "outside": [],
@@ -689,15 +719,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "desktop-linebreak.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9949,
-        "distinctColors": 103,
-        "luminanceStdDev": 38.42
+        "diffFraction": 0.9933,
+        "distinctColors": 116,
+        "luminanceStdDev": 38.49
       }
     },
     {
@@ -707,9 +742,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9949,
-          "distinctColors": 103,
-          "luminanceStdDev": 38.43
+          "diffFraction": 0.9933,
+          "distinctColors": 115,
+          "luminanceStdDev": 38.49
         },
         "layout": {
           "outside": [],
@@ -742,12 +777,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.23,
+              "age": 0.27,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.56,
-              "sc": 1.12
+              "o": 0.54,
+              "sc": 1.13
             }
           ]
         },
@@ -789,15 +824,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "desktop-caught.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9949,
-        "distinctColors": 103,
-        "luminanceStdDev": 38.43
+        "diffFraction": 0.9933,
+        "distinctColors": 115,
+        "luminanceStdDev": 38.49
       }
     },
     {
@@ -808,8 +848,8 @@
         "layoutOk": true,
         "pixels": {
           "diffFraction": 0.9965,
-          "distinctColors": 137,
-          "luminanceStdDev": 37.42
+          "distinctColors": 146,
+          "luminanceStdDev": 36.68
         },
         "layout": {
           "outside": [],
@@ -880,6 +920,11 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 1,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
@@ -887,8 +932,104 @@
       "image": "desktop-dusk.jpg",
       "pixelMetrics": {
         "diffFraction": 0.9965,
-        "distinctColors": 137,
-        "luminanceStdDev": 37.42
+        "distinctColors": 146,
+        "luminanceStdDev": 36.68
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "night",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9969,
+          "distinctColors": 106,
+          "luminanceStdDev": 25.24
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 5,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "waiting",
+          "time": "18:52",
+          "minutes": 1132,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "high",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "waiting",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0.895,
+              "nightMarksVisible": true
+            }
+          }
+        }
+      },
+      "image": "desktop-night.jpg",
+      "pixelMetrics": {
+        "diffFraction": 0.9969,
+        "distinctColors": 106,
+        "luminanceStdDev": 25.24
       }
     },
     {
@@ -898,9 +1039,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9965,
-          "distinctColors": 89,
-          "luminanceStdDev": 29.57
+          "diffFraction": 0.9969,
+          "distinctColors": 103,
+          "luminanceStdDev": 24.91
         },
         "layout": {
           "outside": [],
@@ -974,15 +1115,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 1,
+              "nightMarksVisible": true
             }
           }
         }
       },
       "image": "desktop-result.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9965,
-        "distinctColors": 89,
-        "luminanceStdDev": 29.57
+        "diffFraction": 0.9969,
+        "distinctColors": 103,
+        "luminanceStdDev": 24.91
       }
     },
     {
@@ -992,9 +1138,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9922,
-          "distinctColors": 98,
-          "luminanceStdDev": 41.97
+          "diffFraction": 0.9894,
+          "distinctColors": 103,
+          "luminanceStdDev": 41.37
         },
         "layout": {
           "outside": [],
@@ -1065,15 +1211,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-title.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9922,
-        "distinctColors": 98,
-        "luminanceStdDev": 41.97
+        "diffFraction": 0.9894,
+        "distinctColors": 103,
+        "luminanceStdDev": 41.37
       }
     },
     {
@@ -1083,9 +1234,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9866,
-          "distinctColors": 101,
-          "luminanceStdDev": 44.45
+          "diffFraction": 0.9828,
+          "distinctColors": 104,
+          "luminanceStdDev": 44.37
         },
         "layout": {
           "outside": [],
@@ -1156,15 +1307,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-cast-aim.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9866,
-        "distinctColors": 101,
-        "luminanceStdDev": 44.45
+        "diffFraction": 0.9828,
+        "distinctColors": 104,
+        "luminanceStdDev": 44.37
       }
     },
     {
@@ -1174,9 +1330,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9863,
-          "distinctColors": 102,
-          "luminanceStdDev": 44.61
+          "diffFraction": 0.9825,
+          "distinctColors": 104,
+          "luminanceStdDev": 44.55
         },
         "layout": {
           "outside": [],
@@ -1209,12 +1365,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.18,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.58,
-              "sc": 1.1
+              "o": 0.59,
+              "sc": 1.09
             }
           ]
         },
@@ -1256,15 +1412,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-waiting.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9863,
-        "distinctColors": 102,
-        "luminanceStdDev": 44.61
+        "diffFraction": 0.9825,
+        "distinctColors": 104,
+        "luminanceStdDev": 44.55
       }
     },
     {
@@ -1274,9 +1435,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9862,
-          "distinctColors": 104,
-          "luminanceStdDev": 44.57
+          "diffFraction": 0.9823,
+          "distinctColors": 106,
+          "luminanceStdDev": 44.49
         },
         "layout": {
           "outside": [],
@@ -1309,20 +1470,20 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.22,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.58,
-              "sc": 1.1
+              "o": 0.57,
+              "sc": 1.11
             },
             {
-              "age": 0.2,
+              "age": 0.22,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.58,
-              "sc": 1.1
+              "o": 0.57,
+              "sc": 1.11
             }
           ]
         },
@@ -1364,15 +1525,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-nibble.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9862,
-        "distinctColors": 104,
-        "luminanceStdDev": 44.57
+        "diffFraction": 0.9823,
+        "distinctColors": 106,
+        "luminanceStdDev": 44.49
       }
     },
     {
@@ -1382,9 +1548,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9894,
-          "distinctColors": 102,
-          "luminanceStdDev": 44.22
+          "diffFraction": 0.982,
+          "distinctColors": 106,
+          "luminanceStdDev": 44.44
         },
         "layout": {
           "outside": [],
@@ -1417,19 +1583,19 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.15,
+              "age": 0.13,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.61,
+              "o": 0.62,
               "sc": 1.07
             },
             {
-              "age": 0.15,
+              "age": 0.13,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.61,
+              "o": 0.62,
               "sc": 1.07
             }
           ]
@@ -1472,15 +1638,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-bite.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9894,
-        "distinctColors": 102,
-        "luminanceStdDev": 44.22
+        "diffFraction": 0.982,
+        "distinctColors": 106,
+        "luminanceStdDev": 44.44
       }
     },
     {
@@ -1490,9 +1661,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9863,
-          "distinctColors": 102,
-          "luminanceStdDev": 45
+          "diffFraction": 0.9824,
+          "distinctColors": 107,
+          "luminanceStdDev": 44.96
         },
         "layout": {
           "outside": [],
@@ -1525,12 +1696,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.18,
+              "age": 0.2,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.59,
-              "sc": 1.09
+              "o": 0.58,
+              "sc": 1.1
             }
           ]
         },
@@ -1572,15 +1743,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-fight.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9863,
-        "distinctColors": 102,
-        "luminanceStdDev": 45
+        "diffFraction": 0.9824,
+        "distinctColors": 107,
+        "luminanceStdDev": 44.96
       }
     },
     {
@@ -1590,9 +1766,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9874,
-          "distinctColors": 106,
-          "luminanceStdDev": 44.28
+          "diffFraction": 0.9822,
+          "distinctColors": 107,
+          "luminanceStdDev": 44.44
         },
         "layout": {
           "outside": [],
@@ -1625,12 +1801,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.17,
+              "age": 0.13,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.6,
-              "sc": 1.08
+              "o": 0.62,
+              "sc": 1.07
             }
           ]
         },
@@ -1672,15 +1848,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-linebreak.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9874,
-        "distinctColors": 106,
-        "luminanceStdDev": 44.28
+        "diffFraction": 0.9822,
+        "distinctColors": 107,
+        "luminanceStdDev": 44.44
       }
     },
     {
@@ -1690,9 +1871,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9863,
-          "distinctColors": 101,
-          "luminanceStdDev": 44.59
+          "diffFraction": 0.9822,
+          "distinctColors": 104,
+          "luminanceStdDev": 44.54
         },
         "layout": {
           "outside": [],
@@ -1725,12 +1906,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.18,
+              "age": 0.22,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.59,
-              "sc": 1.09
+              "o": 0.57,
+              "sc": 1.11
             }
           ]
         },
@@ -1772,15 +1953,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-caught.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9863,
-        "distinctColors": 101,
-        "luminanceStdDev": 44.59
+        "diffFraction": 0.9822,
+        "distinctColors": 104,
+        "luminanceStdDev": 44.54
       }
     },
     {
@@ -1790,9 +1976,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9883,
-          "distinctColors": 104,
-          "luminanceStdDev": 44.32
+          "diffFraction": 0.9851,
+          "distinctColors": 118,
+          "luminanceStdDev": 42.73
         },
         "layout": {
           "outside": [],
@@ -1863,15 +2049,116 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 1,
+              "night": 0,
+              "nightMarksVisible": false
             }
           }
         }
       },
       "image": "mobile-dusk.jpg",
       "pixelMetrics": {
+        "diffFraction": 0.9851,
+        "distinctColors": 118,
+        "luminanceStdDev": 42.73
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "night",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "diffFraction": 0.9883,
+          "distinctColors": 100,
+          "luminanceStdDev": 35.25
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 8,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "waiting",
+          "time": "18:52",
+          "minutes": 1132,
+          "dusk": false,
+          "aim": 0.1,
+          "power": 0.55,
+          "tension": null,
+          "line": null,
+          "stamina": null,
+          "fish": null,
+          "catches": 0,
+          "points": 0,
+          "emptyStrikes": 0,
+          "baitLost": 0,
+          "lineBreaks": 0,
+          "bara": 0,
+          "noticeReason": "",
+          "muted": false,
+          "quality": "low",
+          "ripples": []
+        },
+        "extra": {
+          "notice": "糸切れ",
+          "duskVisible": false,
+          "tensionVisible": false,
+          "powerVisible": false,
+          "cueVisible": false,
+          "catchVisible": false,
+          "resultVisible": false,
+          "resultRows": 0,
+          "gyotaku": false,
+          "best": "0点",
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "waiting",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 0.895,
+              "nightMarksVisible": true
+            }
+          }
+        }
+      },
+      "image": "mobile-night.jpg",
+      "pixelMetrics": {
         "diffFraction": 0.9883,
-        "distinctColors": 104,
-        "luminanceStdDev": 44.32
+        "distinctColors": 100,
+        "luminanceStdDev": 35.25
       }
     },
     {
@@ -1881,9 +2168,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9922,
-          "distinctColors": 85,
-          "luminanceStdDev": 39.36
+          "diffFraction": 0.9919,
+          "distinctColors": 96,
+          "luminanceStdDev": 32.26
         },
         "layout": {
           "outside": [],
@@ -1957,15 +2244,20 @@
               "snowcapFraction": 0.2,
               "concave": true,
               "snowColor": "#efe6d2"
+            },
+            "lighting": {
+              "dusk": 0,
+              "night": 1,
+              "nightMarksVisible": true
             }
           }
         }
       },
       "image": "mobile-result.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9922,
-        "distinctColors": 85,
-        "luminanceStdDev": 39.36
+        "diffFraction": 0.9919,
+        "distinctColors": 96,
+        "luminanceStdDev": 32.26
       }
     }
   ],
@@ -1973,10 +2265,25 @@
     "calls": 84,
     "triangles": 48948,
     "programs": 13,
-    "frameMs": 25.25,
+    "frameMs": 87.17,
+    "postSamples": 2,
     "budget": {
-      "calls": 120,
-      "triangles": 300000
+      "calls": 100,
+      "triangles": 300000,
+      "frameMs": 35
+    },
+    "ok": true
+  },
+  "perfMobile": {
+    "calls": 64,
+    "triangles": 15350,
+    "programs": 12,
+    "frameMs": 10.54,
+    "postSamples": 0,
+    "budget": {
+      "calls": 80,
+      "triangles": 300000,
+      "frameMs": 11
     },
     "ok": true
   },
@@ -2085,8 +2392,8 @@
     "desktop": {
       "startPhase": "title",
       "afterStart": "aim",
-      "aim": -0.29,
-      "afterCast": "waiting",
+      "aim": -0.072,
+      "afterCast": "cast",
       "muted": true,
       "ok": true
     },

@@ -14,7 +14,7 @@ const chromeBin = process.env.CHROME_BIN || '/opt/google/chrome/chrome';
 const evidenceRoot = path.join(gameDir, 'qa', 'evidence');
 const runId = 'run-' + new Date().toISOString().replace(/[:.]/g, '-');
 const outDir = path.join(evidenceRoot, runId);
-const states = ['title', 'cast-aim', 'waiting', 'nibble', 'bite', 'fight', 'linebreak', 'caught', 'dusk', 'result'];
+const states = ['title', 'cast-aim', 'waiting', 'nibble', 'bite', 'fight', 'linebreak', 'caught', 'dusk', 'night', 'result'];
 const MIME = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'], ['.mjs', 'text/javascript; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'], ['.png', 'image/png'], ['.jpg', 'image/jpeg'], ['.json', 'application/json'],
@@ -129,6 +129,7 @@ async function main() {
   const captures = [];
   const modeReports = {};
   let perf = null;
+  let perfMobile = null;
   let soundDecode = null;
   try {
     await waitFor(async () => {
@@ -273,14 +274,24 @@ async function main() {
       soundDecode = { ok: false, count: 0, files: [], failures: [{ name: 'decode-check', error: String(e?.message || e) }] };
     }
 
-    // performance during a live fight over 120 rendered frames (desktop high tier)
+    // performance during a live fight over 120 rendered frames, one tier at a time
     await cdp.send('Target.activateTarget', { targetId: desktop.targetId }).catch(() => {});
+    await mobile.evaluate('window.__qa.setPausedForScreenshot(true)');
     await desktop.evaluate('window.__qa.setState("fight")');
     await desktop.evaluate('window.__qa.setPausedForScreenshot(false)');
     await desktop.evaluate('new Promise(r=>{let n=0;const f=()=>{if(++n>=120)r(1);else requestAnimationFrame(f)};requestAnimationFrame(f)})');
     perf = await desktop.evaluate('window.__qa.metrics()');
-    perf.budget = { calls: 120, triangles: 300000 };
-    perf.ok = perf.calls < 120 && perf.triangles < 300000;
+    perf.budget = { calls: 100, triangles: 300000, frameMs: 35 };
+    perf.ok = perf.calls <= 100 && perf.triangles < 300000;
+
+    await cdp.send('Target.activateTarget', { targetId: mobile.targetId }).catch(() => {});
+    await desktop.evaluate('window.__qa.setPausedForScreenshot(true)');
+    await mobile.evaluate('window.__qa.setState("fight")');
+    await mobile.evaluate('window.__qa.setPausedForScreenshot(false)');
+    await mobile.evaluate('new Promise(r=>{let n=0;const f=()=>{if(++n>=120)r(1);else requestAnimationFrame(f)};requestAnimationFrame(f)})');
+    perfMobile = await mobile.evaluate('window.__qa.metrics()');
+    perfMobile.budget = { calls: 80, triangles: 300000, frameMs: 11 };
+    perfMobile.ok = perfMobile.calls <= 80 && perfMobile.triangles < 300000;
 
     for (const ctx of [desktop, mobile]) await cdp.send('Target.closeTarget', { targetId: ctx.targetId }).catch(() => {});
   } finally {
@@ -292,7 +303,7 @@ async function main() {
   }
 
   const playtest = JSON.parse(await readFile(path.join(gameDir, 'qa', 'playtest-report.json'), 'utf8').catch(() => '{}'));
-  const manifest = { runId, created: new Date().toISOString(), captures, perf, soundDecode, errors, input: { desktop: modeReports.desktop?.input, mobile: modeReports.mobile?.input } };
+  const manifest = { runId, created: new Date().toISOString(), captures, perf, perfMobile, soundDecode, errors, input: { desktop: modeReports.desktop?.input, mobile: modeReports.mobile?.input } };
   await writeFile(path.join(outDir, 'evidence.json'), JSON.stringify(manifest, null, 2));
 
   const get = (mode, st) => modeReports[mode]?.captures?.[st];
@@ -318,7 +329,7 @@ async function main() {
   const allLayout = captures.every(c => c.report.layoutOk);
   add('R14', allLayout ? 'built' : 'broken', 'evidence.json layout per capture', '各captureでviewport外・テキスト重なりを走査', '切り抜き内部の見た目は人の目では未確認');
   add('R15', noErr ? 'built' : 'broken', 'evidence.json errors', 'console error / exception / Log error を収集', errors.slice(0, 2).join(' / ') || 'なし');
-  add('R16', perf?.ok ? 'built' : 'broken', 'evidence.json perf', `戦闘中120フレーム: calls=${perf?.calls}, triangles=${perf?.triangles}, programs=${perf?.programs}, swiftshader frameMs=${perf?.frameMs}`, 'SwiftShader時間は相対値。実機GPUでは未確認');
+  add('R16', perf?.ok && perfMobile?.ok ? 'built' : 'broken', 'evidence.json perf', `戦闘中120フレーム high: calls=${perf?.calls}, triangles=${perf?.triangles}, programs=${perf?.programs}, swiftshader frameMs=${perf?.frameMs}, postSamples=${perf?.postSamples} / low: calls=${perfMobile?.calls}, triangles=${perfMobile?.triangles}, programs=${perfMobile?.programs}, swiftshader frameMs=${perfMobile?.frameMs}`, 'SwiftShader時間は相対値。実機GPUでは未確認');
   const soundNames = soundDecode?.files?.map(f => `${f.name}:${f.duration}s`).join(' ') || '';
   const soundTotal = soundDecode?.total ?? (soundDecode?.count || 0) + (soundDecode?.failures?.length || 0);
   add('R17', soundDecode?.ok ? 'built' : 'broken', 'evidence.json soundDecode.files', `audio.jsのSOUND_FILESを${soundDecode?.ext || '拡張子不明'}でfetchしdecodeAudioData: ${soundDecode?.count ?? 0}/${soundTotal}件。${soundNames}`, soundDecode?.failures?.length ? soundDecode.failures.map(f => `${f.name}: ${f.error}`).join(' / ') : '実際の音量・音色は人の耳では未確認');
@@ -335,6 +346,10 @@ async function main() {
   const fujiLook = get('desktop', 'title')?.extra.look?.fuji;
   const fujiOk = fujiLook?.concave === true && Math.abs(fujiLook.baseAngleDeg - 15) <= 0.6 && Math.abs(fujiLook.topAngleDeg - 38) <= 0.6 && fujiLook.topQuarterMinAngleDeg >= 37.5 && fujiLook.snowcapFraction === 0.2 && fujiLook.snowColor === '#efe6d2';
   add('R20', fujiOk && visualPair('title') ? 'built' : 'broken', 'desktop-title.jpg / mobile-title.jpg / evidence.json look', `base=${fujiLook?.baseAngleDeg}°、mid=${fujiLook?.midAngleDeg}°、top=${fujiLook?.topAngleDeg}°、topQuarterMin=${fujiLook?.topQuarterMinAngleDeg}°、snowcap=${fujiLook?.snowcapFraction}、snow=${fujiLook?.snowColor}`, '北斎らしさの最終判断は人の目では未確認');
+  const nightLook = get('desktop', 'night')?.extra.look?.lighting;
+  const nightSnap = get('desktop', 'night')?.snap;
+  const nightOk = visualPair('night') && nightSnap?.phase === 'waiting' && nightSnap?.time === '18:52' && nightLook?.night > 0.6 && nightLook?.nightMarksVisible === true;
+  add('R21', nightOk ? 'built' : 'broken', 'desktop-night.jpg / mobile-night.jpg / evidence.json look', `18:52 waiting、night=${nightLook?.night}、nightMarks=${nightLook?.nightMarksVisible}`, '夜の色味の最終判断は人の目では未確認');
   const counts = rows.reduce((a, r) => (a[r.verdict] = (a[r.verdict] || 0) + 1, a), {});
   const fail = rows.filter(r => r.verdict === 'broken' || r.verdict === 'missing');
   const rel = img => `evidence/${runId}/${img}`;
@@ -347,6 +362,7 @@ async function main() {
       R18: [rel('desktop-title.jpg'), rel('desktop-waiting.jpg'), rel('evidence.json')],
       R19: [rel('mobile-result.jpg'), rel('mobile-cast-aim.jpg'), rel('evidence.json')],
       R20: [rel('desktop-title.jpg'), rel('mobile-title.jpg'), rel('evidence.json')],
+      R21: [rel('desktop-night.jpg'), rel('mobile-night.jpg'), rel('evidence.json')],
     };
     return (map[id] || []).join('<br>');
   };
@@ -355,12 +371,12 @@ async function main() {
   for (const r of rows) md += `| ${r.id} | ${r.verdict} | ${evidenceFor(r.id) || r.evidence} | ${r.how} | ${r.guess} |\n`;
   md += `\n## 集計\n\n`;
   for (const k of ['built', 'missing', 'broken', '未確認']) md += `- ${k}: ${counts[k] || 0}\n`;
-  md += `\n## 性能\n\n- draw calls: ${perf?.calls ?? '不明'} / budget < 120\n- triangles: ${perf?.triangles ?? '不明'} / budget < 300k\n- programs: ${perf?.programs ?? '不明'}\n- SwiftShader renderer frame time: ${perf?.frameMs ?? '不明'} ms（CPU rasterizerの相対値）\n`;
+  md += `\n## 性能\n\n- q=high draw calls: ${perf?.calls ?? '不明'} / budget <= 100\n- q=high triangles: ${perf?.triangles ?? '不明'} / budget < 300k\n- q=high programs: ${perf?.programs ?? '不明'}\n- q=high SwiftShader renderer frame time: ${perf?.frameMs ?? '不明'} ms（CPU rasterizerの相対値、guard <= 35）\n- q=high post samples at measurement: ${perf?.postSamples ?? '不明'}\n- q=low draw calls: ${perfMobile?.calls ?? '不明'} / budget <= 80\n- q=low triangles: ${perfMobile?.triangles ?? '不明'} / budget < 300k\n- q=low programs: ${perfMobile?.programs ?? '不明'}\n- q=low SwiftShader renderer frame time: ${perfMobile?.frameMs ?? '不明'} ms（CPU rasterizerの相対値、guard <= 11）\n`;
   md += `\n## playtest要約\n\n- 上手いbot平均: ${playtest.summary?.compAvg?.toFixed?.(1) ?? '不明'}尾、rareあり ${playtest.summary?.compRareSeeds ?? '不明'}/14 seeds\n- 初心者bot平均: ${playtest.summary?.noviceAvg?.toFixed?.(1) ?? '不明'}尾（0.45秒遅れ・竿あてなし）\n- 無作為bot平均: ${playtest.summary?.rndAvg?.toFixed?.(1) ?? '不明'}尾\n- 空アワセbot平均: ${playtest.summary?.dipEmptyAvg?.toFixed?.(1) ?? '不明'}回\n- 夕マヅメ外rare: ${playtest.summary?.rareOutside ?? '不明'}件\n`;
   md += `\nまだ人は遊んでいません。\n`;
   await writeFile(path.join(gameDir, 'qa', 'handoff.md'), md);
   console.log(`harness evidence: qa/evidence/${runId}`);
-  console.log(`verdicts built=${counts.built || 0} missing=${counts.missing || 0} broken=${counts.broken || 0} 未確認=${counts['未確認'] || 0}; perf calls=${perf?.calls} tris=${perf?.triangles}`);
+  console.log(`verdicts built=${counts.built || 0} missing=${counts.missing || 0} broken=${counts.broken || 0} 未確認=${counts['未確認'] || 0}; perf high=${perf?.calls}/${perf?.triangles}/${perf?.frameMs}ms low=${perfMobile?.calls}/${perfMobile?.triangles}/${perfMobile?.frameMs}ms`);
   if (fail.length) {
     console.error('BROKEN/MISSING: ' + fail.map(r => r.id).join(', '));
     process.exit(3);

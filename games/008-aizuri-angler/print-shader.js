@@ -33,6 +33,26 @@ void main() {
   vCenter = cc.xy / max(0.0001, cc.w);
   gl_Position = c;
 }`;
+
+const PRINT_GRAIN = `
+float pgHash(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
+float pgNoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(pgHash(i), pgHash(i + vec2(1, 0)), f.x), mix(pgHash(i + vec2(0, 1)), pgHash(i + vec2(1, 1)), f.x), f.y);
+}
+vec3 printGrain(vec3 c) {
+  vec2 fc = gl_FragCoord.xy;
+#ifdef PG_LOW
+  float mottle = pgNoise(fc / 110.0);
+#else
+  float mottle = pgNoise(fc / 110.0) * 0.55 + pgNoise(fc / 28.0 + 7.1) * 0.45;
+#endif
+  float wood = sin(fc.y * 0.70 + pgNoise(fc * vec2(0.006, 0.05)) * 9.0) * smoothstep(0.40, 0.72, mottle);
+  float ink = 1.0 - clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)) * 1.6, 0.0, 0.85);
+  return c * (1.0 + ((mottle - 0.5) * 0.30 + wood * 0.05) * ink);
+}
+`;
+
 const BOKASHI_FRAG = `
 precision highp float;
 varying vec3 vWorld;
@@ -44,6 +64,10 @@ uniform vec3 uPigmentDark;
 uniform vec2 uLightScreen;
 uniform float uStrength;
 uniform float uNoiseAmp;
+uniform float uDusk;
+uniform float uNight;
+uniform float uNightAmt;
+${PRINT_GRAIN}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 void main() {
   vec2 ndc = vClip.xy / max(0.0001, vClip.w);
@@ -53,23 +77,37 @@ void main() {
   float t = smoothstep(-0.42, 0.64, along + uneven);
   // MDPI bokashi: pigment gradation belongs to the object on screen; the key lines carry the detail.
   vec3 col = mix(uPigmentDark, uPigment, clamp(t * uStrength + (1.0 - uStrength) * 0.58, 0.0, 1.0));
+  col *= mix(vec3(1.0), vec3(0.82, 0.86, 0.94), uDusk * (1.0 - uNight));
+  col = mix(col, col * vec3(0.30, 0.40, 0.62), uNight * uNightAmt);
+  col = printGrain(col);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
-export function createBokashiMaterial({ pigment = 'ai', dark = 'deep', center = [0, 0, 0], lightScreen = [0.22, 0.8], strength = 0.78, noiseAmp = 0.12, side = THREE.FrontSide } = {}) {
+export const printLitMaterials = [];
+export function setPrintLight(dusk, night) {
+  for (const mat of printLitMaterials) {
+    mat.uniforms.uDusk.value = dusk;
+    mat.uniforms.uNight.value = night;
+  }
+}
+export function createBokashiMaterial({ pigment = 'ai', dark = 'deep', center = [0, 0, 0], lightScreen = [0.22, 0.8], strength = 0.78, noiseAmp = 0.12, nightAmt = 1, side = THREE.FrontSide, low = false } = {}) {
   const col = typeof pigment === 'string' ? hex(pigment) : new THREE.Color(pigment);
   const dc = typeof dark === 'string' ? hex(dark) : new THREE.Color(dark);
-  return new THREE.ShaderMaterial({
+  const mat = new THREE.ShaderMaterial({
     vertexShader: BOKASHI_VERT,
     fragmentShader: BOKASHI_FRAG,
+    defines: low ? { PG_LOW: 1 } : {},
     uniforms: {
       uPigment: { value: col }, uPigmentDark: { value: dc },
       uCenterWorld: { value: new THREE.Vector3(...center) },
       uLightScreen: { value: new THREE.Vector2(...lightScreen) },
       uStrength: { value: strength }, uNoiseAmp: { value: noiseAmp },
+      uDusk: { value: 0 }, uNight: { value: 0 }, uNightAmt: { value: nightAmt },
     },
     side,
   });
+  printLitMaterials.push(mat);
+  return mat;
 }
 
 const LAND_VERT = `
@@ -87,6 +125,10 @@ uniform vec3 uTop;
 uniform float uY0;
 uniform float uY1;
 uniform float uNoiseAmp;
+uniform float uDusk;
+uniform float uNight;
+uniform float uNightAmt;
+${PRINT_GRAIN}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -95,25 +137,35 @@ float noise(vec2 p) {
 void main() {
   float ragged = (noise(vec2(vWorld.x * 0.23, vWorld.y * 0.7)) - 0.5) * uNoiseAmp;
   float t = smoothstep(uY0, uY1, vWorld.y + ragged);
-  gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
+  vec3 col = mix(uBottom, uTop, t);
+  col *= mix(vec3(1.0), vec3(0.82, 0.86, 0.94), uDusk * (1.0 - uNight));
+  col = mix(col, col * vec3(0.30, 0.40, 0.62), uNight * uNightAmt);
+  col = printGrain(col);
+  gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
 function paletteColor(c) { return typeof c === 'string' ? hex(c) : new THREE.Color(c); }
 export function mixPalette(a, b, t) { return paletteColor(a).lerp(paletteColor(b), t); }
-export function createVerticalBokashiMaterial({ bottom = 'ai', top = 'asagi', y0 = 0, y1 = 8, noiseAmp = 0.32 } = {}) {
-  return new THREE.ShaderMaterial({
+export function createVerticalBokashiMaterial({ bottom = 'ai', top = 'asagi', y0 = 0, y1 = 8, noiseAmp = 0.32, low = false } = {}) {
+  const mat = new THREE.ShaderMaterial({
     vertexShader: LAND_VERT,
     fragmentShader: LAND_FRAG,
+    defines: low ? { PG_LOW: 1 } : {},
     uniforms: {
       uBottom: { value: paletteColor(bottom) }, uTop: { value: paletteColor(top) },
       uY0: { value: y0 }, uY1: { value: y1 }, uNoiseAmp: { value: noiseAmp },
+      uDusk: { value: 0 }, uNight: { value: 0 }, uNightAmt: { value: 1 },
     },
   });
+  printLitMaterials.push(mat);
+  return mat;
 }
 
 const OUTLINE_VERT = `
 uniform float uWidth;
 uniform vec2 uResolution;
+uniform float uFlat;
+uniform vec3 uFlatCenter;
 float hash(vec3 p) { return fract(sin(dot(p, vec3(17.1, 31.7, 11.3))) * 43758.5453); }
 void main() {
   mat4 im = mat4(1.0);
@@ -122,9 +174,18 @@ void main() {
   #endif
   vec4 mv = modelViewMatrix * im * vec4(position, 1.0);
   vec4 clip = projectionMatrix * mv;
-  vec3 n = normalize(mat3(modelViewMatrix * im) * normal);
-  vec4 nc = projectionMatrix * vec4(n, 0.0);
-  vec2 dir = normalize(nc.xy + vec2(0.00001, 0.00002));
+  vec2 dir;
+  if (uFlat > 0.5) {
+    vec4 centerClip = projectionMatrix * modelViewMatrix * im * vec4(uFlatCenter, 1.0);
+    vec2 radial = clip.xy / max(0.0001, clip.w) - centerClip.xy / max(0.0001, centerClip.w);
+    float radialLen = length(radial);
+    dir = radial / max(radialLen, 0.0001);
+    dir *= step(0.0001, radialLen);
+  } else {
+    vec3 n = normalize(mat3(modelViewMatrix * im) * normal);
+    vec4 nc = projectionMatrix * vec4(n, 0.0);
+    dir = normalize(nc.xy + vec2(0.00001, 0.00002));
+  }
   float variation = 0.86 + 0.28 * hash(position); // 手で引いた墨線のわずかな太さ差
   vec2 px = dir * uWidth * variation * 2.0 / uResolution;
   clip.xy += px * clip.w;
@@ -145,6 +206,8 @@ export function createOutlineMaterial(width = 1.7, color = PALETTE.sumi) {
       uWidth: { value: width },
       uResolution: { value: new THREE.Vector2(1280, 720) },
       uColor: { value: new THREE.Color(color) },
+      uFlat: { value: 0 },
+      uFlatCenter: { value: new THREE.Vector3() },
     },
     side: THREE.BackSide,
   });
@@ -191,6 +254,7 @@ float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+${PRINT_GRAIN}
 float printedLine(float coord, float widthPx) {
   float d = abs(fract(coord) - 0.5);
   float fw = max(0.00001, fwidth(coord));
@@ -201,6 +265,7 @@ void main() {
   // Hiroshige water: an uneven hand-brushed bokashi, dark at the near shore,
   // diluted toward the distance, then closed by a narrow deep band at the horizon.
   float depthT = clamp(vUv.y, 0.0, 1.0);
+  float vis = clamp((vUv.y - 0.26) / 0.69, 0.0, 1.0);
   float edgeNoise = noise(vec2(vWorld.x * 0.052, depthT * 8.5) + vec2(uTime * 0.006, 0.0)) - 0.5;
   float fibreNoise = noise(vec2(vWorld.x * 0.31 + 4.0, depthT * 19.0)) - 0.5;
   float t = clamp(depthT + edgeNoise * 0.12 + fibreNoise * 0.028, 0.0, 1.0);
@@ -216,19 +281,20 @@ void main() {
   // low-frequency sines, so each printed line undulates instead of ruling straight
   // across the sea. pow(depthT, 1.24) opens the spacing toward the viewer while the
   // far rows compress into the horizon. Noise clusters break the lines into groups.
-  float rows = pow(depthT, 1.24) * 28.0;
+  float nearW = mix(2.6, 1.0, smoothstep(0.0, 0.42, vis));
+  float rows = pow(vis, 1.24) * 28.0;
   float rowSeed = floor(rows);
   float h0 = hash(vec2(rowSeed, 2.17));
   float freq0 = mix(0.18, 0.32, hash(vec2(rowSeed, 5.3)));
   float phase0 = rowSeed * 1.91 + uTime * (0.075 + h0 * 0.09);
-  float amp0 = mix(0.18, 0.42, smoothstep(0.04, 0.90, depthT)) * mix(0.78, 1.12, h0);
+  float amp0 = mix(0.18, 0.42, smoothstep(0.04, 0.90, vis)) * mix(0.78, 1.12, h0);
   float sway0 = sin(vWorld.x * freq0 + phase0) * amp0;
   sway0 += sin(vWorld.x * freq0 * 2.13 + phase0 * 0.71) * amp0 * 0.20;
   float coord0 = rows + sway0;
   float row = floor(coord0);
   float hr = hash(vec2(row, 7.31));
   float rowActive = step(hash(vec2(row, 11.9)), uLineCount);
-  float segmentWidth = mix(15.0, 29.0, hr);
+  float segmentWidth = mix(15.0, 29.0, hr) * mix(0.40, 1.0, smoothstep(0.0, 0.45, pow(max(row, 0.0) / 28.0, 0.806)));
   float sx0 = (vWorld.x + 92.0) / segmentWidth;
   float seg0 = floor(sx0);
   float sf0 = fract(sx0);
@@ -236,12 +302,12 @@ void main() {
   float endFade0 = smoothstep(0.0, 0.055, sf0) * (1.0 - smoothstep(0.945, 1.0, sf0));
   float brokenNoise = noise(vec2(vWorld.x * 0.115 - row * 0.17, row * 0.37));
   float cluster = segOn0 * endFade0 * (0.68 + 0.32 * smoothstep(0.18, 0.52, brokenNoise));
-  float contour = printedLine(coord0, mix(0.62, 1.58, hr)) * cluster * rowActive;
+  float contour = printedLine(coord0, mix(0.62, 1.58, hr) * (0.45 + 0.55 * sin(3.14159 * sf0)) * nearW) * cluster * rowActive;
   contour *= 1.0 - horizon * 0.72;
 
   // Thin paper crest lines sit only on the dark near water. They follow a separate,
   // slightly shorter rhythm so the foreground surface does not become a uniform grid.
-  float crestRows = pow(depthT, 1.18) * 24.0 + 0.37;
+  float crestRows = pow(vis, 1.18) * 24.0 + 0.37;
   float crestSeed = floor(crestRows);
   float h1 = hash(vec2(crestSeed, 4.73));
   float freq1 = mix(0.22, 0.38, h1);
@@ -252,26 +318,29 @@ void main() {
   float coord1 = crestRows + sway1;
   float crestRow = floor(coord1);
   float crestActive = step(hash(vec2(crestRow, 13.7)), uLineCount);
-  float crestSegWidth = mix(10.0, 19.0, h1);
+  float crestSegWidth = mix(3.0, 6.5, h1);
   float sx1 = (vWorld.x + 86.0) / crestSegWidth;
   float seg1 = floor(sx1);
   float sf1 = fract(sx1);
-  float crestSegOn = step(0.22, hash(vec2(crestRow, seg1 + 8.7)));
+  float crestSegOn = step(0.40, hash(vec2(crestRow, seg1 + 8.7)));
   float crestEndFade = smoothstep(0.0, 0.07, sf1) * (1.0 - smoothstep(0.93, 1.0, sf1));
   float crestCluster = crestSegOn * crestEndFade * smoothstep(0.24, 0.56, noise(vec2(vWorld.x * 0.061 - crestRow * 0.13, crestRow * 0.41)));
-  float crest = printedLine(coord1, mix(0.55, 0.92, h1)) * crestCluster * crestActive;
-  crest *= (1.0 - smoothstep(0.12, 0.43, depthT)) * (1.0 - uNight * 0.48);
+  float crest = printedLine(coord1, mix(0.65, 1.05, h1) * (0.40 + 0.60 * sin(3.14159 * sf1)) * nearW) * crestCluster * crestActive;
+  crest *= (1.0 - smoothstep(0.20, 0.46, vis)) * (1.0 - uNight * 0.48);
 
-  float lightWater = smoothstep(0.24, 0.52, depthT) * (1.0 - smoothstep(0.89, 0.98, depthT));
-  float darkWater = 1.0 - smoothstep(0.14, 0.44, depthT);
-  col = mix(col, uDeep, clamp(contour * lightWater * 0.82, 0.0, 0.82));
-  col = mix(col, uPaper, clamp(crest * darkWater * 0.78 + contour * (1.0 - lightWater) * 0.16, 0.0, 0.78));
+  float lightWater = smoothstep(0.30, 0.58, vis) * (1.0 - smoothstep(0.91, 1.0, vis));
+  float darkWater = 1.0 - smoothstep(0.34, 0.62, vis);
+  float nearInk = (1.0 - lightWater) * darkWater;
+  col = mix(col, uDeep, clamp(contour * (lightWater * 0.82 + nearInk * 0.50), 0.0, 0.82));
+  col = mix(col, uPaper, clamp(crest * darkWater * 0.70 + contour * (1.0 - lightWater) * (1.0 - darkWater) * 0.16, 0.0, 0.78));
+  col = printGrain(col);
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
 export function createWaterMaterial(quality = 'high') {
   return new THREE.ShaderMaterial({
     vertexShader: WATER_VERT, fragmentShader: WATER_FRAG,
+    defines: quality === 'low' ? { PG_LOW: 1 } : {},
     uniforms: {
       uTime: { value: 0 }, uNight: { value: 0 },
       uDeep: { value: hex('deep') }, uAi: { value: hex('ai') }, uAsagi: { value: hex('asagi') }, uPaper: { value: hex('paper') },
@@ -299,6 +368,7 @@ float noise(vec2 p) {
   vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
+${PRINT_GRAIN}
 vec3 toSrgb(vec3 c) { return pow(max(c, vec3(0.0)), vec3(1.0 / 2.2)); }
 vec3 toLin(vec3 c) { return pow(max(c, vec3(0.0)), vec3(2.2)); }
 float skyCoord(float y) {
@@ -327,31 +397,29 @@ void main() {
   // Suyari-gasumi: two thin blue haze bands and one paper reserve crossing behind
   // the mountain and headlands. They are broken like separately printed cloud blocks.
   float kasumiLow = cloudBand(0.335, 0.013, 0.005, 1.0) * 0.72;
-  float kasumiPaper = cloudBand(0.485, 0.010, 0.005, 2.0) * 0.9;
-  float kasumiHigh = cloudBand(0.635, 0.012, 0.005, 3.0) * 0.56;
+  float kasumiPaper = cloudBand(0.485, 0.034, 0.004, 2.0) * 0.9;
+  float kasumiHigh = cloudBand(0.640, 0.026, 0.004, 3.0) * 0.56;
   colS = mix(colS, asagiS, clamp(kasumiLow + kasumiHigh, 0.0, 0.76) * (1.0 - uNight * 0.72));
   colS = mix(colS, paperS, kasumiPaper * (1.0 - uNight * 0.68));
 
   // At yūmazume a single beni fukiage band rises from the horizon. Blue is first lifted
   // back toward paper inside the band, keeping the edges red/paper rather than purple.
-  float bandCenter = 0.305 + uDusk * 0.030;
+  float bandCenter = 0.36 + uDusk * 0.05;
   float redD = ys - bandCenter - rag * 0.6;
-  float upperFalloff = 0.02 + 0.065 * uDusk;
-  float redStrength = 0.95 * clamp(uDusk / 0.15, 0.0, 1.0);
-  float redBand = (redD >= 0.0 ? exp(-pow(redD / upperFalloff, 2.0)) : exp(-pow(redD / 0.040, 2.0))) * redStrength;
-  redBand *= smoothstep(0.025, 0.10, ys);
+  float redBand = (1.0 - smoothstep(0.020, 0.032, -redD)) * (1.0 - smoothstep(0.020, 0.090, redD)) * 0.85 * clamp(uDusk / 0.15, 0.0, 1.0);
   redBand = clamp(redBand, 0.0, 1.0);
   colS = mix(colS, paperS, redBand * 0.20);
   colS = mix(colS, beniS, redBand * (1.0 - uNight * 0.45));
 
   vec3 nightS = toSrgb(uDeep * 0.58);
   colS = mix(colS, nightS, uNight * smoothstep(0.12, 0.42, ys) * 0.92);
-  gl_FragColor = vec4(toLin(colS), 1.0);
+  gl_FragColor = vec4(printGrain(toLin(colS)), 1.0);
   #include <colorspace_fragment>
 }`;
-export function createSkyMaterial() {
+export function createSkyMaterial(quality = 'high') {
   return new THREE.ShaderMaterial({
     vertexShader: SKY_VERT, fragmentShader: SKY_FRAG,
+    defines: quality === 'low' ? { PG_LOW: 1 } : {},
     uniforms: {
       uPaper: { value: hex('paper') }, uDeep: { value: hex('deep') }, uAi: { value: hex('ai') }, uAsagi: { value: hex('asagi') }, uBeni: { value: hex('beni') },
       uDusk: { value: 0 }, uNight: { value: 0 }, uTime: { value: 0 },
@@ -396,6 +464,7 @@ export function createPaperPost(renderer, width, height, quality) {
   const rt = new THREE.WebGLRenderTarget(width, height, {
     minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
     format: THREE.RGBAFormat, depthBuffer: true, stencilBuffer: false,
+    samples: 4, colorSpace: THREE.SRGBColorSpace, resolveDepthBuffer: false, resolveStencilBuffer: false,
   });
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -412,6 +481,11 @@ export function createPaperPost(renderer, width, height, quality) {
   return {
     enabled, rt, scene, camera, mat,
     setSize(w, h) { rt.setSize(w, h); mat.uniforms.uResolution.value.set(w, h); },
+    setSamples(n) {
+      if (rt.samples === n) return;
+      rt.samples = n;
+      rt.dispose();
+    },
     render(scene3, camera3, time) {
       if (!enabled) { renderer.setRenderTarget(null); renderer.render(scene3, camera3); return; }
       mat.uniforms.uTime.value = time;

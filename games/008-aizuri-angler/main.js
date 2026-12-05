@@ -6,7 +6,7 @@ import {
 } from './game-core.js';
 import {
   PALETTE, hex, createBokashiMaterial, addOutline, createOutlineMaterial, setOutlineResolution,
-  createWaterMaterial, createSkyMaterial, createPaperPost, createVerticalBokashiMaterial, mixPalette,
+  createWaterMaterial, createSkyMaterial, createPaperPost, createVerticalBokashiMaterial, mixPalette, setPrintLight,
 } from './print-shader.js';
 import { FishingAudio } from './audio.js';
 
@@ -29,7 +29,7 @@ const dom = {
 };
 window.addEventListener('error', e => { dom.err.textContent = 'エラー: ' + (e.message || 'unknown'); dom.err.classList.remove('hidden'); });
 
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality === 'low', alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.info.autoReset = false;
 renderer.setClearColor(hex('paper'), 1);
@@ -41,12 +41,12 @@ const cameraTarget = new THREE.Vector3(0, 0.8, -17);
 camera.lookAt(cameraTarget);
 
 const pigment = {
-  deep: createBokashiMaterial({ pigment: 'deep', dark: 'sumi', strength: 0.62, noiseAmp: 0.09 }),
-  ai: createBokashiMaterial({ pigment: 'ai', dark: 'deep', strength: 0.7, noiseAmp: 0.1 }),
-  asagi: createBokashiMaterial({ pigment: 'asagi', dark: 'ai', strength: 0.62, noiseAmp: 0.1 }),
-  paper: createBokashiMaterial({ pigment: 'paper', dark: 'asagi', strength: 0.45, noiseAmp: 0.08 }),
-  beni: createBokashiMaterial({ pigment: 'beni', dark: 'sumi', strength: 0.48, noiseAmp: 0.06 }),
-  sumi: createBokashiMaterial({ pigment: 'sumi', dark: 'sumi', strength: 0.28, noiseAmp: 0.04 }),
+  deep: createBokashiMaterial({ low: quality === 'low', pigment: 'deep', dark: 'sumi', strength: 0.62, noiseAmp: 0.09 }),
+  ai: createBokashiMaterial({ low: quality === 'low', pigment: 'ai', dark: 'deep', strength: 0.7, noiseAmp: 0.1 }),
+  asagi: createBokashiMaterial({ low: quality === 'low', pigment: 'asagi', dark: 'ai', strength: 0.62, noiseAmp: 0.1 }),
+  paper: createBokashiMaterial({ low: quality === 'low', pigment: 'paper', dark: 'asagi', strength: 0.45, noiseAmp: 0.08 }),
+  beni: createBokashiMaterial({ low: quality === 'low', pigment: 'beni', dark: 'sumi', strength: 0.48, noiseAmp: 0.06 }),
+  sumi: createBokashiMaterial({ low: quality === 'low', pigment: 'sumi', dark: 'sumi', strength: 0.28, noiseAmp: 0.04 }),
 };
 const flatInk = new THREE.MeshBasicMaterial({ color: hex('sumi'), side: THREE.DoubleSide });
 const flatPaper = new THREE.MeshBasicMaterial({ color: hex('paper'), side: THREE.DoubleSide });
@@ -182,7 +182,7 @@ const water = new THREE.Mesh(new THREE.PlaneGeometry(170, 105, waterSeg[0], wate
 water.rotation.x = -Math.PI / 2;
 water.position.set(0, 0, -25);
 scene.add(water);
-const skyMat = createSkyMaterial();
+const skyMat = createSkyMaterial(quality);
 const sky = new THREE.Mesh(new THREE.PlaneGeometry(190, 78, 1, 1), skyMat);
 sky.position.set(0, 26, -88);
 scene.add(sky);
@@ -238,7 +238,7 @@ function makeFujiSpec(height = 23, segments = 40) {
 }
 const fujiSpec = makeFujiSpec();
 const fujiPts = fujiSpec.points;
-const fuji = shapeMesh(fujiPts, createVerticalBokashiMaterial({ bottom: 'deep', top: mixPalette('ai', 'asagi', 0.58), y0: 1.0, y1: 11.2, noiseAmp: 0.48 }), -80);
+const fuji = shapeMesh(fujiPts, createVerticalBokashiMaterial({ low: quality === 'low', bottom: 'deep', top: mixPalette('ai', 'asagi', 0.58), y0: 1.0, y1: 11.2, noiseAmp: 0.48 }), -80);
 fuji.scale.set(0.45, 0.45, 1); fuji.position.set(-7.55, 1.0, -80); scene.add(fuji);
 addOpenInkContour(fuji, fujiPts, 0.30);
 const snowPts = fujiSpec.snowPoints;
@@ -247,31 +247,31 @@ snow.scale.set(0.45, 0.45, 1); snow.position.set(-7.55, 1.0, -79.8); scene.add(s
 addShapeInkOutline(snow, snowPts, 0.25);
 
 const farHillPts = [[-90, 0], [-62, 1.2], [-36, 0.9], [-12, 1.5], [16, 1.0], [45, 1.6], [90, 0.8], [90, -5], [-90, -5]];
-const farHills = shapeMesh(farHillPts, createVerticalBokashiMaterial({
+const farHills = shapeMesh(farHillPts, createVerticalBokashiMaterial({ low: quality === 'low',
   bottom: mixPalette('ai', 'paper', 0.34), top: mixPalette('asagi', 'paper', 0.38), y0: 0.2, y1: 2.1, noiseAmp: 0.4,
 }), -72);
 farHills.position.y = 0.6; scene.add(farHills);
 addOpenInkContour(farHills, farHillPts.slice(0, 7), 0.085);
 
 const rearLeftPts = [[-90, -2], [-72, 4.8], [-52, 6.5], [-28, 4.7], [-10, -2]];
-const rearLeft = shapeMesh(rearLeftPts, createVerticalBokashiMaterial({
+const rearLeft = shapeMesh(rearLeftPts, createVerticalBokashiMaterial({ low: quality === 'low',
   bottom: mixPalette('ai', 'paper', 0.16), top: 'asagi', y0: -1.5, y1: 6.8, noiseAmp: 0.34,
 }), -63);
 scene.add(rearLeft);
 addOpenInkContour(rearLeft, rearLeftPts, 0.092);
 const rearRightPts = [[8, -2], [25, 4.2], [47, 6.8], [69, 4.5], [90, 1.2], [90, -5], [8, -5]];
-const rearRight = shapeMesh(rearRightPts, createVerticalBokashiMaterial({
+const rearRight = shapeMesh(rearRightPts, createVerticalBokashiMaterial({ low: quality === 'low',
   bottom: mixPalette('ai', 'paper', 0.15), top: 'asagi', y0: -1.5, y1: 7.1, noiseAmp: 0.34,
 }), -64);
 scene.add(rearRight);
 addOpenInkContour(rearRight, rearRightPts.slice(0, 5), 0.092);
 
 const leftHeadPts = [[-90, -2], [-74, 6.5], [-52, 7.8], [-28, 3.2], [-8, -2]];
-const leftHead = shapeMesh(leftHeadPts, createVerticalBokashiMaterial({ bottom: 'deep', top: mixPalette('ai', 'asagi', 0.35), y0: -1.5, y1: 7.9, noiseAmp: 0.42 }), -55);
+const leftHead = shapeMesh(leftHeadPts, createVerticalBokashiMaterial({ low: quality === 'low', bottom: 'deep', top: mixPalette('ai', 'asagi', 0.35), y0: -1.5, y1: 7.9, noiseAmp: 0.42 }), -55);
 scene.add(leftHead);
 addOpenInkContour(leftHead, leftHeadPts, 0.11);
 const rightHeadPts = [[8, -2], [24, 5.4], [48, 8.5], [68, 5.5], [90, 1.5], [90, -5], [8, -5]];
-const rightHead = shapeMesh(rightHeadPts, createVerticalBokashiMaterial({ bottom: 'deep', top: mixPalette('ai', 'asagi', 0.32), y0: -1.5, y1: 8.4, noiseAmp: 0.42 }), -57);
+const rightHead = shapeMesh(rightHeadPts, createVerticalBokashiMaterial({ low: quality === 'low', bottom: 'deep', top: mixPalette('ai', 'asagi', 0.32), y0: -1.5, y1: 8.4, noiseAmp: 0.42 }), -57);
 scene.add(rightHead);
 addOpenInkContour(rightHead, rightHeadPts.slice(0, 5), 0.11);
 
@@ -466,29 +466,41 @@ const geese = new THREE.Group();
 }
 
 const nightMarks = new THREE.Group();
-for (let i = 0; i < 7; i++) {
-  const st = new THREE.Mesh(new THREE.CircleGeometry(0.07 + (i % 3) * 0.025, 8), flatPaper);
-  st.position.set(-48 + i * 14 + (i % 2) * 3, 23 + (i * 9) % 15, -79);
-  nightMarks.add(st);
+{
+  const starIs = [0, 1, 2, 3, 5, 6];
+  const stars = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 8), flatPaper, starIs.length);
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  for (let k = 0; k < starIs.length; k++) {
+    const i = starIs[k];
+    const r = 0.07 + (i % 3) * 0.025;
+    m.compose(
+      new THREE.Vector3(-48 + i * 14 + (i % 2) * 3, 7.6 + ((i * 9) % 15) * 0.26, -79),
+      q,
+      new THREE.Vector3(r, r, 1),
+    );
+    stars.setMatrixAt(k, m);
+  }
+  nightMarks.add(stars);
 }
 {
   const sh = new THREE.Shape();
   sh.absarc(0, 0, 1.0, -Math.PI * 0.42, Math.PI * 0.42, false);
   sh.absarc(0.34, 0, 0.82, Math.PI * 0.42, -Math.PI * 0.42, true);
   const moon = new THREE.Mesh(new THREE.ShapeGeometry(sh), flatPaper);
-  moon.position.set(38, 30, -78.8); nightMarks.add(moon);
+  moon.position.set(5, 9.4, -78.8); moon.scale.setScalar(1.5); nightMarks.add(moon);
 }
 nightMarks.visible = false; scene.add(nightMarks);
 
 // --- player's boat bow, bamboo rod, line, float ---
 const boat = new THREE.Group();
-const boatWood = createBokashiMaterial({
+const boatWood = createBokashiMaterial({ low: quality === 'low',
   pigment: 'asagi',
   dark: 'ai',
-  center: [0, 0, 1.0], lightScreen: [0.05, 0.9], strength: 0.82, noiseAmp: 0.10,
+  center: [0, 0, 1.0], lightScreen: [0.05, 0.9], strength: 0.82, noiseAmp: 0.10, nightAmt: 0.5,
 });
 const rimMat = new THREE.MeshBasicMaterial({ color: hex('paper'), side: THREE.DoubleSide });
-const lanternMat = createBokashiMaterial({ pigment: 'paper', dark: 'asagi', center: [-1, 0, 0], strength: 0.42, noiseAmp: 0.055 });
+const lanternMat = createBokashiMaterial({ low: quality === 'low', pigment: 'paper', dark: 'asagi', center: [-1, 0, 0], strength: 0.42, noiseAmp: 0.055, nightAmt: 0.0 });
 const lanternDayColor = hex('paper');
 const lanternDuskColor = mixPalette('paper', 'asagi', 0.34);
 {
@@ -631,9 +643,13 @@ shadowTailGeo.setAttribute('position', new THREE.Float32BufferAttribute([
 shadowTailGeo.setIndex([0, 1, 2]);
 shadowTailGeo.computeVertexNormals();
 const fishShadowMat = new THREE.MeshBasicMaterial({ color: hex('deep'), depthWrite: false, depthTest: false, side: THREE.DoubleSide });
-function addFlatMeshOutline(mesh) {
+function addFlatMeshOutline(mesh, center) {
   const hull = addOutline(mesh, 1.0);
   hull.material.side = THREE.DoubleSide;
+  hull.material.depthTest = false;
+  hull.material.depthWrite = false;
+  hull.material.uniforms.uFlat.value = 1;
+  hull.material.uniforms.uFlatCenter.value.copy(center);
   return hull;
 }
 function makeFishShadow(scale0 = 1) {
@@ -646,8 +662,8 @@ function makeFishShadow(scale0 = 1) {
   tail.name = 'fish-shadow-tail';
   tail.scale.setScalar(scale0);
   tail.renderOrder = 2;
-  addFlatMeshOutline(body);
-  addFlatMeshOutline(tail);
+  addFlatMeshOutline(body, new THREE.Vector3(0, 0, 0));
+  addFlatMeshOutline(tail, new THREE.Vector3(-1.19, 0, 0));
   g.add(body, tail);
   g.position.y = 0.045;
   g.renderOrder = 2;
@@ -753,6 +769,9 @@ let cameraNudge = 0;
 let sceneTime = 0;
 let lastFrame = performance.now();
 let frameMsAvg = 16.7;
+let msaaLevel = quality === 'high' ? 4 : 0;
+let perfTuneFrames = 0;
+let lastPerfTuneFrame = 0;
 const keys = new Set();
 const touch = { left: false, right: false, action: false };
 let resultRendered = false;
@@ -783,7 +802,7 @@ addEventListener('keydown', e => {
   if (['Space', 'ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD', 'KeyM', 'Enter'].includes(e.code)) e.preventDefault();
   if (!e.repeat) audio.unlock();
   if (e.code === 'KeyM' && !e.repeat) { toggleMute(); return; }
-  if (e.code === 'Enter' && game.phase === 'title' && !e.repeat) { startFromTitle(); return; }
+  if ((e.code === 'Enter' || e.code === 'Space') && game.phase === 'title' && !e.repeat) startFromTitle();
   keys.add(e.code);
 });
 addEventListener('keyup', e => keys.delete(e.code));
@@ -951,6 +970,7 @@ function updateWorld(dt) {
   const dusk = dusk01(game);
   const night = THREE.MathUtils.clamp((minutes - (18 * 60 + 18)) / 38, 0, 1);
   skyMat.uniforms.uTime.value = sceneTime; skyMat.uniforms.uDusk.value = dusk; skyMat.uniforms.uNight.value = night;
+  setPrintLight(dusk, night);
   waterMat.uniforms.uTime.value = sceneTime; waterMat.uniforms.uNight.value = night;
   lanternMat.uniforms.uPigment.value.copy(lanternDayColor).lerp(lanternDuskColor, Math.max(dusk, night * 0.65));
   nightMarks.visible = night > 0.34;
@@ -1098,6 +1118,11 @@ window.__qa = {
         outlined: allShadows.every(sh => outlineWidth(sh.body) === 1.0 && outlineWidth(sh.tail) === 1.0),
       },
       fuji: { ...fujiSpec.metrics, snowColor: '#' + snow.material.color.getHexString() },
+      lighting: {
+        dusk: +skyMat.uniforms.uDusk.value.toFixed(3),
+        night: +skyMat.uniforms.uNight.value.toFixed(3),
+        nightMarksVisible: nightMarks.visible,
+      },
     };
   },
   snapshot() { const s = coreSnapshot(game); s.muted = audio.muted; s.quality = quality; s.ripples = ripples.filter(r => r.mesh.visible).map(r => ({ age: +r.age.toFixed(2), x: +r.mesh.position.x.toFixed(2), y: +r.mesh.position.y.toFixed(2), z: +r.mesh.position.z.toFixed(2), o: +r.mesh.material.opacity.toFixed(2), sc: +r.mesh.scale.x.toFixed(2) })); return s; },
@@ -1107,6 +1132,7 @@ window.__qa = {
       triangles: renderer.info.render.triangles,
       programs: renderer.info.programs ? renderer.info.programs.length : 0,
       frameMs: +frameMsAvg.toFixed(2),
+      postSamples: post.enabled ? post.rt.samples : 0,
     };
   },
   capturePixels,
@@ -1136,6 +1162,14 @@ function frame(nowMs) {
   const r0 = performance.now();
   post.render(scene, camera, sceneTime);
   frameMsAvg = frameMsAvg * 0.9 + (performance.now() - r0) * 0.1;
+  if (post.enabled && msaaLevel > 2) {
+    perfTuneFrames++;
+    if (perfTuneFrames >= 24 && perfTuneFrames - lastPerfTuneFrame >= 24 && frameMsAvg > 35) {
+      msaaLevel = 2;
+      lastPerfTuneFrame = perfTuneFrames;
+      post.setSamples(msaaLevel);
+    }
+  }
   if (pixelWaiter) { const fn = pixelWaiter; pixelWaiter = null; fn(sampleCanvasNow()); }
 }
 if (!REC) requestAnimationFrame(frame);
