@@ -188,13 +188,62 @@ sky.position.set(0, 26, -88);
 scene.add(sky);
 
 // --- print composition: Fuji, layered headlands, pines, torii, boats, geese ---
-const fujiPts = [[-70, 0], [-47, 16], [-38, 23], [-29, 16], [-8, 0]];
+function makeFujiSpec(height = 23, segments = 40) {
+  const offsets = [0], angles = [];
+  let run = 0;
+  for (let i = 1; i <= segments; i++) {
+    const t = (i - 0.5) / segments;
+    const u = Math.max(0, Math.min(1, (t - 0.25) / 0.5));
+    const ease = u * u * (3 - 2 * u);
+    const deg = 15 + 23 * ease;
+    run += (height / segments) / Math.tan(deg * Math.PI / 180);
+    offsets.push(run);
+    angles.push(deg);
+  }
+  const points = [];
+  for (let i = 0; i <= segments; i++) points.push([offsets[i] - run, height * i / segments]);
+  for (let i = segments - 1; i >= 0; i--) points.push([run - offsets[i], height * i / segments]);
+  const xAt = y => {
+    const u = Math.max(0, Math.min(segments, y / height * segments));
+    const i = Math.min(segments - 1, Math.floor(u));
+    const f = u - i;
+    return offsets[i] + (offsets[i + 1] - offsets[i]) * f - run;
+  };
+  const capY = height * 0.8;
+  const leftCap = xAt(capY), rightCap = -leftCap;
+  const snowPoints = [[leftCap, capY]];
+  for (let i = 0; i <= segments; i++) {
+    const y = height * i / segments;
+    if (y > capY + 0.001) snowPoints.push([xAt(y), y]);
+  }
+  for (let i = segments - 1; i >= 0; i--) {
+    const y = height * i / segments;
+    if (y > capY + 0.001) snowPoints.push([-xAt(y), y]);
+  }
+  snowPoints.push([rightCap, capY]);
+  for (const [u, v] of [[0.16, 0.18], [0.34, -0.48], [0.5, 0.12], [0.66, -0.38], [0.82, 0.25]]) {
+    snowPoints.push([rightCap + (leftCap - rightCap) * u, capY + v]);
+  }
+  const topQuarter = angles.slice(Math.floor(segments * 0.75));
+  return {
+    points, snowPoints,
+    metrics: {
+      height, width: +(run * 2).toFixed(2), segments,
+      baseAngleDeg: +angles[0].toFixed(1), topAngleDeg: +angles[segments - 1].toFixed(1),
+      midAngleDeg: +angles[Math.floor(segments * 0.5)].toFixed(1),
+      topQuarterMinAngleDeg: +Math.min(...topQuarter).toFixed(1), snowcapFraction: 0.2,
+      concave: angles.every((v, i) => i === 0 || v >= angles[i - 1] - 0.001),
+    },
+  };
+}
+const fujiSpec = makeFujiSpec();
+const fujiPts = fujiSpec.points;
 const fuji = shapeMesh(fujiPts, createVerticalBokashiMaterial({ bottom: 'deep', top: mixPalette('ai', 'asagi', 0.58), y0: 1.0, y1: 11.2, noiseAmp: 0.48 }), -80);
-fuji.scale.set(0.45, 0.45, 1); fuji.position.set(10, 1.0, -80); scene.add(fuji);
+fuji.scale.set(0.45, 0.45, 1); fuji.position.set(-7.55, 1.0, -80); scene.add(fuji);
 addOpenInkContour(fuji, fujiPts, 0.30);
-const snowPts = [[-43.8, 15.4], [-38, 22.6], [-32.2, 15.4], [-35.5, 17.1], [-38, 15.8], [-40.4, 17.2]];
-const snow = shapeMesh(snowPts, pigment.paper, -79.8);
-snow.scale.set(0.45, 0.45, 1); snow.position.set(10, 1.0, -79.8); scene.add(snow);
+const snowPts = fujiSpec.snowPoints;
+const snow = shapeMesh(snowPts, flatPaper, -79.8);
+snow.scale.set(0.45, 0.45, 1); snow.position.set(-7.55, 1.0, -79.8); scene.add(snow);
 addShapeInkOutline(snow, snowPts, 0.25);
 
 const farHillPts = [[-90, 0], [-62, 1.2], [-36, 0.9], [-12, 1.5], [16, 1.0], [45, 1.6], [90, 0.8], [90, -5], [-90, -5]];
@@ -572,16 +621,7 @@ aimLine.visible = false; scene.add(aimLine);
 const aimMark = new THREE.Mesh(new THREE.RingGeometry(0.28, 0.36, 32), new THREE.MeshBasicMaterial({ color: hex('paper'), transparent: true, opacity: 0.75, side: THREE.DoubleSide }));
 aimMark.rotation.x = -Math.PI / 2; aimMark.visible = false; scene.add(aimMark);
 
-// soft fish shadows, drawn as indigo ellipses with small tail-wiggle silhouettes
-function shadowTexture() {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 96;
-  const cx = cv.getContext('2d');
-  const grad = cx.createRadialGradient(48, 48, 4, 48, 48, 47);
-  grad.addColorStop(0, 'rgba(29,53,87,.68)'); grad.addColorStop(0.58, 'rgba(29,53,87,.43)'); grad.addColorStop(1, 'rgba(29,53,87,0)');
-  cx.fillStyle = grad; cx.fillRect(0, 0, 96, 96);
-  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; return tx;
-}
-const shadowTex = shadowTexture();
+// flat fish shadows, drawn as indigo ellipses with small tail-wiggle silhouettes
 const shadowBodyGeo = new THREE.CircleGeometry(1, 32);
 shadowBodyGeo.rotateX(-Math.PI / 2);
 const shadowTailGeo = new THREE.BufferGeometry();
@@ -590,25 +630,33 @@ shadowTailGeo.setAttribute('position', new THREE.Float32BufferAttribute([
 ], 3));
 shadowTailGeo.setIndex([0, 1, 2]);
 shadowTailGeo.computeVertexNormals();
+const fishShadowMat = new THREE.MeshBasicMaterial({ color: hex('deep'), depthWrite: false, depthTest: false, side: THREE.DoubleSide });
+function addFlatMeshOutline(mesh) {
+  const hull = addOutline(mesh, 1.0);
+  hull.material.side = THREE.DoubleSide;
+  return hull;
+}
 function makeFishShadow(scale0 = 1) {
   const g = new THREE.Group();
-  const bodyMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, depthTest: false, opacity: 0.72 });
-  const body = new THREE.Mesh(shadowBodyGeo, bodyMat);
+  const body = new THREE.Mesh(shadowBodyGeo, fishShadowMat);
+  body.name = 'fish-shadow-body';
   body.scale.set(1.25 * scale0, 1, 0.48 * scale0);
-  const tailMat = new THREE.MeshBasicMaterial({ color: hex('deep'), transparent: true, opacity: 0.43, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
-  const tail = new THREE.Mesh(shadowTailGeo, tailMat);
+  body.renderOrder = 2;
+  const tail = new THREE.Mesh(shadowTailGeo, fishShadowMat);
+  tail.name = 'fish-shadow-tail';
   tail.scale.setScalar(scale0);
+  tail.renderOrder = 2;
+  addFlatMeshOutline(body);
+  addFlatMeshOutline(tail);
   g.add(body, tail);
   g.position.y = 0.045;
   g.renderOrder = 2;
   g.visible = false;
   scene.add(g);
-  return { g, body, tail, bodyMat, tailMat };
+  return { g, body, tail };
 }
 const shadowSlots = [0, 3, 6, 8, 10].map(() => makeFishShadow());
 const hookedShadow = makeFishShadow(1.55);
-hookedShadow.bodyMat.opacity = 0.82;
-hookedShadow.tailMat.opacity = 0.5;
 
 // ripple rings and splash flecks: thin paper marks, never sparkle particles
 // Core distance z+ means "out into the bay"; the print camera looks toward world -z.
@@ -919,7 +967,7 @@ function updateWorld(dt) {
   const shadowSourceIds = [0, 3, 6, 8, 10];
   for (let i = 0; i < shadowSlots.length; i++) {
     const s = game.shadows[shadowSourceIds[i]], sh = shadowSlots[i];
-    const active = s.active && (!s.rareShadow || isDusk(game));
+    const active = game.phase !== 'title' && s.active && (!s.rareShadow || isDusk(game));
     sh.g.visible = active;
     if (!active) continue;
     sh.g.position.x = s.x; sh.g.position.z = seaZ(s.z);
@@ -927,7 +975,6 @@ function updateWorld(dt) {
     sh.g.scale.set(sc * (1.0 + Math.sin(s.phase) * 0.035), 1, sc);
     sh.g.rotation.y = s.vx < 0 ? Math.PI : 0;
     sh.tail.rotation.y = Math.sin(s.phase * 5.2) * 0.34;
-    sh.bodyMat.opacity = s.rareShadow ? 0.78 : 0.68;
   }
   if (game.phase === 'fight' && game.fight) {
     const f = game.fight;
@@ -1038,6 +1085,21 @@ window.__qa = {
     return ret;
   },
   setPausedForScreenshot(v) { pausedForShot = !!v; },
+  look() {
+    const allShadows = [...shadowSlots, hookedShadow];
+    const outlineWidth = mesh => mesh.children.find(o => o.name === mesh.name + '-sumiline')?.material.uniforms.uWidth.value;
+    return {
+      fishShadows: {
+        phase: game.phase,
+        visibleCount: allShadows.filter(sh => sh.g.visible).length,
+        color: '#' + fishShadowMat.color.getHexString(),
+        flat: !fishShadowMat.map,
+        transparent: fishShadowMat.transparent,
+        outlined: allShadows.every(sh => outlineWidth(sh.body) === 1.0 && outlineWidth(sh.tail) === 1.0),
+      },
+      fuji: { ...fujiSpec.metrics, snowColor: '#' + snow.material.color.getHexString() },
+    };
+  },
   snapshot() { const s = coreSnapshot(game); s.muted = audio.muted; s.quality = quality; s.ripples = ripples.filter(r => r.mesh.visible).map(r => ({ age: +r.age.toFixed(2), x: +r.mesh.position.x.toFixed(2), y: +r.mesh.position.y.toFixed(2), z: +r.mesh.position.z.toFixed(2), o: +r.mesh.material.opacity.toFixed(2), sc: +r.mesh.scale.x.toFixed(2) })); return s; },
   metrics() {
     return {

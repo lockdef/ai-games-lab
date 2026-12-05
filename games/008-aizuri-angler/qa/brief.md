@@ -21,3 +21,6 @@
 - R15 ブラウザコンソールに error / uncaught exception がない。
 - R16 戦闘中120フレームで draw calls < 120、triangles < 300k。SwiftShader時間は相対値として記録する。
 - R17 audio.jsが読み込む全音声ファイルをブラウザ内でfetchしてdecodeAudioDataでき、名前と長さがevidence.jsonに残る。
+- R18 魚影は平たい濃藍 `#1d3557` と幅1.0の墨線を持ち、タイトル画面では表示されず、プレイ画面では魚の形に見える。
+- R19 モバイル結果の釣果行は14px/weight800、結果statラベルは13px、狙いヒントは「A・D 向き　SPACE長押し 投げる」である。
+- R20 富士山の両裾は頂上25%で約38°、裾で約15°へeaseする凹曲線で、雪は高さ約20%を `#efe6d2` で覆う。

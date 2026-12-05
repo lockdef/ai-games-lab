@@ -1,6 +1,6 @@
 {
-  "runId": "run-2026-12-05T13-05-42-273Z",
-  "created": "2026-12-05T13:06:07.074Z",
+  "runId": "run-2026-12-05T14-23-33-013Z",
+  "created": "2026-12-05T14:23:57.903Z",
   "captures": [
     {
       "mode": "desktop",
@@ -9,9 +9,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9953,
-          "distinctColors": 105,
-          "luminanceStdDev": 39.37
+          "diffFraction": 0.995,
+          "distinctColors": 102,
+          "luminanceStdDev": 38.1
         },
         "layout": {
           "outside": [],
@@ -55,14 +55,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": true
+          "titleVisible": true,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "title",
+              "visibleCount": 0,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-title.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9953,
-        "distinctColors": 105,
-        "luminanceStdDev": 39.37
+        "diffFraction": 0.995,
+        "distinctColors": 102,
+        "luminanceStdDev": 38.1
       }
     },
     {
@@ -72,9 +100,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9953,
-          "distinctColors": 105,
-          "luminanceStdDev": 39.3
+          "diffFraction": 0.995,
+          "distinctColors": 103,
+          "luminanceStdDev": 38.4
         },
         "layout": {
           "outside": [],
@@ -118,14 +146,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "aim",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-cast-aim.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9953,
-        "distinctColors": 105,
-        "luminanceStdDev": 39.3
+        "diffFraction": 0.995,
+        "distinctColors": 103,
+        "luminanceStdDev": 38.4
       }
     },
     {
@@ -135,9 +191,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9952,
-          "distinctColors": 105,
-          "luminanceStdDev": 39.34
+          "diffFraction": 0.9949,
+          "distinctColors": 102,
+          "luminanceStdDev": 38.44
         },
         "layout": {
           "outside": [],
@@ -170,12 +226,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.28,
+              "age": 0.2,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.53,
-              "sc": 1.14
+              "o": 0.58,
+              "sc": 1.1
             }
           ]
         },
@@ -190,14 +246,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "waiting",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-waiting.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9952,
-        "distinctColors": 105,
-        "luminanceStdDev": 39.34
+        "diffFraction": 0.9949,
+        "distinctColors": 102,
+        "luminanceStdDev": 38.44
       }
     },
     {
@@ -207,9 +291,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9952,
-          "distinctColors": 105,
-          "luminanceStdDev": 39.33
+          "diffFraction": 0.9949,
+          "distinctColors": 103,
+          "luminanceStdDev": 38.43
         },
         "layout": {
           "outside": [],
@@ -242,20 +326,20 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.3,
+              "age": 0.28,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
               "o": 0.53,
-              "sc": 1.15
+              "sc": 1.14
             },
             {
-              "age": 0.3,
+              "age": 0.28,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
               "o": 0.53,
-              "sc": 1.15
+              "sc": 1.14
             }
           ]
         },
@@ -270,14 +354,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "waiting",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-nibble.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9952,
-        "distinctColors": 105,
-        "luminanceStdDev": 39.33
+        "diffFraction": 0.9949,
+        "distinctColors": 103,
+        "luminanceStdDev": 38.43
       }
     },
     {
@@ -287,9 +399,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9959,
-          "distinctColors": 113,
-          "luminanceStdDev": 39.35
+          "diffFraction": 0.9949,
+          "distinctColors": 102,
+          "luminanceStdDev": 38.4
         },
         "layout": {
           "outside": [],
@@ -350,14 +462,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "bite",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-bite.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9959,
-        "distinctColors": 113,
-        "luminanceStdDev": 39.35
+        "diffFraction": 0.9949,
+        "distinctColors": 102,
+        "luminanceStdDev": 38.4
       }
     },
     {
@@ -367,9 +507,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9952,
-          "distinctColors": 103,
-          "luminanceStdDev": 39.34
+          "diffFraction": 0.9949,
+          "distinctColors": 102,
+          "luminanceStdDev": 38.51
         },
         "layout": {
           "outside": [],
@@ -402,12 +542,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.22,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.57,
-              "sc": 1.11
+              "o": 0.56,
+              "sc": 1.12
             }
           ]
         },
@@ -422,14 +562,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "fight",
+              "visibleCount": 5,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-fight.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9952,
-        "distinctColors": 103,
-        "luminanceStdDev": 39.34
+        "diffFraction": 0.9949,
+        "distinctColors": 102,
+        "luminanceStdDev": 38.51
       }
     },
     {
@@ -439,9 +607,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9955,
-          "distinctColors": 106,
-          "luminanceStdDev": 39.32
+          "diffFraction": 0.9949,
+          "distinctColors": 103,
+          "luminanceStdDev": 38.42
         },
         "layout": {
           "outside": [],
@@ -474,12 +642,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.22,
+              "age": 0.32,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.57,
-              "sc": 1.11
+              "o": 0.52,
+              "sc": 1.16
             }
           ]
         },
@@ -494,14 +662,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "notice",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-linebreak.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9955,
-        "distinctColors": 106,
-        "luminanceStdDev": 39.32
+        "diffFraction": 0.9949,
+        "distinctColors": 103,
+        "luminanceStdDev": 38.42
       }
     },
     {
@@ -511,9 +707,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9952,
-          "distinctColors": 105,
-          "luminanceStdDev": 39.34
+          "diffFraction": 0.9949,
+          "distinctColors": 103,
+          "luminanceStdDev": 38.43
         },
         "layout": {
           "outside": [],
@@ -546,12 +742,12 @@
           "quality": "high",
           "ripples": [
             {
-              "age": 0.32,
+              "age": 0.23,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.52,
-              "sc": 1.16
+              "o": 0.56,
+              "sc": 1.12
             }
           ]
         },
@@ -566,14 +762,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "caught",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-caught.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9952,
-        "distinctColors": 105,
-        "luminanceStdDev": 39.34
+        "diffFraction": 0.9949,
+        "distinctColors": 103,
+        "luminanceStdDev": 38.43
       }
     },
     {
@@ -583,9 +807,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9976,
-          "distinctColors": 143,
-          "luminanceStdDev": 37.45
+          "diffFraction": 0.9965,
+          "distinctColors": 137,
+          "luminanceStdDev": 37.42
         },
         "layout": {
           "outside": [],
@@ -629,14 +853,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "waiting",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-dusk.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9976,
-        "distinctColors": 143,
-        "luminanceStdDev": 37.45
+        "diffFraction": 0.9965,
+        "distinctColors": 137,
+        "luminanceStdDev": 37.42
       }
     },
     {
@@ -646,9 +898,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9976,
-          "distinctColors": 91,
-          "luminanceStdDev": 29.43
+          "diffFraction": 0.9965,
+          "distinctColors": 89,
+          "luminanceStdDev": 29.57
         },
         "layout": {
           "outside": [],
@@ -692,14 +944,45 @@
           "resultRows": 3,
           "gyotaku": true,
           "best": "450点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": {
+            "size": "16px",
+            "weight": "400"
+          },
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "result",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "desktop-result.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9976,
-        "distinctColors": 91,
-        "luminanceStdDev": 29.43
+        "diffFraction": 0.9965,
+        "distinctColors": 89,
+        "luminanceStdDev": 29.57
       }
     },
     {
@@ -709,9 +992,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9949,
+          "diffFraction": 0.9922,
           "distinctColors": 98,
-          "luminanceStdDev": 43.28
+          "luminanceStdDev": 41.97
         },
         "layout": {
           "outside": [],
@@ -755,14 +1038,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": true
+          "titleVisible": true,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "title",
+              "visibleCount": 0,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-title.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9949,
+        "diffFraction": 0.9922,
         "distinctColors": 98,
-        "luminanceStdDev": 43.28
+        "luminanceStdDev": 41.97
       }
     },
     {
@@ -772,9 +1083,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9879,
-          "distinctColors": 96,
-          "luminanceStdDev": 45.03
+          "diffFraction": 0.9866,
+          "distinctColors": 101,
+          "luminanceStdDev": 44.45
         },
         "layout": {
           "outside": [],
@@ -818,14 +1129,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "aim",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-cast-aim.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9879,
-        "distinctColors": 96,
-        "luminanceStdDev": 45.03
+        "diffFraction": 0.9866,
+        "distinctColors": 101,
+        "luminanceStdDev": 44.45
       }
     },
     {
@@ -835,9 +1174,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9876,
-          "distinctColors": 100,
-          "luminanceStdDev": 45.21
+          "diffFraction": 0.9863,
+          "distinctColors": 102,
+          "luminanceStdDev": 44.61
         },
         "layout": {
           "outside": [],
@@ -870,12 +1209,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.18,
+              "age": 0.2,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.59,
-              "sc": 1.09
+              "o": 0.58,
+              "sc": 1.1
             }
           ]
         },
@@ -890,14 +1229,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "waiting",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-waiting.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9876,
-        "distinctColors": 100,
-        "luminanceStdDev": 45.21
+        "diffFraction": 0.9863,
+        "distinctColors": 102,
+        "luminanceStdDev": 44.61
       }
     },
     {
@@ -907,9 +1274,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9875,
-          "distinctColors": 103,
-          "luminanceStdDev": 45.17
+          "diffFraction": 0.9862,
+          "distinctColors": 104,
+          "luminanceStdDev": 44.57
         },
         "layout": {
           "outside": [],
@@ -942,20 +1309,20 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.15,
+              "age": 0.2,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.61,
-              "sc": 1.07
+              "o": 0.58,
+              "sc": 1.1
             },
             {
-              "age": 0.15,
+              "age": 0.2,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.61,
-              "sc": 1.07
+              "o": 0.58,
+              "sc": 1.1
             }
           ]
         },
@@ -970,14 +1337,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "waiting",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-nibble.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9875,
-        "distinctColors": 103,
-        "luminanceStdDev": 45.17
+        "diffFraction": 0.9862,
+        "distinctColors": 104,
+        "luminanceStdDev": 44.57
       }
     },
     {
@@ -987,9 +1382,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9872,
-          "distinctColors": 101,
-          "luminanceStdDev": 45.09
+          "diffFraction": 0.9894,
+          "distinctColors": 102,
+          "luminanceStdDev": 44.22
         },
         "layout": {
           "outside": [],
@@ -1027,7 +1422,7 @@
               "y": 0.24,
               "z": -22.75,
               "o": 0.61,
-              "sc": 1.08
+              "sc": 1.07
             },
             {
               "age": 0.15,
@@ -1035,7 +1430,7 @@
               "y": 0.24,
               "z": -22.75,
               "o": 0.61,
-              "sc": 1.08
+              "sc": 1.07
             }
           ]
         },
@@ -1050,14 +1445,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "bite",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-bite.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9872,
-        "distinctColors": 101,
-        "luminanceStdDev": 45.09
+        "diffFraction": 0.9894,
+        "distinctColors": 102,
+        "luminanceStdDev": 44.22
       }
     },
     {
@@ -1067,9 +1490,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9876,
-          "distinctColors": 99,
-          "luminanceStdDev": 45.19
+          "diffFraction": 0.9863,
+          "distinctColors": 102,
+          "luminanceStdDev": 45
         },
         "layout": {
           "outside": [],
@@ -1102,12 +1525,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.12,
+              "age": 0.18,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.63,
-              "sc": 1.06
+              "o": 0.59,
+              "sc": 1.09
             }
           ]
         },
@@ -1122,14 +1545,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "fight",
+              "visibleCount": 5,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-fight.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9876,
-        "distinctColors": 99,
-        "luminanceStdDev": 45.19
+        "diffFraction": 0.9863,
+        "distinctColors": 102,
+        "luminanceStdDev": 45
       }
     },
     {
@@ -1139,9 +1590,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9876,
-          "distinctColors": 101,
-          "luminanceStdDev": 45.15
+          "diffFraction": 0.9874,
+          "distinctColors": 106,
+          "luminanceStdDev": 44.28
         },
         "layout": {
           "outside": [],
@@ -1174,12 +1625,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.18,
+              "age": 0.17,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.59,
-              "sc": 1.09
+              "o": 0.6,
+              "sc": 1.08
             }
           ]
         },
@@ -1194,14 +1645,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "notice",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-linebreak.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9876,
-        "distinctColors": 101,
-        "luminanceStdDev": 45.15
+        "diffFraction": 0.9874,
+        "distinctColors": 106,
+        "luminanceStdDev": 44.28
       }
     },
     {
@@ -1211,9 +1690,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9876,
+          "diffFraction": 0.9863,
           "distinctColors": 101,
-          "luminanceStdDev": 45.21
+          "luminanceStdDev": 44.59
         },
         "layout": {
           "outside": [],
@@ -1246,12 +1725,12 @@
           "quality": "low",
           "ripples": [
             {
-              "age": 0.2,
+              "age": 0.18,
               "x": 1.2,
               "y": 0.24,
               "z": -22.75,
-              "o": 0.58,
-              "sc": 1.1
+              "o": 0.59,
+              "sc": 1.09
             }
           ]
         },
@@ -1266,14 +1745,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "caught",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-caught.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9876,
+        "diffFraction": 0.9863,
         "distinctColors": 101,
-        "luminanceStdDev": 45.21
+        "luminanceStdDev": 44.59
       }
     },
     {
@@ -1283,9 +1790,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9914,
-          "distinctColors": 115,
-          "luminanceStdDev": 44.01
+          "diffFraction": 0.9883,
+          "distinctColors": 104,
+          "luminanceStdDev": 44.32
         },
         "layout": {
           "outside": [],
@@ -1329,14 +1836,42 @@
           "resultRows": 0,
           "gyotaku": false,
           "best": "0点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": null,
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "waiting",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-dusk.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9914,
-        "distinctColors": 115,
-        "luminanceStdDev": 44.01
+        "diffFraction": 0.9883,
+        "distinctColors": 104,
+        "luminanceStdDev": 44.32
       }
     },
     {
@@ -1346,9 +1881,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "diffFraction": 0.9948,
-          "distinctColors": 83,
-          "luminanceStdDev": 39.06
+          "diffFraction": 0.9922,
+          "distinctColors": 85,
+          "luminanceStdDev": 39.36
         },
         "layout": {
           "outside": [],
@@ -1392,22 +1927,53 @@
           "resultRows": 3,
           "gyotaku": true,
           "best": "450点",
-          "titleVisible": false
+          "titleVisible": false,
+          "aimHelpText": "A・D 向き　SPACE長押し 投げる",
+          "catchRowFont": {
+            "size": "14px",
+            "weight": "800"
+          },
+          "statLabelFont": {
+            "size": "13px",
+            "weight": "800"
+          },
+          "look": {
+            "fishShadows": {
+              "phase": "result",
+              "visibleCount": 4,
+              "color": "#1d3557",
+              "flat": true,
+              "transparent": false,
+              "outlined": true
+            },
+            "fuji": {
+              "height": 23,
+              "width": 109.06,
+              "segments": 40,
+              "baseAngleDeg": 15,
+              "topAngleDeg": 38,
+              "midAngleDeg": 27.4,
+              "topQuarterMinAngleDeg": 38,
+              "snowcapFraction": 0.2,
+              "concave": true,
+              "snowColor": "#efe6d2"
+            }
+          }
         }
       },
       "image": "mobile-result.jpg",
       "pixelMetrics": {
-        "diffFraction": 0.9948,
-        "distinctColors": 83,
-        "luminanceStdDev": 39.06
+        "diffFraction": 0.9922,
+        "distinctColors": 85,
+        "luminanceStdDev": 39.36
       }
     }
   ],
   "perf": {
-    "calls": 81,
-    "triangles": 48576,
+    "calls": 84,
+    "triangles": 48948,
     "programs": 13,
-    "frameMs": 21.27,
+    "frameMs": 25.25,
     "budget": {
       "calls": 120,
       "triangles": 300000
@@ -1519,7 +2085,7 @@
     "desktop": {
       "startPhase": "title",
       "afterStart": "aim",
-      "aim": -0.242,
+      "aim": -0.29,
       "afterCast": "waiting",
       "muted": true,
       "ok": true

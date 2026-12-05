@@ -89,6 +89,13 @@ pass 2/3 で、CGの帯や貼り絵に見えた部分を上記の広重資料へ
 - **r2**: 副題箋を縦書き「湾内夕景」に直し、空の一文字・すやり霞を指定値へ、竿を墨 `#1e1f26` のぼかしなし先細り線（見た目4→1.5px、outline hullなし）へ変更しました。竿の一本線は北斎『千絵の海』の釣り版画に倣っています。
   - Minneapolis Institute of Art, “Line-fishing in the Miyato River” / One Thousand Pictures of the Ocean: https://collections.artsmia.org/art/62727/line-fishing-in-the-miyato-river-katsushika-hokusai
 
+## v3 ビジュアル修正
+
+- **魚影**: 放射グラデのcanvas textureをやめ、胴と尾をどちらも平たい濃藍 `#1d3557` にし、幅1.0の反転ハル墨線を付けました。タイトル画面では魚影を隠し、プレイ画面だけに出します。形は線が担い、色面は平たくするMDPIの浮世絵3D手法に従っています。
+- **富士**: 直線円錐をやめ、裾の15°から上部25%の38°へsmoothstepで連れて行く凹曲線の両裾にしました。雪は高さ20%で `#efe6d2` の平塗りです。北斎『富嶽三十六景 神奈川沖浪裏』の低く裾を引く富士の輪郭を参照にしました。
+  - Metropolitan Museum of Art, “Under the Wave off Kanagawa”: https://www.metmuseum.org/art/collection/search/45434
+- **モバイル結果とヒント**: 結果の釣果行を14px/800、statラベルを13pxにし、狙いヒントを「A・D 向き　SPACE長押し 投げる」の体言止めにしました。最小文字サイズは実機解像度で確認するというCEDEC2022講演の手順に従っています。
+
 ## 書体
 
 役割別に分け、すべてSIL OFL、使った字だけを `fonts/*.woff2` にサブセットし、`fonts/OFL.txt` を同梱しています。
@@ -162,10 +169,10 @@ AI Games Reporter 技術記事 vol.3「『できました』を証拠で確か�
 
 最新harnessのfight 120フレーム（SwiftShader上の相対値）:
 
-- draw calls: 81 / budget < 120
-- triangles: 48,576 / budget < 300k
+- draw calls: 84 / budget < 120
+- triangles: 48,948 / budget < 300k
 - programs: 13
-- renderer frame time: 20.87ms（SwiftShader、CPU rasterizerの相対値）
+- renderer frame time: 24.34ms（SwiftShader、CPU rasterizerの相対値）
 
 出典: Utsubo 100 three.js tips、Discover three.js tips、MDN WebGL best practices、three.js manual optimize/tips（`knowledge/visual/threejs-performance.md` にURL一覧）。
 

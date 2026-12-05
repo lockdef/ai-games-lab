@@ -179,7 +179,11 @@ async function main() {
         resultRows: document.querySelectorAll('#catchList li').length,
         gyotaku: !!document.querySelector('#gyotaku svg'),
         best: document.getElementById('bestScore')?.textContent || '',
-        titleVisible: !document.getElementById('titleScreen')?.classList.contains('hidden')
+        titleVisible: !document.getElementById('titleScreen')?.classList.contains('hidden'),
+        aimHelpText: document.getElementById('aimHelp')?.textContent || '',
+        catchRowFont: (() => { const el = document.querySelector('#catchList li'); if (!el) return null; const cs = getComputedStyle(el); return { size: cs.fontSize, weight: cs.fontWeight }; })(),
+        statLabelFont: (() => { const el = document.querySelector('.result-stats span'); if (!el) return null; const cs = getComputedStyle(el); return { size: cs.fontSize, weight: cs.fontWeight }; })(),
+        look: window.__qa.look ? window.__qa.look() : null
       }))()`);
       const shot = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 80 }, ctx.sessionId);
       const image = `${ctx.mode}-${state}.jpg`;
@@ -318,6 +322,19 @@ async function main() {
   const soundNames = soundDecode?.files?.map(f => `${f.name}:${f.duration}s`).join(' ') || '';
   const soundTotal = soundDecode?.total ?? (soundDecode?.count || 0) + (soundDecode?.failures?.length || 0);
   add('R17', soundDecode?.ok ? 'built' : 'broken', 'evidence.json soundDecode.files', `audio.jsのSOUND_FILESを${soundDecode?.ext || '拡張子不明'}でfetchしdecodeAudioData: ${soundDecode?.count ?? 0}/${soundTotal}件。${soundNames}`, soundDecode?.failures?.length ? soundDecode.failures.map(f => `${f.name}: ${f.error}`).join(' / ') : '実際の音量・音色は人の耳では未確認');
+  const titleFish = get('desktop', 'title')?.extra.look?.fishShadows;
+  const waitingFish = get('desktop', 'waiting')?.extra.look?.fishShadows;
+  const fishLookOk = titleFish?.visibleCount === 0 && waitingFish?.visibleCount > 0 && waitingFish?.color === '#1d3557' && waitingFish?.flat === true && waitingFish?.outlined === true;
+  add('R18', fishLookOk && visualPair('waiting') ? 'built' : 'broken', 'desktop-title.jpg / desktop-waiting.jpg / evidence.json look', `title時visibleCount=${titleFish?.visibleCount}、waiting時visibleCount=${waitingFish?.visibleCount}、color=${waitingFish?.color}、flat=${waitingFish?.flat}、outline=${waitingFish?.outlined}`, '魚影らしさの最終判断は人の目では未確認');
+  const aimTextOk = get('mobile', 'cast-aim')?.extra.aimHelpText === 'A・D 向き　SPACE長押し 投げる';
+  const mobileRowFont = get('mobile', 'result')?.extra.catchRowFont;
+  const desktopStatFont = get('desktop', 'result')?.extra.statLabelFont;
+  const mobileStatFont = get('mobile', 'result')?.extra.statLabelFont;
+  const resultFontOk = mobileRowFont?.size === '14px' && mobileRowFont?.weight === '800' && desktopStatFont?.size === '13px' && mobileStatFont?.size === '13px';
+  add('R19', aimTextOk && resultFontOk && visualPair('result') ? 'built' : 'broken', 'mobile-result.jpg / mobile-cast-aim.jpg / evidence.json fonts', `mobile行=${mobileRowFont?.size}/${mobileRowFont?.weight}、stats=${desktopStatFont?.size}/${mobileStatFont?.size}、hint=${get('mobile', 'cast-aim')?.extra.aimHelpText}`, '実機での読みやすさは未確認');
+  const fujiLook = get('desktop', 'title')?.extra.look?.fuji;
+  const fujiOk = fujiLook?.concave === true && Math.abs(fujiLook.baseAngleDeg - 15) <= 0.6 && Math.abs(fujiLook.topAngleDeg - 38) <= 0.6 && fujiLook.topQuarterMinAngleDeg >= 37.5 && fujiLook.snowcapFraction === 0.2 && fujiLook.snowColor === '#efe6d2';
+  add('R20', fujiOk && visualPair('title') ? 'built' : 'broken', 'desktop-title.jpg / mobile-title.jpg / evidence.json look', `base=${fujiLook?.baseAngleDeg}°、mid=${fujiLook?.midAngleDeg}°、top=${fujiLook?.topAngleDeg}°、topQuarterMin=${fujiLook?.topQuarterMinAngleDeg}°、snowcap=${fujiLook?.snowcapFraction}、snow=${fujiLook?.snowColor}`, '北斎らしさの最終判断は人の目では未確認');
   const counts = rows.reduce((a, r) => (a[r.verdict] = (a[r.verdict] || 0) + 1, a), {});
   const fail = rows.filter(r => r.verdict === 'broken' || r.verdict === 'missing');
   const rel = img => `evidence/${runId}/${img}`;
@@ -327,6 +344,9 @@ async function main() {
       R04: [rel('desktop-nibble.jpg')], R05: [rel('desktop-bite.jpg')], R06: ['qa/playtest-report.json'], R07: [rel('desktop-fight.jpg'), rel('desktop-linebreak.jpg')],
       R08: [rel('desktop-caught.jpg')], R09: [rel('desktop-dusk.jpg')], R10: ['qa/playtest-report.json'], R11: [rel('desktop-result.jpg'), rel('mobile-result.jpg')],
       R12: [rel('evidence.json')], R13: [rel('evidence.json')], R14: [rel('evidence.json')], R15: [rel('evidence.json')], R16: [rel('evidence.json')], R17: [rel('evidence.json')],
+      R18: [rel('desktop-title.jpg'), rel('desktop-waiting.jpg'), rel('evidence.json')],
+      R19: [rel('mobile-result.jpg'), rel('mobile-cast-aim.jpg'), rel('evidence.json')],
+      R20: [rel('desktop-title.jpg'), rel('mobile-title.jpg'), rel('evidence.json')],
     };
     return (map[id] || []).join('<br>');
   };

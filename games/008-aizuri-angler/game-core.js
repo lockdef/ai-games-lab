@@ -425,6 +425,13 @@ export function installState(g, name) {
       step(g, { action: true }, 0.05); g.caughtT = RULES.caughtTime;
       break;
     }
+    case 'night': {
+      g.clock = (18 * 60 + 52 - START_MINUTES) / MINUTES_PER_SECOND;
+      makeWaiting();
+      g.clock = (18 * 60 + 52 - START_MINUTES) / MINUTES_PER_SECOND;
+      g.events = [];
+      break;
+    }
     case 'dusk': {
       g.clock = (17 * 60 + 50 - START_MINUTES) / MINUTES_PER_SECOND;
       makeWaiting();
