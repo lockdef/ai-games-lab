@@ -111,6 +111,7 @@ async function boot() {
   tx.fillStyle = '#b7a46a'; tx.fillRect(0, 0, 512, 512); tx.fillStyle = '#ab985f';
   for (let yy = 0; yy < 512; yy += 4) tx.fillRect(0, yy, 512, 1);
   tx.fillStyle = '#3b3226'; tx.fillRect(0, 0, 512, 16); tx.fillRect(0, 256, 512, 16);
+  tx.fillStyle = '#8c7a49'; tx.fillRect(0, 16, 3, 240); tx.fillRect(255, 272, 3, 240); // staggered butt joints
   const tatamiTex = new THREE.CanvasTexture(tc); tatamiTex.colorSpace = THREE.SRGBColorSpace; tatamiTex.wrapS = tatamiTex.wrapT = THREE.RepeatWrapping; tatamiTex.repeat.set(5, 3); tatamiTex.anisotropy = 4;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshLambertMaterial({ map: tatamiTex }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -2.6; floor.receiveShadow = true; scene.add(floor);

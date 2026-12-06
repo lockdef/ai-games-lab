@@ -87,7 +87,12 @@ function rectPx(c, r) {
 function clipped(x, c, r, fn) {
   const [px, py, pw, ph] = rectPx(c, r);
   // the sheet folds at every pressed edge, so a thin bare-tin border shows there (style doc §3)
-  x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip(); fn(px, py, pw, ph); x.strokeStyle = PALETTE.tin; x.lineWidth = 12; x.strokeRect(px, py, pw, ph); x.restore();
+  x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip(); fn(px, py, pw, ph); x.strokeStyle = PALETTE.tin; x.lineWidth = 12; x.strokeRect(px, py, pw, ph);
+  // seeded wear chips rubbed through at the folds (refs ref1/ref6)
+  let sd = (Math.round(px * 31 + py * 17) % 2147483646) + 1; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  x.fillStyle = PALETTE.tin;
+  for (let i = 0; i < 24; i++) { const e = i % 4, t = 0.04 + rnd() * 0.92, d = 6 + rnd() * 9; const cx = e === 1 ? px + pw - d : e === 3 ? px + d : px + t * pw; const cy = e === 0 ? py + d : e === 2 ? py + ph - d : py + t * ph; x.beginPath(); x.ellipse(cx, cy, 2 + rnd() * 4.5, 1.5 + rnd() * 2.5, rnd() * Math.PI, 0, Math.PI * 2); x.fill(); }
+  x.restore();
 }
 function line(x, x1, y1, x2, y2, color, w = 2) {
   x.strokeStyle = color; x.lineWidth = w; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
@@ -146,7 +151,7 @@ function cabSheet() {
     x.strokeStyle = PALETTE.tin; x.lineWidth = 4; x.beginPath(); x.arc(wx + ww * 0.32, wy + wh * 0.73, wh * 0.20, Math.PI, Math.PI * 1.8); x.stroke();
     // door cut line, handle, lower panel text and maker mark: ink printed on the metal
     x.strokeStyle = PALETTE.ink; x.lineWidth = 4; x.strokeRect(px + pw * 0.17, split + ph * 0.055, pw * 0.66, ph * 0.34);
-    x.fillStyle = PALETTE.tin; x.fillRect(px + pw * 0.715, split + ph * 0.20, pw * 0.075, 8);
+    const hx = px + pw * 0.70, hy = split + ph * 0.09; x.fillStyle = PALETTE.tin; x.fillRect(hx, hy, pw * 0.09, 11); x.strokeStyle = PALETTE.ink; x.lineWidth = 2.5; x.strokeRect(hx, hy, pw * 0.09, 11);
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = `${Math.round(pw * 0.20)}px PottaOne, sans-serif`; x.fillStyle = PALETTE.cream;
     x.fillText('配達', px + pw * 0.465, split + ph * 0.25);
