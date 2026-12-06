@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ブリキの配達便 TIN TOY DELIVERY</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "../../shared/vendor/three.module.min.js", "three/addons/": "../../shared/vendor/addons/" } }</script>
+</head>
+<body>
+<canvas id="c" aria-label="ブリキ玩具の町"></canvas>
+
+<div id="hud" class="hidden" aria-live="polite">
+  <div class="tin-card hud-time"><span>のこり</span><b id="time">120</b></div>
+  <div class="tin-card hud-count"><span>おとどけ</span><b id="count">0</b></div>
+  <button id="muteBtn" class="tin-card hud-sound" type="button" aria-label="音の切り替え">音</button>
+  <div id="requestBox" class="tin-card request-box">
+    <div><span>行き先</span><b id="requestNow">−</b></div>
+    <small id="requestNext">次 −</small>
+  </div>
+  <div id="windBox" class="tin-card wind-box">
+    <div class="wind-head"><span>巻き</span><b id="turns">0.0</b></div>
+    <div class="wind-track"><i id="windFill"></i><em class="t1">ちょい</em><em class="t2">なか</em><em class="t3">いっぱい</em></div>
+  </div>
+  <div id="eventCall" class="event-call hidden">おとどけ！</div>
+  <div id="driveHelp" class="drive-help">SPACE長押し ゼンマイを巻く</div>
+</div>
+
+<section id="titleScreen" class="screen title-screen">
+  <div class="title-card">
+    <div class="maker-print">TIN TOY DELIVERY</div>
+    <h1>ブリキの配達便</h1>
+    <div class="subtitle">TIN TOY DELIVERY</div>
+    <div class="title-buttons">
+      <button id="startBtn" class="tinbtn" type="button">はじめる</button>
+      <button id="howBtn" class="tinbtn secondary" type="button">あそびかた</button>
+    </div>
+    <div class="stability-credit">Powered by Stability AI</div>
+  </div>
+</section>
+
+<section id="howScreen" class="screen hidden">
+  <div class="tin-panel howto">
+    <h2>あそびかた</h2>
+    <table>
+      <tr><th>SPACE長押し</th><td>ゼンマイを巻く</td></tr>
+      <tr><th>離すと</th><td>走る</td></tr>
+      <tr><th>A・D</th><td>曲がる</td></tr>
+      <tr><th>止まった場所で</th><td>おとどけ</td></tr>
+      <tr><th>M</th><td>音の切り替え</td></tr>
+    </table>
+    <p>ちょい・なか・いっぱい。近くの届け先には短い巻き。8回転を超えて押し続けると巻きすぎ。テーブルの端は落下。</p>
+    <button id="closeHow" class="tinbtn" type="button">もどる</button>
+  </div>
+</section>
+
+<section id="resultScreen" class="screen hidden">
+  <div class="tin-panel result-card">
+    <h2>タイムアップ</h2>
+    <p id="rankLine" class="rank">見習い配達</p>
+    <div class="result-grid">
+      <div><span>おとどけ数</span><b id="resultDeliveries">0</b></div>
+      <div><span>ぴったり</span><b id="resultPerfects">0</b></div>
+      <div><span>落下</span><b id="resultFalls">0</b></div>
+      <div><span>点数</span><b id="resultScore">0</b></div>
+      <div><span>ベスト</span><b id="bestScore">0</b></div>
+    </div>
+    <div class="result-buttons">
+      <button id="againBtn" class="tinbtn" type="button">もう一度</button>
+      <button id="titleBtn" class="tinbtn secondary" type="button">タイトルへ</button>
+    </div>
+  </div>
+</section>
+
+<div id="touch" aria-hidden="true">
+  <div class="steer-half left" id="touchLeft">左</div>
+  <button id="touchKey" type="button">鍵</button>
+  <div class="steer-half right" id="touchRight">右</div>
+</div>
+
+<div id="err" class="hidden"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

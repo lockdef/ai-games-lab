@@ -1,0 +1,176 @@
+{
+  "competent": [
+    {
+      "seed": 1,
+      "deliveries": 17,
+      "perfects": 13,
+      "falls": 0,
+      "bumps": 22,
+      "score": 2820
+    },
+    {
+      "seed": 2,
+      "deliveries": 14,
+      "perfects": 8,
+      "falls": 0,
+      "bumps": 24,
+      "score": 2160
+    },
+    {
+      "seed": 3,
+      "deliveries": 14,
+      "perfects": 10,
+      "falls": 0,
+      "bumps": 26,
+      "score": 2280
+    },
+    {
+      "seed": 4,
+      "deliveries": 12,
+      "perfects": 10,
+      "falls": 0,
+      "bumps": 24,
+      "score": 2040
+    },
+    {
+      "seed": 5,
+      "deliveries": 13,
+      "perfects": 11,
+      "falls": 0,
+      "bumps": 29,
+      "score": 2220
+    },
+    {
+      "seed": 6,
+      "deliveries": 12,
+      "perfects": 9,
+      "falls": 0,
+      "bumps": 25,
+      "score": 1980
+    },
+    {
+      "seed": 7,
+      "deliveries": 10,
+      "perfects": 9,
+      "falls": 0,
+      "bumps": 34,
+      "score": 1740
+    },
+    {
+      "seed": 8,
+      "deliveries": 16,
+      "perfects": 14,
+      "falls": 0,
+      "bumps": 29,
+      "score": 2760
+    },
+    {
+      "seed": 9,
+      "deliveries": 12,
+      "perfects": 9,
+      "falls": 0,
+      "bumps": 20,
+      "score": 1980
+    },
+    {
+      "seed": 10,
+      "deliveries": 14,
+      "perfects": 13,
+      "falls": 0,
+      "bumps": 28,
+      "score": 2460
+    },
+    {
+      "seed": 11,
+      "deliveries": 13,
+      "perfects": 11,
+      "falls": 0,
+      "bumps": 23,
+      "score": 2220
+    },
+    {
+      "seed": 12,
+      "deliveries": 16,
+      "perfects": 12,
+      "falls": 0,
+      "bumps": 17,
+      "score": 2640
+    }
+  ],
+  "novice": [
+    {
+      "seed": 1,
+      "deliveries": 0,
+      "falls": 12,
+      "bumps": 12,
+      "score": 0
+    },
+    {
+      "seed": 2,
+      "deliveries": 0,
+      "falls": 5,
+      "bumps": 25,
+      "score": 0
+    },
+    {
+      "seed": 3,
+      "deliveries": 2,
+      "falls": 5,
+      "bumps": 27,
+      "score": 240
+    },
+    {
+      "seed": 4,
+      "deliveries": 0,
+      "falls": 12,
+      "bumps": 16,
+      "score": 0
+    },
+    {
+      "seed": 5,
+      "deliveries": 1,
+      "falls": 6,
+      "bumps": 24,
+      "score": 120
+    },
+    {
+      "seed": 6,
+      "deliveries": 0,
+      "falls": 9,
+      "bumps": 22,
+      "score": 0
+    },
+    {
+      "seed": 7,
+      "deliveries": 2,
+      "falls": 8,
+      "bumps": 15,
+      "score": 240
+    },
+    {
+      "seed": 8,
+      "deliveries": 0,
+      "falls": 2,
+      "bumps": 29,
+      "score": 0
+    },
+    {
+      "seed": 9,
+      "deliveries": 2,
+      "falls": 7,
+      "bumps": 21,
+      "score": 240
+    },
+    {
+      "seed": 10,
+      "deliveries": 0,
+      "falls": 16,
+      "bumps": 8,
+      "score": 0
+    }
+  ],
+  "summary": {
+    "compAvg": 13.583333333333334,
+    "noviceAvg": 0.7
+  }
+}

@@ -28,6 +28,8 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [レースの沿道・ランドマーク・スピード表現](racing-trackside-and-speed.md) | 実在レースの公式スクショと同じ場面で見比べ、沿道の帯・コーナー予告・スタンド・ランドマーク・風の筋を足す | 007 ミルフィ・スカイカービング（v3） | Forza GDC, gamedesign.gg, PCG-TS, WRC level design, Vector Unit |
 | [サーキットの路面と観客](circuit-road-and-crowd.md) | 公道に見える黄色を消して白線＋インクの路肩、ひびのない暗いアスファルト、グリッドはデカール、観客はカメラを向く切り抜き人形（1回の描画） | 007 ミルフィ・スカイカービング（v4） | FIA 付則O, FIM サーキット基準, PiBoSo, Assetto Corsa Mods, rFactor 2, GPU Gems 3, Beacco 2016, Digital Foundry |
 | [藍摺絵風の木版画（three.js）](aizuri-e-woodblock-print.md) | ベロ藍の浮世絵: 一文字ぼかしの空、画面空間ぼかし（MDPI）、反転ハルの墨線、和紙・木目・見当ずれ、狭い画角、松の前景フレーミング、魚拓 | 008 藍摺り夕釣り | British Museum, 太田記念美術館, woodblock.com, JAANUS, MDPI Sci 2020, Alembic, RISD, Worcester Art Museum, Artchive |
+| [昭和のブリキ玩具（印刷ブリキ）](showa-tin-toy-litho.md) | 平刷りリソの canvas シート＋地金 metalnessMap＋クリアコート、RoomEnvironment IBL、トイフォトの3層構図、Blender 自作モデル | 009 ブリキの配達便 | 大阪ブリキ玩具資料室, Sally Antiques, CJ3B, Te Manawa, 昭和のおもちゃミュージアム, three.js car example |
+| [blender-skills でプロップ自作＋asset-qa ゲート](blender-agent-skills-asset-gate.md) | エージェントがヘッドレス Blender でモデリング→UV→QA（z-fighting・裏返り・浮き）→web GLB。印刷画風は UV アトラスを先に決める | 009 ブリキの配達便 | EL4CTEO/blender-skills (AGENTS.md, asset-qa), 技術記事 vol.4 |
 | [三人称キャラ操作（three.js）](third-person-controller-threejs.md) | 汎用（カメラ追従・入力・ジャンプの手触り） | 005 バズさんぽ | awesome-gamedev-agent-skills, abratabia, Shane Brumback, orangeduck |
 
 ## 共通の禁止事項（AIスロップの典型）

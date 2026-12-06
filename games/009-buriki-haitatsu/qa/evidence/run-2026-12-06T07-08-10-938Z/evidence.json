@@ -1,0 +1,1717 @@
+{
+  "runId": "run-2026-12-06T07-08-10-938Z",
+  "created": "2026-12-06T07:10:01.181Z",
+  "captures": [
+    {
+      "mode": "desktop",
+      "state": "title",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 175.23584711167916,
+          "stddev": 46.8285115976107,
+          "colored": 0.9806621861213046,
+          "bright": 0.2841297983754587,
+          "maxLum": 246.66666666666666,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "title",
+          "mode": "stopped",
+          "over": false,
+          "timeLeft": 120,
+          "x": -7.15,
+          "z": 3.75,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 0,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 188,
+          "triangles": 52270,
+          "quality": "high"
+        },
+        "extra": {
+          "titleVisible": true,
+          "resultVisible": false,
+          "hudVisible": false,
+          "notice": "おとどけ！",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "desktop-title.jpg",
+      "pixelMetrics": {
+        "mean": 175.23584711167916,
+        "stddev": 46.8285115976107,
+        "colored": 0.9806621861213046,
+        "bright": 0.2841297983754587,
+        "maxLum": 246.66666666666666,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "play",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 175.23584711167916,
+          "stddev": 46.8285115976107,
+          "colored": 0.9806621861213046,
+          "bright": 0.2841297983754587,
+          "maxLum": 246.66666666666666,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 14,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "stopped",
+          "over": false,
+          "timeLeft": 120,
+          "x": -7.15,
+          "z": 3.75,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 0,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 188,
+          "triangles": 52270,
+          "quality": "high"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "おとどけ！",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "desktop-play.jpg",
+      "pixelMetrics": {
+        "mean": 175.23584711167916,
+        "stddev": 46.8285115976107,
+        "colored": 0.9806621861213046,
+        "bright": 0.2841297983754587,
+        "maxLum": 246.66666666666666,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "closeup",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 131.02994818510345,
+          "stddev": 66.92745728460709,
+          "colored": 0.801674019708902,
+          "bright": 0.2353935595596421,
+          "maxLum": 252.66666666666666,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 14,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "stopped",
+          "over": false,
+          "timeLeft": 120,
+          "x": -7.15,
+          "z": 3.75,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 0,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 160,
+          "triangles": 48066,
+          "quality": "high"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "おとどけ！",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "desktop-closeup.jpg",
+      "pixelMetrics": {
+        "mean": 131.02994818510345,
+        "stddev": 66.92745728460709,
+        "colored": 0.801674019708902,
+        "bright": 0.2353935595596421,
+        "maxLum": 252.66666666666666,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "winding",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 178.6608666968934,
+          "stddev": 49.02099081005956,
+          "colored": 0.9775697851812147,
+          "bright": 0.37154166494866614,
+          "maxLum": 246.66666666666666,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 14,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "winding",
+          "over": false,
+          "timeLeft": 120,
+          "x": -2.5,
+          "z": 2.9,
+          "heading": 0.1,
+          "speed": 0,
+          "windTurns": 4.35,
+          "keyTurns": 4.35,
+          "tier": "なか",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 0,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 225,
+          "triangles": 62394,
+          "quality": "high"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "おとどけ！",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "離すと走る",
+          "turns": "4.3",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "desktop-winding.jpg",
+      "pixelMetrics": {
+        "mean": 178.6608666968934,
+        "stddev": 49.02099081005956,
+        "colored": 0.9775697851812147,
+        "bright": 0.37154166494866614,
+        "maxLum": 246.66666666666666,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "deliver",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 173.9580670432395,
+          "stddev": 56.70748480331436,
+          "colored": 0.9674267100977199,
+          "bright": 0.4178864470374799,
+          "maxLum": 247,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 15,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "stopped",
+          "over": false,
+          "timeLeft": 120,
+          "x": 3,
+          "z": -1.42,
+          "heading": 0,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 1,
+          "perfects": 1,
+          "falls": 0,
+          "bumps": 0,
+          "score": 180,
+          "request": "b2",
+          "upcoming": [
+            "b2",
+            "b1",
+            "c2"
+          ],
+          "notice": "ぴったり！",
+          "lastEvent": "perfect",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 286,
+          "triangles": 65582,
+          "quality": "high"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "ぴったり！",
+          "noticeVisible": true,
+          "request": "文具",
+          "next": "次 文具・牛乳店",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "desktop-deliver.jpg",
+      "pixelMetrics": {
+        "mean": 173.9580670432395,
+        "stddev": 56.70748480331436,
+        "colored": 0.9674267100977199,
+        "bright": 0.4178864470374799,
+        "maxLum": 247,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "fall",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 179.48942398877222,
+          "stddev": 44.32225541017986,
+          "colored": 0.9723745516018637,
+          "bright": 0.28887147981692984,
+          "maxLum": 248,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 15,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "falling",
+          "over": false,
+          "timeLeft": 117,
+          "x": 9.42,
+          "z": -0.8,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 1,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "落っこちた…",
+          "lastEvent": "fall",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 246,
+          "triangles": 61394,
+          "quality": "high"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "落っこちた…",
+          "noticeVisible": true,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "desktop-fall.jpg",
+      "pixelMetrics": {
+        "mean": 179.48942398877222,
+        "stddev": 44.32225541017986,
+        "colored": 0.9723745516018637,
+        "bright": 0.28887147981692984,
+        "maxLum": 248,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "mode": "desktop",
+      "state": "result",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 175.23584711167916,
+          "stddev": 46.8285115976107,
+          "colored": 0.9806621861213046,
+          "bright": 0.2841297983754587,
+          "maxLum": 246.66666666666666,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 14,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "result",
+          "mode": "stopped",
+          "over": true,
+          "timeLeft": 0,
+          "x": -7.15,
+          "z": 3.75,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 4,
+          "perfects": 2,
+          "falls": 1,
+          "bumps": 2,
+          "score": 600,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 188,
+          "triangles": 52270,
+          "quality": "high"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": true,
+          "hudVisible": false,
+          "notice": "落っこちた…",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "600"
+        }
+      },
+      "image": "desktop-result.jpg",
+      "pixelMetrics": {
+        "mean": 175.23584711167916,
+        "stddev": 46.8285115976107,
+        "colored": 0.9806621861213046,
+        "bright": 0.2841297983754587,
+        "maxLum": 246.66666666666666,
+        "width": 1280,
+        "height": 720
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "title",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 170.03079252235887,
+          "stddev": 47.62570715454136,
+          "colored": 0.9731832543443918,
+          "bright": 0.2462085308056872,
+          "maxLum": 247,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "title",
+          "mode": "stopped",
+          "over": false,
+          "timeLeft": 120,
+          "x": -7.15,
+          "z": 3.75,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 0,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 111,
+          "triangles": 34250,
+          "quality": "low"
+        },
+        "extra": {
+          "titleVisible": true,
+          "resultVisible": false,
+          "hudVisible": false,
+          "notice": "おとどけ！",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "mobile-title.jpg",
+      "pixelMetrics": {
+        "mean": 170.03079252235887,
+        "stddev": 47.62570715454136,
+        "colored": 0.9731832543443918,
+        "bright": 0.2462085308056872,
+        "maxLum": 247,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "play",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 170.03079252235887,
+          "stddev": 47.62570715454136,
+          "colored": 0.9731832543443918,
+          "bright": 0.2462085308056872,
+          "maxLum": 247,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 16,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "stopped",
+          "over": false,
+          "timeLeft": 120,
+          "x": -7.15,
+          "z": 3.75,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 0,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 111,
+          "triangles": 34250,
+          "quality": "low"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "おとどけ！",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "mobile-play.jpg",
+      "pixelMetrics": {
+        "mean": 170.03079252235887,
+        "stddev": 47.62570715454136,
+        "colored": 0.9731832543443918,
+        "bright": 0.2462085308056872,
+        "maxLum": 247,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "closeup",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 102.5586097946271,
+          "stddev": 58.82504984624839,
+          "colored": 0.8437203791469194,
+          "bright": 0.08751974723538705,
+          "maxLum": 248,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 16,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "stopped",
+          "over": false,
+          "timeLeft": 120,
+          "x": -7.15,
+          "z": 3.75,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 0,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 101,
+          "triangles": 28874,
+          "quality": "low"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "おとどけ！",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "mobile-closeup.jpg",
+      "pixelMetrics": {
+        "mean": 102.5586097946271,
+        "stddev": 58.82504984624839,
+        "colored": 0.8437203791469194,
+        "bright": 0.08751974723538705,
+        "maxLum": 248,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "winding",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 173.3138625592458,
+          "stddev": 57.01666109857948,
+          "colored": 0.950434439178515,
+          "bright": 0.42693522906793047,
+          "maxLum": 248.33333333333334,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 16,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "winding",
+          "over": false,
+          "timeLeft": 120,
+          "x": -2.5,
+          "z": 2.9,
+          "heading": 0.1,
+          "speed": 0,
+          "windTurns": 4.35,
+          "keyTurns": 4.35,
+          "tier": "なか",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 0,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 124,
+          "triangles": 36770,
+          "quality": "low"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "おとどけ！",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "離すと走る",
+          "turns": "4.3",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "mobile-winding.jpg",
+      "pixelMetrics": {
+        "mean": 173.3138625592458,
+        "stddev": 57.01666109857948,
+        "colored": 0.950434439178515,
+        "bright": 0.42693522906793047,
+        "maxLum": 248.33333333333334,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "deliver",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 152.48751974721833,
+          "stddev": 60.99824338824407,
+          "colored": 0.9427330173775671,
+          "bright": 0.29498420221169036,
+          "maxLum": 249.66666666666666,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 17,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "stopped",
+          "over": false,
+          "timeLeft": 120,
+          "x": 3,
+          "z": -1.42,
+          "heading": 0,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 1,
+          "perfects": 1,
+          "falls": 0,
+          "bumps": 0,
+          "score": 180,
+          "request": "b2",
+          "upcoming": [
+            "b2",
+            "b1",
+            "c2"
+          ],
+          "notice": "ぴったり！",
+          "lastEvent": "perfect",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 149,
+          "triangles": 37622,
+          "quality": "low"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "ぴったり！",
+          "noticeVisible": true,
+          "request": "文具",
+          "next": "次 文具・牛乳店",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "mobile-deliver.jpg",
+      "pixelMetrics": {
+        "mean": 152.48751974721833,
+        "stddev": 60.99824338824407,
+        "colored": 0.9427330173775671,
+        "bright": 0.29498420221169036,
+        "maxLum": 249.66666666666666,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "fall",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 169.16628488675875,
+          "stddev": 51.85393739248245,
+          "colored": 0.9682859399684044,
+          "bright": 0.27800157977883094,
+          "maxLum": 247,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 17,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "play",
+          "mode": "falling",
+          "over": false,
+          "timeLeft": 117,
+          "x": 9.42,
+          "z": -0.8,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 0,
+          "perfects": 0,
+          "falls": 1,
+          "bumps": 0,
+          "score": 0,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "落っこちた…",
+          "lastEvent": "fall",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 108,
+          "triangles": 34140,
+          "quality": "low"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": false,
+          "hudVisible": true,
+          "notice": "落っこちた…",
+          "noticeVisible": true,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "0"
+        }
+      },
+      "image": "mobile-fall.jpg",
+      "pixelMetrics": {
+        "mean": 169.16628488675875,
+        "stddev": 51.85393739248245,
+        "colored": 0.9682859399684044,
+        "bright": 0.27800157977883094,
+        "maxLum": 247,
+        "width": 390,
+        "height": 844
+      }
+    },
+    {
+      "mode": "mobile",
+      "state": "result",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 170.03079252235887,
+          "stddev": 47.62570715454136,
+          "colored": 0.9731832543443918,
+          "bright": 0.2462085308056872,
+          "maxLum": 247,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 14,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "result",
+          "mode": "stopped",
+          "over": true,
+          "timeLeft": 0,
+          "x": -7.15,
+          "z": 3.75,
+          "heading": 0.18,
+          "speed": 0,
+          "windTurns": 0,
+          "keyTurns": 0,
+          "tier": "0",
+          "deliveries": 4,
+          "perfects": 2,
+          "falls": 1,
+          "bumps": 2,
+          "score": 600,
+          "request": "c1",
+          "upcoming": [
+            "c1",
+            "b2",
+            "b1"
+          ],
+          "notice": "",
+          "lastEvent": "",
+          "hen": {
+            "x": 1.88,
+            "z": 1.21
+          },
+          "top": {
+            "x": 3.08,
+            "z": 1.62
+          },
+          "muted": false,
+          "inputWind": false,
+          "keys": [],
+          "availableSounds": 0,
+          "calls": 111,
+          "triangles": 34250,
+          "quality": "low"
+        },
+        "extra": {
+          "titleVisible": false,
+          "resultVisible": true,
+          "hudVisible": false,
+          "notice": "落っこちた…",
+          "noticeVisible": false,
+          "request": "牛乳店",
+          "next": "次 文具・文具",
+          "help": "SPACE長押し ゼンマイを巻く",
+          "turns": "0.0",
+          "title": "ブリキの配達便",
+          "startText": "はじめる",
+          "rank": "見習い配達",
+          "best": "600"
+        }
+      },
+      "image": "mobile-result.jpg",
+      "pixelMetrics": {
+        "mean": 170.03079252235887,
+        "stddev": 47.62570715454136,
+        "colored": 0.9731832543443918,
+        "bright": 0.2462085308056872,
+        "maxLum": 247,
+        "width": 390,
+        "height": 844
+      }
+    }
+  ],
+  "perf": {
+    "calls": 188,
+    "triangles": 52270,
+    "quality": "high",
+    "dpr": 1,
+    "budget": {
+      "calls": null,
+      "triangles": 300000
+    },
+    "ok": true
+  },
+  "perfMobile": {
+    "calls": 111,
+    "triangles": 34250,
+    "quality": "low",
+    "dpr": 1,
+    "budget": {
+      "calls": 120,
+      "triangles": 300000
+    },
+    "ok": true
+  },
+  "recTest": {
+    "begin": {
+      "frames": 3690,
+      "filmed": 0,
+      "fps": 30
+    },
+    "last": {
+      "film": true,
+      "state": "play",
+      "phase": "play",
+      "filmed": 180,
+      "i": 180,
+      "calls": 126,
+      "triangles": 35888
+    },
+    "log": [
+      {
+        "t": 1.6333333333333333,
+        "name": "wind_tick_c",
+        "cue": "wind_tick",
+        "variant": "wind_tick_c",
+        "rate": 0.9677,
+        "gain": 0.55
+      },
+      {
+        "t": 3.5,
+        "name": "wind_full",
+        "cue": "wind_full",
+        "variant": "wind_full",
+        "rate": 1,
+        "gain": 0.62
+      },
+      {
+        "t": 3.533333333333333,
+        "name": "release",
+        "cue": "release",
+        "variant": "release",
+        "rate": 1.0839999999999999,
+        "gain": 0.7
+      },
+      {
+        "t": 3.533333333333333,
+        "name": "@state",
+        "running": true,
+        "speed": 0,
+        "play": true
+      },
+      {
+        "t": 3.533333333333333,
+        "name": "@loop_on",
+        "loop": "run_loop",
+        "rate": 1,
+        "gain": 0
+      },
+      {
+        "t": 3.566666666666667,
+        "name": "bump",
+        "cue": "bump",
+        "variant": "bump",
+        "rate": 0.98,
+        "gain": 0.72
+      }
+    ],
+    "names": [
+      "wind_tick",
+      "wind_full",
+      "release",
+      "@state",
+      "@loop_on",
+      "bump"
+    ],
+    "variants": [
+      "wind_tick_c"
+    ],
+    "rates": [
+      0.9677
+    ],
+    "ok": true
+  },
+  "audioDecode": [
+    {
+      "file": "wind_tick_a.ogg",
+      "duration": 0.117,
+      "ok": true
+    },
+    {
+      "file": "wind_tick_b.ogg",
+      "duration": 0.112,
+      "ok": true
+    },
+    {
+      "file": "wind_tick_c.ogg",
+      "duration": 0.032,
+      "ok": true
+    },
+    {
+      "file": "wind_full.ogg",
+      "duration": 0.379,
+      "ok": true
+    },
+    {
+      "file": "overwind_slip.ogg",
+      "duration": 1.2,
+      "ok": true
+    },
+    {
+      "file": "release.ogg",
+      "duration": 0.747,
+      "ok": true
+    },
+    {
+      "file": "run_loop.ogg",
+      "duration": 4.4,
+      "ok": true
+    },
+    {
+      "file": "bump.ogg",
+      "duration": 0.297,
+      "ok": true
+    },
+    {
+      "file": "deliver.ogg",
+      "duration": 1.1,
+      "ok": true
+    },
+    {
+      "file": "perfect.ogg",
+      "duration": 1.6,
+      "ok": true
+    },
+    {
+      "file": "fall.ogg",
+      "duration": 1.05,
+      "ok": true
+    },
+    {
+      "file": "timeup.ogg",
+      "duration": 2.3,
+      "ok": true
+    },
+    {
+      "file": "ui_select.ogg",
+      "duration": 0.197,
+      "ok": true
+    },
+    {
+      "file": "bgm.ogg",
+      "duration": 51.279,
+      "ok": true
+    },
+    {
+      "file": "wind_tick_a.m4a",
+      "duration": 0.12,
+      "ok": true
+    },
+    {
+      "file": "wind_tick_b.m4a",
+      "duration": 0.115,
+      "ok": true
+    },
+    {
+      "file": "wind_tick_c.m4a",
+      "duration": 0.035,
+      "ok": true
+    },
+    {
+      "file": "wind_full.m4a",
+      "duration": 0.38,
+      "ok": true
+    },
+    {
+      "file": "overwind_slip.m4a",
+      "duration": 1.2,
+      "ok": true
+    },
+    {
+      "file": "release.m4a",
+      "duration": 0.75,
+      "ok": true
+    },
+    {
+      "file": "run_loop.m4a",
+      "duration": 4.4,
+      "ok": true
+    },
+    {
+      "file": "bump.m4a",
+      "duration": 0.3,
+      "ok": true
+    },
+    {
+      "file": "deliver.m4a",
+      "duration": 1.1,
+      "ok": true
+    },
+    {
+      "file": "perfect.m4a",
+      "duration": 1.6,
+      "ok": true
+    },
+    {
+      "file": "fall.m4a",
+      "duration": 1.05,
+      "ok": true
+    },
+    {
+      "file": "timeup.m4a",
+      "duration": 2.3,
+      "ok": true
+    },
+    {
+      "file": "ui_select.m4a",
+      "duration": 0.2,
+      "ok": true
+    },
+    {
+      "file": "bgm.m4a",
+      "duration": 51.279,
+      "ok": true
+    }
+  ],
+  "modelInfo": {
+    "meshes": 117,
+    "named": 68,
+    "instanced": 4,
+    "calls": 188,
+    "triangles": 52270
+  },
+  "errors": [],
+  "input": {
+    "desktop": {
+      "ok": true,
+      "started": true,
+      "winding": true,
+      "running": true,
+      "windSnap": {
+        "phase": "play",
+        "mode": "winding",
+        "over": false,
+        "timeLeft": 119.7,
+        "x": -7.15,
+        "z": 3.75,
+        "heading": 0.18,
+        "speed": 0,
+        "windTurns": 1,
+        "keyTurns": 1,
+        "tier": "ちょい",
+        "deliveries": 0,
+        "perfects": 0,
+        "falls": 0,
+        "bumps": 0,
+        "score": 0,
+        "request": "c1",
+        "upcoming": [
+          "c1",
+          "b2",
+          "b1"
+        ],
+        "notice": "",
+        "lastEvent": "",
+        "hen": {
+          "x": 2.05,
+          "z": 1.28
+        },
+        "top": {
+          "x": 3.35,
+          "z": 1.55
+        },
+        "muted": false,
+        "inputWind": true,
+        "keys": [
+          "Space"
+        ],
+        "availableSounds": 14,
+        "calls": 188,
+        "triangles": 52270,
+        "quality": "high"
+      },
+      "releaseSnap": {
+        "phase": "play",
+        "mode": "winding",
+        "over": false,
+        "timeLeft": 119.7,
+        "x": -7.15,
+        "z": 3.75,
+        "heading": 0.18,
+        "speed": 0,
+        "windTurns": 1,
+        "keyTurns": 1,
+        "tier": "ちょい",
+        "deliveries": 0,
+        "perfects": 0,
+        "falls": 0,
+        "bumps": 0,
+        "score": 0,
+        "request": "c1",
+        "upcoming": [
+          "c1",
+          "b2",
+          "b1"
+        ],
+        "notice": "",
+        "lastEvent": "",
+        "hen": {
+          "x": 2.05,
+          "z": 1.28
+        },
+        "top": {
+          "x": 3.35,
+          "z": 1.55
+        },
+        "muted": false,
+        "inputWind": true,
+        "keys": [],
+        "availableSounds": 14,
+        "calls": 188,
+        "triangles": 52270,
+        "quality": "high"
+      },
+      "lateSnap": {
+        "phase": "play",
+        "mode": "running",
+        "over": false,
+        "timeLeft": 119.6,
+        "x": -6.975,
+        "z": 3.762,
+        "heading": 0.434,
+        "speed": 0.99,
+        "windTurns": 0,
+        "keyTurns": 0.9,
+        "tier": "0",
+        "deliveries": 0,
+        "perfects": 0,
+        "falls": 0,
+        "bumps": 1,
+        "score": 0,
+        "request": "c1",
+        "upcoming": [
+          "c1",
+          "b2",
+          "b1"
+        ],
+        "notice": "",
+        "lastEvent": "bump",
+        "hen": {
+          "x": 2.1,
+          "z": 1.29
+        },
+        "top": {
+          "x": 3.43,
+          "z": 1.53
+        },
+        "muted": false,
+        "inputWind": false,
+        "keys": [],
+        "availableSounds": 14,
+        "calls": 188,
+        "triangles": 52270,
+        "quality": "high"
+      },
+      "muted": true,
+      "kbd": [
+        [
+          "keydown",
+          "Space",
+          " "
+        ],
+        [
+          "keyup",
+          "Space",
+          " "
+        ],
+        [
+          "keydown",
+          "KeyM",
+          "m"
+        ],
+        [
+          "keyup",
+          "KeyM",
+          "m"
+        ],
+        [
+          "keydown",
+          "KeyM",
+          "m"
+        ],
+        [
+          "keyup",
+          "KeyM",
+          "m"
+        ]
+      ]
+    },
+    "mobile": {
+      "ok": true,
+      "started": true,
+      "winding": true,
+      "running": true
+    }
+  }
+}
