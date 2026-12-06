@@ -128,11 +128,11 @@ async function main() {
         if ((windSnap.windTurns || 0) > 0.9) break;
       }
       const winding = windSnap.mode === 'winding' && windSnap.windTurns > 0.9;
-      await key(ctx, 'keyUp', 'Space', ' ', ' '); await sleep(180);
-      const releaseSnap = await ctx.evaluate('window.__qa.snapshot()');
-      await sleep(700);
+      await key(ctx, 'keyUp', 'Space', ' ', ' ');
+      let releaseSnap = null, running = false;
+      for (let i = 0; i < 25 && !running; i++) { await sleep(40); releaseSnap = await ctx.evaluate('window.__qa.snapshot()'); running = releaseSnap.mode === 'running'; }
+      await sleep(300);
       const lateSnap = await ctx.evaluate('window.__qa.snapshot()');
-      const running = releaseSnap.mode === 'running' || lateSnap.mode === 'running';
       await key(ctx, 'rawKeyDown', 'KeyM', 'm'); await key(ctx, 'keyUp', 'KeyM', 'm'); await sleep(100);
       const muted = (await ctx.evaluate('window.__qa.snapshot()')).muted === true;
       await key(ctx, 'rawKeyDown', 'KeyM', 'm'); await key(ctx, 'keyUp', 'KeyM', 'm');
@@ -149,8 +149,10 @@ async function main() {
       const kb = await ctx.evaluate(`(()=>{const r=document.getElementById('touchKey').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: kb.x, y: kb.y }] }, ctx.sessionId); await sleep(900);
       const winding = (await ctx.evaluate('window.__qa.snapshot()')).mode === 'winding';
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, ctx.sessionId); await sleep(180);
-      const running = (await ctx.evaluate('window.__qa.snapshot()')).mode === 'running';
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, ctx.sessionId);
+      // poll: on a loaded box the first frames after release can lag past a fixed 180 ms sample
+      let running = false;
+      for (let i = 0; i < 25 && !running; i++) { await sleep(40); running = (await ctx.evaluate('window.__qa.snapshot()')).mode === 'running'; }
       return { ok: started && winding && running, started, winding, running };
     }
 

@@ -453,7 +453,8 @@ async function boot() {
       if (b.life <= 0) b.p.visible = false;
     }
     // fixed toy-photography chase composition; target smoothing is visual only.
-    const desiredX = clamp01(s.x, -8.35, 8.35), desiredZ = clamp01(s.z, -5.0, 5.0);
+    const limX = falling ? 10.4 : 8.35, limZ = falling ? 6.9 : 5.0; // follow the toy over the edge (Opus r8 S1)
+    const desiredX = clamp01(truck.position.x, -limX, limX), desiredZ = clamp01(truck.position.z, -limZ, limZ);
     camTarget.x += (desiredX - camTarget.x) * Math.min(1, dt * 5.5);
     camTarget.z += (desiredZ - camTarget.z) * Math.min(1, dt * 5.5);
     camTarget.y = 0.12;
@@ -500,7 +501,7 @@ async function boot() {
     async setState(name) {
       cupDrop = -1;
       closeupPose = name === 'closeup';
-      installState(game, closeupPose ? 'play' : name); handleEvents(drainEvents(game)); syncScreens(); camTarget.set(clamp01(game.x, -8.35, 8.35), 0.12, clamp01(game.z, -5, 5)); updateWorld(1 / 60); updateHud(); renderFrame();
+      installState(game, closeupPose ? 'play' : name); handleEvents(drainEvents(game)); syncScreens(); camTarget.set(clamp01(game.x, -8.35, 8.35), 0.12, clamp01(game.z, -5, 5)); updateWorld(1 / 60); if (game.mode === 'falling') { camTarget.set(clamp01(truck.position.x, -10.4, 10.4), 0.12, clamp01(truck.position.z, -6.9, 6.9)); cupDrop = -1; updateWorld(0); } updateHud(); renderFrame();
       return snapshot(game);
     },
     setPausedForScreenshot(v) { pausedForShot = !!v; },
