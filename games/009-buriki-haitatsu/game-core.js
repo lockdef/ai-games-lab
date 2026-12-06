@@ -32,7 +32,7 @@ export function turnsForDistance(distance) {
 }
 export function tierForTurns(turns) {
   if (turns >= 6) return 'いっぱい';
-  if (turns >= 3) return 'なか';
+  if (turns >= 3) return 'ほどほど';
   if (turns >= 1) return 'ちょい';
   return '0';
 }

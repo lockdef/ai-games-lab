@@ -57,11 +57,24 @@ function tinPbrCanvas(inked = true) {
   for (let i = 0; i < (inked ? 40 : 16); i++) { x.beginPath(); x.arc((i * 73) % 256, (i * 151) % 256, 0.8 + (i % 3) * 0.45, 0, Math.PI * 2); x.fill(); }
   return c;
 }
+// Metal channel derived from each printed sheet (style doc §2): where the sheet shows the tin colour the
+// plate is bare tin (rough .28 / metal 1.0); everywhere else it is lacquered ink (rough .38 / metal .45).
+function metalFromSheet(THREE, img) {
+  const c = canvas(256, 256), x = c.getContext('2d'); x.drawImage(img, 0, 0, 256, 256);
+  const d = x.getImageData(0, 0, 256, 256), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const bare = Math.abs(p[i] - 201) + Math.abs(p[i + 1] - 198) + Math.abs(p[i + 2] - 189) < 30;
+    p[i] = 0; p[i + 1] = bare ? 71 : 97; p[i + 2] = bare ? 255 : 115; p[i + 3] = 255;
+  }
+  x.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
 function physical(THREE, map, metal, opts = {}) {
   return new THREE.MeshPhysicalMaterial({
     map, metalnessMap: metal, roughnessMap: metal, color: 0xffffff,
     metalness: opts.metalness ?? 1.0, roughness: opts.roughness ?? 1.0,
-    clearcoat: opts.clearcoat ?? 1.0, clearcoatRoughness: opts.clearcoatRoughness ?? 0.06,
+    clearcoat: opts.clearcoat ?? 1.0, clearcoatRoughness: opts.clearcoatRoughness ?? 0.10,
     envMapIntensity: opts.envMapIntensity ?? 1.0,
   });
 }
@@ -258,7 +271,7 @@ export function makeLithoKit(THREE) {
     cab: tex(THREE, cabSheet()),
     cargo: tex(THREE, cargoSheet()),
     houseA: tex(THREE, houseSheet(PALETTE.cream, '八百屋', false, PALETTE.green, 'person')),
-    houseB: tex(THREE, houseSheet(PALETTE.mustard, '文具', true, PALETTE.red, 'cat')),
+    houseB: tex(THREE, houseSheet(PALETTE.mustard, '文具店', true, PALETTE.red, 'cat')),
     houseC: tex(THREE, houseSheet(PALETTE.navy, '牛乳店', false, PALETTE.green, 'person')),
     parcel: tex(THREE, lithoBase({ base: PALETTE.cream, stripe: PALETTE.mustard, accent: PALETTE.red, label: '荷物', maker: 'PARCEL' })),
     hen: tex(THREE, lithoBase({ base: PALETTE.cream, stripe: PALETTE.red, accent: PALETTE.mustard, label: 'とり', maker: 'WIND-UP' })),
@@ -268,7 +281,8 @@ export function makeLithoKit(THREE) {
   };
   for (const t of Object.values(sheets)) t.flipY = false;
   const mats = {};
-  const phys = (key, opt) => physical(THREE, sheets[key], metalPrint, opt);
+  const metalCache = {};
+  const phys = (key, opt) => physical(THREE, sheets[key], metalCache[key] ||= metalFromSheet(THREE, sheets[key].image), opt);
   for (const [key, matName] of Object.entries({
     M_TinPrintBody: 'body', M_TinPrintCab: 'cab', M_TinPrintCargo: 'cargo',
     M_TinPrintHouseA: 'houseA', M_TinPrintHouseB: 'houseB', M_TinPrintHouseC: 'houseC',
@@ -302,6 +316,18 @@ export function makeLithoKit(THREE) {
   const rc = canvas(1024, 1024), rx = rc.getContext('2d');
   rx.fillStyle = PALETTE.cream; rx.fillRect(0, 0, 1024, 1024);
   rx.strokeStyle = PALETTE.red; rx.lineWidth = 18; rx.strokeRect(20, 20, 984, 984);
+  // printed-mat details (style doc §5.3: no large unprinted faces): park, rail line, paper grain
+  rx.fillStyle = '#2f5d46'; rx.fillRect(560, 330, 170, 120); rx.strokeStyle = PALETTE.ink; rx.lineWidth = 4; rx.strokeRect(560, 330, 170, 120);
+  for (let i = 0; i < 12; i++) { rx.fillStyle = i % 2 ? PALETTE.mustard : '#6f9a5a'; rx.beginPath(); rx.arc(580 + (i % 6) * 26, 360 + Math.floor(i / 6) * 50 + (i % 3) * 6, 9, 0, Math.PI * 2); rx.fill(); }
+  rx.fillStyle = PALETTE.ink; rx.font = '22px ShipporiAntiqueB1, sans-serif'; rx.textAlign = 'center'; rx.fillText('こうえん', 645, 445);
+  rx.strokeStyle = PALETTE.ink; rx.lineWidth = 3; for (let xx = 120; xx < 905; xx += 22) { rx.beginPath(); rx.moveTo(xx, 892); rx.lineTo(xx, 916); rx.stroke(); }
+  rx.strokeStyle = '#d9a520'; rx.lineWidth = 5; for (const yy of [898, 910]) { rx.beginPath(); rx.moveTo(110, yy); rx.lineTo(915, yy); rx.stroke(); }
+  { let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; rx.fillStyle = '#b9a57c'; rx.globalAlpha = 0.18; for (let i = 0; i < 2500; i++) rx.fillRect(rnd() * 1024, rnd() * 1024, 2, 2); rx.globalAlpha = 1; }
+  rx.lineCap = 'round'; rx.lineJoin = 'round';
+  // plate misregistration: a faint navy pass offset (+2,-1) under the roads
+  rx.save(); rx.globalAlpha = 0.3; rx.translate(2, -1); rx.strokeStyle = PALETTE.navy; rx.lineWidth = 82;
+  for (const pts of [[[130, 250], [890, 250]], [[165, 250], [165, 785], [790, 785]], [[500, 250], [500, 785]], [[790, 250], [790, 785]]]) { rx.beginPath(); rx.moveTo(...pts[0]); for (const q of pts.slice(1)) rx.lineTo(...q); rx.stroke(); }
+  rx.restore();
   rx.strokeStyle = PALETTE.navy; rx.lineWidth = 82; rx.lineCap = 'round'; rx.lineJoin = 'round';
   rx.beginPath(); rx.moveTo(130, 250); rx.lineTo(890, 250); rx.stroke();
   rx.beginPath(); rx.moveTo(165, 250); rx.lineTo(165, 785); rx.lineTo(790, 785); rx.stroke();
@@ -311,7 +337,11 @@ export function makeLithoKit(THREE) {
   for (const [x1, y1, x2, y2] of [[130, 250, 890, 250], [165, 250, 165, 785], [165, 785, 790, 785], [500, 250, 500, 785], [790, 250, 790, 785]]) {
     rx.beginPath(); rx.moveTo(x1, y1); rx.lineTo(x2, y2); rx.stroke();
   }
-  rx.setLineDash([]); rx.fillStyle = PALETTE.red; rx.font = '42px ShipporiAntiqueB1, sans-serif'; rx.textAlign = 'center';
+  rx.setLineDash([]);
+  // cream zebra crossings beside the junctions
+  rx.fillStyle = PALETTE.cream;
+  for (const [jx, jy] of [[165, 250], [500, 250], [790, 250], [500, 785], [790, 785], [165, 785]]) for (let b = 0; b < 5; b++) rx.fillRect(jx + 52 + b * 0, jy - 30 + b * 13, 34, 8);
+  rx.fillStyle = PALETTE.red; rx.font = '42px ShipporiAntiqueB1, sans-serif'; rx.textAlign = 'center';
   rx.fillText('おもちゃのまち', 512, 92);
   const road = tex(THREE, rc, false); road.wrapS = road.wrapT = THREE.ClampToEdgeWrapping;
 

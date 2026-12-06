@@ -36,7 +36,7 @@ async function fetchRetry(url, tries = 3) {
 async function boot() {
   await Promise.all([
     document.fonts.load('40px PottaOne', 'ブリキ配達便荷物'),
-    document.fonts.load('24px ShipporiAntiqueB1', 'のこり巻き八百屋文具牛乳店'),
+    document.fonts.load('24px ShipporiAntiqueB1', 'のこり巻き八百屋文具店牛乳店'),
     document.fonts.load('24px AlfaSlabOne', '0123456789'),
   ]).catch(() => {});
   const kit = makeLithoKit(THREE);
@@ -90,17 +90,30 @@ async function boot() {
   const woodMat = new THREE.MeshPhysicalMaterial({ map: kit.wood, color: 0xffffff, roughness: 0.55, metalness: 0, clearcoat: 0.28, clearcoatRoughness: 0.22 });
   kit.wood.repeat.set(2.2, 1.2);
   const table = new THREE.Mesh(new THREE.BoxGeometry(TABLE.x * 2 + 0.75, 0.36, TABLE.z * 2 + 0.75), woodMat);
-  table.position.y = -0.19; table.receiveShadow = true; scene.add(table);
+  table.position.y = -0.19; table.receiveShadow = true; table.castShadow = true; scene.add(table);
   const roadMat = new THREE.MeshPhysicalMaterial({ map: kit.road, roughness: 0.64, metalness: 0, clearcoat: 0.16 });
   const road = new THREE.Mesh(new THREE.PlaneGeometry(TABLE.x * 2 - 1.0, TABLE.z * 2 - 1.0), roadMat);
   road.rotation.x = -Math.PI / 2; road.position.y = 0.006; road.receiveShadow = true; scene.add(road);
+  // tatami floor under the table (no beige void past the table edge) + 4 legs baked into one mesh
+  const tc = document.createElement('canvas'); tc.width = tc.height = 512; const tx = tc.getContext('2d');
+  tx.fillStyle = '#b7a46a'; tx.fillRect(0, 0, 512, 512); tx.fillStyle = '#9d8a52';
+  for (let yy = 0; yy < 512; yy += 4) tx.fillRect(0, yy, 512, 1);
+  tx.fillStyle = '#2b261d'; tx.fillRect(0, 0, 512, 16); tx.fillRect(0, 256, 512, 16);
+  const tatamiTex = new THREE.CanvasTexture(tc); tatamiTex.colorSpace = THREE.SRGBColorSpace; tatamiTex.wrapS = tatamiTex.wrapT = THREE.RepeatWrapping; tatamiTex.repeat.set(5, 3); tatamiTex.anisotropy = 4;
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshLambertMaterial({ map: tatamiTex }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -2.6; floor.receiveShadow = true; scene.add(floor);
+  {
+    const lx = TABLE.x + 0.375 - 0.7, lz = TABLE.z + 0.375 - 0.7, legs = [];
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) legs.push(new THREE.BoxGeometry(0.55, 2.24, 0.55).translate(sx * lx, -1.49, sz * lz));
+    const legMesh = new THREE.Mesh(mergeGeometries(legs), woodMat); legMesh.receiveShadow = true; scene.add(legMesh);
+  }
   kit.wall.repeat.set(1.35, 1);
   const wall = new THREE.Mesh(new THREE.PlaneGeometry(36, 12), new THREE.MeshBasicMaterial({ map: kit.wall }));
-  wall.position.set(-8, 4.0, -9.0); scene.add(wall);
+  wall.position.set(-8, 3.4, -9.0); scene.add(wall);
   const lightPatch = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 3.2), new THREE.MeshBasicMaterial({ color: '#fff0bd', transparent: true, opacity: 0.20, depthWrite: false }));
   lightPatch.position.set(-6.2, 3.65, -8.96); lightPatch.rotation.z = -0.08; scene.add(lightPatch);
   const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(17, 10), new THREE.MeshBasicMaterial({ map: kit.wall }));
-  sideWall.rotation.y = Math.PI / 2; sideWall.position.set(-12.0, 3.5, -0.8); scene.add(sideWall);
+  sideWall.rotation.y = Math.PI / 2; sideWall.position.set(-12.0, 2.4, -0.8); scene.add(sideWall);
   const chestMat = new THREE.MeshPhysicalMaterial({ color: '#4b2f21', roughness: 0.62, clearcoat: 0.18, clearcoatRoughness: 0.3 });
   const chest = new THREE.Group();
   const chestBody = new THREE.Mesh(new THREE.BoxGeometry(5.9, 1.18, 0.46), chestMat); chestBody.position.y = 0.59; chest.add(chestBody);
@@ -108,7 +121,7 @@ async function boot() {
   for (const yy of [0.33, 0.82]) for (const xx of [-1.85, 0, 1.85]) {
     const d = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.29, 0.035), drawerMat); d.position.set(xx, yy, 0.25); chest.add(d);
   }
-  chest.position.set(-9.4, 0.05, -8.62); scene.add(chest);
+  chest.position.set(-9.4, -2.55, -8.62); scene.add(chest);
   // (chest drawers are baked below once the bake helper exists)
 
   // Load self-made Blender assets through a retrying fetch, then Meshopt GLTF parse.
@@ -165,7 +178,18 @@ async function boot() {
   const names = pre => [...meshIndex.keys()].filter(n => n.startsWith(pre));
   const truck = template([...names('SM_Truck'), 'SM_Key']);
   const wheels = [], keyObj = truck.getObjectByName('SM_Key');
-  for (const m of truck.children) if (m.name.includes('_Wheel_')) wheels.push(m);
+  {
+    const axles = { F: [], R: [] };
+    for (const m of [...truck.children]) if (m.name.includes('_Wheel_')) { (/_(LF|RF)_/.test(m.name) ? axles.F : axles.R).push(m); truck.remove(m); }
+    for (const parts of Object.values(axles)) {
+      if (!parts.length) continue;
+      const piv = new THREE.Vector3(); for (const m of parts) piv.add(m.position); piv.divideScalar(parts.length); piv.x = 0;
+      const pivot = new THREE.Group(); pivot.position.copy(piv); pivot.name = 'axle';
+      const off = new THREE.Matrix4().makeTranslation(-piv.x, -piv.y, -piv.z);
+      for (const m of bakeByMaterial(parts.map(m => { m.updateMatrix(); return { mesh: m, matrix: off.clone().multiply(m.matrix) }; }))) pivot.add(m);
+      truck.add(pivot); wheels.push(pivot);
+    }
+  }
   bakeGroup(truck, m => m.name.includes('_Wheel_') || m.name === 'SM_Key');
   scene.add(truck);
 
@@ -314,7 +338,7 @@ async function boot() {
     document.getElementById('touch')?.classList.toggle('hidden', game.phase !== 'play');
     if (game.phase === 'result') finishResult();
   }
-  const requestName = h => ({ A: '八百屋', B: '文具', C: '牛乳店' })[h.type] || h.id;
+  const requestName = h => ({ A: '八百屋', B: '文具店', C: '牛乳店' })[h.type] || h.id;
   function updateHud() {
     const s = snapshot(game);
     dom.time.textContent = Math.ceil(s.timeLeft);
@@ -324,11 +348,11 @@ async function boot() {
     dom.windFill.style.width = Math.min(100, shownTurns / 8 * 100) + '%';
     const upcoming = s.upcoming.map(id => HOUSES.find(h => h.id === id));
     dom.requestNow.textContent = requestName(upcoming[0]);
-    dom.requestNext.textContent = '次 ' + requestName(upcoming[1]) + '・' + requestName(upcoming[2]);
+    dom.requestNext.textContent = '次は ' + requestName(upcoming[1]);
     if (s.notice) {
       dom.eventCall.textContent = s.notice; dom.eventCall.classList.remove('hidden');
     } else dom.eventCall.classList.add('hidden');
-    dom.driveHelp.textContent = game.mode === 'winding' ? '離すと走る' : game.mode === 'running' ? 'A・D 曲がる' : 'SPACE長押し ゼンマイを巻く';
+    dom.driveHelp.textContent = game.mode === 'winding' ? '離すと走る' : game.mode === 'running' ? 'A・Dで曲がる' : 'SPACE長押しでゼンマイを巻く';
     // delivery target rings also expose the next two requests in-world.
     const cur = upcoming[0]; activeRing.position.x = cur.tx; activeRing.position.z = cur.tz;
     const pulse = 1 + Math.sin(sceneTime * 5) * 0.035; activeRing.scale.setScalar(pulse);

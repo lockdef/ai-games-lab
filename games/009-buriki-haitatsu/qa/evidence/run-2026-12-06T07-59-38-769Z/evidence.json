@@ -1,6 +1,6 @@
 {
-  "runId": "run-2026-12-06T07-47-29-373Z",
-  "created": "2026-12-06T07:49:10.353Z",
+  "runId": "run-2026-12-06T07-59-38-769Z",
+  "created": "2026-12-06T08:01:29.063Z",
   "captures": [
     {
       "mode": "desktop",
@@ -9,10 +9,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 174.91338528565944,
-          "stddev": 47.22890552412174,
-          "colored": 0.9795076897703376,
-          "bright": 0.28470704655094214,
+          "mean": 163.95847936338785,
+          "stddev": 55.96691350843019,
+          "colored": 0.9792602976951305,
+          "bright": 0.31064198243516267,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -63,8 +63,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 116,
-          "triangles": 59294,
+          "calls": 103,
+          "triangles": 59406,
           "quality": "high"
         },
         "extra": {
@@ -74,8 +74,8 @@
           "notice": "おとどけ！",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -85,10 +85,10 @@
       },
       "image": "desktop-title.jpg",
       "pixelMetrics": {
-        "mean": 174.91338528565944,
-        "stddev": 47.22890552412174,
-        "colored": 0.9795076897703376,
-        "bright": 0.28470704655094214,
+        "mean": 163.95847936338785,
+        "stddev": 55.96691350843019,
+        "colored": 0.9792602976951305,
+        "bright": 0.31064198243516267,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -101,10 +101,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 174.91338528565944,
-          "stddev": 47.22890552412174,
-          "colored": 0.9795076897703376,
-          "bright": 0.28470704655094214,
+          "mean": 163.95847936338785,
+          "stddev": 55.96691350843019,
+          "colored": 0.9792602976951305,
+          "bright": 0.31064198243516267,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -155,8 +155,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 116,
-          "triangles": 59294,
+          "calls": 103,
+          "triangles": 59406,
           "quality": "high"
         },
         "extra": {
@@ -166,8 +166,8 @@
           "notice": "おとどけ！",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -177,10 +177,10 @@
       },
       "image": "desktop-play.jpg",
       "pixelMetrics": {
-        "mean": 174.91338528565944,
-        "stddev": 47.22890552412174,
-        "colored": 0.9795076897703376,
-        "bright": 0.28470704655094214,
+        "mean": 163.95847936338785,
+        "stddev": 55.96691350843019,
+        "colored": 0.9792602976951305,
+        "bright": 0.31064198243516267,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -193,10 +193,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 132.9514561772424,
-          "stddev": 67.05665893613528,
-          "colored": 0.8045190285737847,
-          "bright": 0.2518451325609203,
+          "mean": 128.66751879492446,
+          "stddev": 64.16980295717974,
+          "colored": 0.7526079247928091,
+          "bright": 0.19576959551395703,
           "maxLum": 252.66666666666666,
           "width": 1280,
           "height": 720
@@ -247,8 +247,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 102,
-          "triangles": 45162,
+          "calls": 89,
+          "triangles": 45274,
           "quality": "high"
         },
         "extra": {
@@ -258,8 +258,8 @@
           "notice": "おとどけ！",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -269,10 +269,10 @@
       },
       "image": "desktop-closeup.jpg",
       "pixelMetrics": {
-        "mean": 132.9514561772424,
-        "stddev": 67.05665893613528,
-        "colored": 0.8045190285737847,
-        "bright": 0.2518451325609203,
+        "mean": 128.66751879492446,
+        "stddev": 64.16980295717974,
+        "colored": 0.7526079247928091,
+        "bright": 0.19576959551395703,
         "maxLum": 252.66666666666666,
         "width": 1280,
         "height": 720
@@ -285,10 +285,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 178.47823636939125,
-          "stddev": 49.34094385368838,
-          "colored": 0.9774048571310766,
-          "bright": 0.37166536098626973,
+          "mean": 166.3830316524512,
+          "stddev": 57.16420558033745,
+          "colored": 0.9760029687049024,
+          "bright": 0.3621819981033274,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -313,7 +313,7 @@
           "speed": 0,
           "windTurns": 4.35,
           "keyTurns": 4.35,
-          "tier": "なか",
+          "tier": "ほどほど",
           "deliveries": 0,
           "perfects": 0,
           "falls": 0,
@@ -339,8 +339,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 142,
-          "triangles": 66750,
+          "calls": 129,
+          "triangles": 66862,
           "quality": "high"
         },
         "extra": {
@@ -350,7 +350,7 @@
           "notice": "おとどけ！",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
+          "next": "次は 文具店",
           "help": "離すと走る",
           "turns": "4.3",
           "title": "ブリキの配達便",
@@ -361,10 +361,10 @@
       },
       "image": "desktop-winding.jpg",
       "pixelMetrics": {
-        "mean": 178.47823636939125,
-        "stddev": 49.34094385368838,
-        "colored": 0.9774048571310766,
-        "bright": 0.37166536098626973,
+        "mean": 166.3830316524512,
+        "stddev": 57.16420558033745,
+        "colored": 0.9760029687049024,
+        "bright": 0.3621819981033274,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -377,10 +377,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 175.102296623092,
-          "stddev": 55.64951742602611,
-          "colored": 0.9699006308497918,
-          "bright": 0.4206902238898281,
+          "mean": 173.2246732362999,
+          "stddev": 56.65009401910634,
+          "colored": 0.9673854780851854,
+          "bright": 0.42027790376448276,
           "maxLum": 247,
           "width": 1280,
           "height": 720
@@ -431,8 +431,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 190,
-          "triangles": 67726,
+          "calls": 177,
+          "triangles": 67838,
           "quality": "high"
         },
         "extra": {
@@ -441,9 +441,9 @@
           "hudVisible": true,
           "notice": "ぴったり！",
           "noticeVisible": true,
-          "request": "文具",
-          "next": "次 文具・牛乳店",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "request": "文具店",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -453,10 +453,10 @@
       },
       "image": "desktop-deliver.jpg",
       "pixelMetrics": {
-        "mean": 175.102296623092,
-        "stddev": 55.64951742602611,
-        "colored": 0.9699006308497918,
-        "bright": 0.4206902238898281,
+        "mean": 173.2246732362999,
+        "stddev": 56.65009401910634,
+        "colored": 0.9673854780851854,
+        "bright": 0.42027790376448276,
         "maxLum": 247,
         "width": 1280,
         "height": 720
@@ -469,10 +469,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 180.06836267678617,
-          "stddev": 43.40190394473943,
-          "colored": 0.9726219436770709,
-          "bright": 0.29093308044365646,
+          "mean": 144.6985115243472,
+          "stddev": 68.77676180866119,
+          "colored": 0.9627262606687832,
+          "bright": 0.28590277491444355,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -523,8 +523,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 184,
-          "triangles": 66754,
+          "calls": 171,
+          "triangles": 66866,
           "quality": "high"
         },
         "extra": {
@@ -534,8 +534,8 @@
           "notice": "落っこちた…",
           "noticeVisible": true,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -545,10 +545,10 @@
       },
       "image": "desktop-fall.jpg",
       "pixelMetrics": {
-        "mean": 180.06836267678617,
-        "stddev": 43.40190394473943,
-        "colored": 0.9726219436770709,
-        "bright": 0.29093308044365646,
+        "mean": 144.6985115243472,
+        "stddev": 68.77676180866119,
+        "colored": 0.9627262606687832,
+        "bright": 0.28590277491444355,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -561,10 +561,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 174.91338528565944,
-          "stddev": 47.22890552412174,
-          "colored": 0.9795076897703376,
-          "bright": 0.28470704655094214,
+          "mean": 163.95847936338785,
+          "stddev": 55.96691350843019,
+          "colored": 0.9792602976951305,
+          "bright": 0.31064198243516267,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -615,8 +615,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 116,
-          "triangles": 59294,
+          "calls": 103,
+          "triangles": 59406,
           "quality": "high"
         },
         "extra": {
@@ -626,8 +626,8 @@
           "notice": "落っこちた…",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -637,10 +637,10 @@
       },
       "image": "desktop-result.jpg",
       "pixelMetrics": {
-        "mean": 174.91338528565944,
-        "stddev": 47.22890552412174,
-        "colored": 0.9795076897703376,
-        "bright": 0.28470704655094214,
+        "mean": 163.95847936338785,
+        "stddev": 55.96691350843019,
+        "colored": 0.9792602976951305,
+        "bright": 0.31064198243516267,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -653,11 +653,11 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 173.21001843073796,
-          "stddev": 44.842015390256364,
-          "colored": 0.9795813586097947,
-          "bright": 0.2466429699842022,
-          "maxLum": 243,
+          "mean": 163.38717746182374,
+          "stddev": 51.01703765583651,
+          "colored": 0.976303317535545,
+          "bright": 0.23716429699842023,
+          "maxLum": 243.66666666666666,
           "width": 390,
           "height": 844
         },
@@ -707,8 +707,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 59,
-          "triangles": 35090,
+          "calls": 51,
+          "triangles": 35164,
           "quality": "low"
         },
         "extra": {
@@ -718,8 +718,8 @@
           "notice": "おとどけ！",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -729,11 +729,11 @@
       },
       "image": "mobile-title.jpg",
       "pixelMetrics": {
-        "mean": 173.21001843073796,
-        "stddev": 44.842015390256364,
-        "colored": 0.9795813586097947,
-        "bright": 0.2466429699842022,
-        "maxLum": 243,
+        "mean": 163.38717746182374,
+        "stddev": 51.01703765583651,
+        "colored": 0.976303317535545,
+        "bright": 0.23716429699842023,
+        "maxLum": 243.66666666666666,
         "width": 390,
         "height": 844
       }
@@ -745,11 +745,11 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 173.21001843073796,
-          "stddev": 44.842015390256364,
-          "colored": 0.9795813586097947,
-          "bright": 0.2466429699842022,
-          "maxLum": 243,
+          "mean": 163.38717746182374,
+          "stddev": 51.01703765583651,
+          "colored": 0.976303317535545,
+          "bright": 0.23716429699842023,
+          "maxLum": 243.66666666666666,
           "width": 390,
           "height": 844
         },
@@ -799,8 +799,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 59,
-          "triangles": 35090,
+          "calls": 51,
+          "triangles": 35164,
           "quality": "low"
         },
         "extra": {
@@ -810,8 +810,8 @@
           "notice": "おとどけ！",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -821,11 +821,11 @@
       },
       "image": "mobile-play.jpg",
       "pixelMetrics": {
-        "mean": 173.21001843073796,
-        "stddev": 44.842015390256364,
-        "colored": 0.9795813586097947,
-        "bright": 0.2466429699842022,
-        "maxLum": 243,
+        "mean": 163.38717746182374,
+        "stddev": 51.01703765583651,
+        "colored": 0.976303317535545,
+        "bright": 0.23716429699842023,
+        "maxLum": 243.66666666666666,
         "width": 390,
         "height": 844
       }
@@ -837,10 +837,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 101.08073986308835,
-          "stddev": 58.323745223713054,
-          "colored": 0.8421800947867298,
-          "bright": 0.08187203791469194,
+          "mean": 98.63995523960304,
+          "stddev": 56.287327809462404,
+          "colored": 0.8411137440758294,
+          "bright": 0.06785150078988941,
           "maxLum": 248.33333333333334,
           "width": 390,
           "height": 844
@@ -891,8 +891,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 48,
-          "triangles": 24402,
+          "calls": 45,
+          "triangles": 25872,
           "quality": "low"
         },
         "extra": {
@@ -902,8 +902,8 @@
           "notice": "おとどけ！",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -913,10 +913,10 @@
       },
       "image": "mobile-closeup.jpg",
       "pixelMetrics": {
-        "mean": 101.08073986308835,
-        "stddev": 58.323745223713054,
-        "colored": 0.8421800947867298,
-        "bright": 0.08187203791469194,
+        "mean": 98.63995523960304,
+        "stddev": 56.287327809462404,
+        "colored": 0.8411137440758294,
+        "bright": 0.06785150078988941,
         "maxLum": 248.33333333333334,
         "width": 390,
         "height": 844
@@ -929,11 +929,11 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 179.93177988417204,
-          "stddev": 55.190902971418076,
-          "colored": 0.9592812006319116,
-          "bright": 0.4751579778830964,
-          "maxLum": 248,
+          "mean": 176.80401527121447,
+          "stddev": 57.098049963753795,
+          "colored": 0.9554502369668246,
+          "bright": 0.4632306477093207,
+          "maxLum": 247.66666666666666,
           "width": 390,
           "height": 844
         },
@@ -957,7 +957,7 @@
           "speed": 0,
           "windTurns": 4.35,
           "keyTurns": 4.35,
-          "tier": "なか",
+          "tier": "ほどほど",
           "deliveries": 0,
           "perfects": 0,
           "falls": 0,
@@ -983,8 +983,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 73,
-          "triangles": 39434,
+          "calls": 64,
+          "triangles": 39496,
           "quality": "low"
         },
         "extra": {
@@ -994,7 +994,7 @@
           "notice": "おとどけ！",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
+          "next": "次は 文具店",
           "help": "離すと走る",
           "turns": "4.3",
           "title": "ブリキの配達便",
@@ -1005,11 +1005,11 @@
       },
       "image": "mobile-winding.jpg",
       "pixelMetrics": {
-        "mean": 179.93177988417204,
-        "stddev": 55.190902971418076,
-        "colored": 0.9592812006319116,
-        "bright": 0.4751579778830964,
-        "maxLum": 248,
+        "mean": 176.80401527121447,
+        "stddev": 57.098049963753795,
+        "colored": 0.9554502369668246,
+        "bright": 0.4632306477093207,
+        "maxLum": 247.66666666666666,
         "width": 390,
         "height": 844
       }
@@ -1021,10 +1021,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 158.09114007370863,
-          "stddev": 61.25423264413632,
-          "colored": 0.9507109004739337,
-          "bright": 0.3391785150078989,
+          "mean": 150.80293575565454,
+          "stddev": 60.96600159243776,
+          "colored": 0.9433649289099526,
+          "bright": 0.29407582938388627,
           "maxLum": 245,
           "width": 390,
           "height": 844
@@ -1075,8 +1075,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 95,
-          "triangles": 39478,
+          "calls": 86,
+          "triangles": 39540,
           "quality": "low"
         },
         "extra": {
@@ -1085,9 +1085,9 @@
           "hudVisible": true,
           "notice": "ぴったり！",
           "noticeVisible": true,
-          "request": "文具",
-          "next": "次 文具・牛乳店",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "request": "文具店",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -1097,10 +1097,10 @@
       },
       "image": "mobile-deliver.jpg",
       "pixelMetrics": {
-        "mean": 158.09114007370863,
-        "stddev": 61.25423264413632,
-        "colored": 0.9507109004739337,
-        "bright": 0.3391785150078989,
+        "mean": 150.80293575565454,
+        "stddev": 60.96600159243776,
+        "colored": 0.9433649289099526,
+        "bright": 0.29407582938388627,
         "maxLum": 245,
         "width": 390,
         "height": 844
@@ -1113,11 +1113,11 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 176.70605581888225,
-          "stddev": 46.72932472813115,
-          "colored": 0.9783175355450237,
-          "bright": 0.27231437598736175,
-          "maxLum": 246.33333333333334,
+          "mean": 135.91365192205325,
+          "stddev": 75.6242704927518,
+          "colored": 0.9449052132701422,
+          "bright": 0.2720774091627172,
+          "maxLum": 246.66666666666666,
           "width": 390,
           "height": 844
         },
@@ -1167,8 +1167,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 64,
-          "triangles": 37492,
+          "calls": 55,
+          "triangles": 37554,
           "quality": "low"
         },
         "extra": {
@@ -1178,8 +1178,8 @@
           "notice": "落っこちた…",
           "noticeVisible": true,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -1189,11 +1189,11 @@
       },
       "image": "mobile-fall.jpg",
       "pixelMetrics": {
-        "mean": 176.70605581888225,
-        "stddev": 46.72932472813115,
-        "colored": 0.9783175355450237,
-        "bright": 0.27231437598736175,
-        "maxLum": 246.33333333333334,
+        "mean": 135.91365192205325,
+        "stddev": 75.6242704927518,
+        "colored": 0.9449052132701422,
+        "bright": 0.2720774091627172,
+        "maxLum": 246.66666666666666,
         "width": 390,
         "height": 844
       }
@@ -1205,11 +1205,11 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 173.21001843073796,
-          "stddev": 44.842015390256364,
-          "colored": 0.9795813586097947,
-          "bright": 0.2466429699842022,
-          "maxLum": 243,
+          "mean": 163.38717746182374,
+          "stddev": 51.01703765583651,
+          "colored": 0.976303317535545,
+          "bright": 0.23716429699842023,
+          "maxLum": 243.66666666666666,
           "width": 390,
           "height": 844
         },
@@ -1259,8 +1259,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 59,
-          "triangles": 35090,
+          "calls": 51,
+          "triangles": 35164,
           "quality": "low"
         },
         "extra": {
@@ -1270,8 +1270,8 @@
           "notice": "落っこちた…",
           "noticeVisible": false,
           "request": "牛乳店",
-          "next": "次 文具・文具",
-          "help": "SPACE長押し ゼンマイを巻く",
+          "next": "次は 文具店",
+          "help": "SPACE長押しでゼンマイを巻く",
           "turns": "0.0",
           "title": "ブリキの配達便",
           "startText": "はじめる",
@@ -1281,19 +1281,19 @@
       },
       "image": "mobile-result.jpg",
       "pixelMetrics": {
-        "mean": 173.21001843073796,
-        "stddev": 44.842015390256364,
-        "colored": 0.9795813586097947,
-        "bright": 0.2466429699842022,
-        "maxLum": 243,
+        "mean": 163.38717746182374,
+        "stddev": 51.01703765583651,
+        "colored": 0.976303317535545,
+        "bright": 0.23716429699842023,
+        "maxLum": 243.66666666666666,
         "width": 390,
         "height": 844
       }
     }
   ],
   "perf": {
-    "calls": 115,
-    "triangles": 58774,
+    "calls": 102,
+    "triangles": 58886,
     "quality": "high",
     "dpr": 1,
     "budget": {
@@ -1303,8 +1303,8 @@
     "ok": true
   },
   "perfMobile": {
-    "calls": 58,
-    "triangles": 34570,
+    "calls": 50,
+    "triangles": 34644,
     "quality": "low",
     "dpr": 1,
     "budget": {
@@ -1325,8 +1325,8 @@
       "phase": "play",
       "filmed": 180,
       "i": 180,
-      "calls": 71,
-      "triangles": 38528
+      "calls": 62,
+      "triangles": 38590
     },
     "log": [
       {
@@ -1535,12 +1535,12 @@
     }
   ],
   "modelInfo": {
-    "meshes": 76,
+    "meshes": 72,
     "named": 58,
-    "bakedSceneNamed": 13,
+    "bakedSceneNamed": 1,
     "instanced": 4,
-    "calls": 116,
-    "triangles": 59294
+    "calls": 103,
+    "triangles": 59406
   },
   "errors": [],
   "input": {
@@ -1588,8 +1588,8 @@
           "Space"
         ],
         "availableSounds": 14,
-        "calls": 116,
-        "triangles": 59294,
+        "calls": 103,
+        "triangles": 59406,
         "quality": "high"
       },
       "releaseSnap": {
@@ -1629,8 +1629,8 @@
         "inputWind": true,
         "keys": [],
         "availableSounds": 14,
-        "calls": 116,
-        "triangles": 59294,
+        "calls": 103,
+        "triangles": 59406,
         "quality": "high"
       },
       "lateSnap": {
@@ -1670,8 +1670,8 @@
         "inputWind": false,
         "keys": [],
         "availableSounds": 14,
-        "calls": 116,
-        "triangles": 59294,
+        "calls": 103,
+        "triangles": 59406,
         "quality": "high"
       },
       "muted": true,

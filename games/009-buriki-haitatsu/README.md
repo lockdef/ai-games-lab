@@ -4,8 +4,8 @@
 
 ## 遊びかた
 
-- `SPACE長押し` ゼンマイを巻く / `離すと` 走る / `A・D` 曲がる / `止まった場所で` おとどけ / `M` 音
-- 0..8回転の magnitude gauge。`ちょい`(1-2)、`なか`(3-5)、`いっぱい`(6-8)。
+- `SPACE長押し` ゼンマイを巻く / `離すと` 走る / `A・D`で曲がる / `止まった場所で` おとどけ / `M` 音
+- 0..8回転の magnitude gauge。`ちょい`(1-2)、`ほどほど`(3-5)、`いっぱい`(6-8)。
 - 8回転+0.35秒で `巻きすぎ！`。短く滑走し、3秒ロス。
 - 届け先は1件だけactive、次の2件をHUDと小さな円で示す。円内停止で `おとどけ！`、中央で `ぴったり！`。
 - テーブル落下で `落っこちた…`、3秒ロス、最後の停止点へ戻る。
@@ -86,7 +86,7 @@
 
 ## 見た目チェック
 
-参照は実物の日本製ブリキ車両とtoy photographyの浅深度。トラックは赤lower/クリームupper、印刷pinstripe、NAVY windscreen/side window、capの運転者、chrome grille/headlamp rim、door line/handle、maker markを持つ。貨物箱はPotta Oneの「ブリキ便」、木スラット、parcel stack window。家はclapboard/brick courses、curtain、人または猫、Shippori Antique B1の「八百屋/文具/牛乳店」、door、roof tile rowsを印刷する。
+参照は実物の日本製ブリキ車両とtoy photographyの浅深度。トラックは赤lower/クリームupper、印刷pinstripe、NAVY windscreen/side window、capの運転者、chrome grille/headlamp rim、door line/handle、maker markを持つ。貨物箱はPotta Oneの「ブリキ便」、木スラット、parcel stack window。家はclapboard/brick courses、curtain、人または猫、Shippori Antique B1の「八百屋/文具店/牛乳店」、door、roof tile rowsを印刷する。
 
 | before | after |
 |---|---|
