@@ -96,9 +96,9 @@ async function boot() {
   road.rotation.x = -Math.PI / 2; road.position.y = 0.006; road.receiveShadow = true; scene.add(road);
   // tatami floor under the table (no beige void past the table edge) + 4 legs baked into one mesh
   const tc = document.createElement('canvas'); tc.width = tc.height = 512; const tx = tc.getContext('2d');
-  tx.fillStyle = '#b7a46a'; tx.fillRect(0, 0, 512, 512); tx.fillStyle = '#9d8a52';
+  tx.fillStyle = '#b7a46a'; tx.fillRect(0, 0, 512, 512); tx.fillStyle = '#ab985f';
   for (let yy = 0; yy < 512; yy += 4) tx.fillRect(0, yy, 512, 1);
-  tx.fillStyle = '#2b261d'; tx.fillRect(0, 0, 512, 16); tx.fillRect(0, 256, 512, 16);
+  tx.fillStyle = '#3b3226'; tx.fillRect(0, 0, 512, 16); tx.fillRect(0, 256, 512, 16);
   const tatamiTex = new THREE.CanvasTexture(tc); tatamiTex.colorSpace = THREE.SRGBColorSpace; tatamiTex.wrapS = tatamiTex.wrapT = THREE.RepeatWrapping; tatamiTex.repeat.set(5, 3); tatamiTex.anisotropy = 4;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshLambertMaterial({ map: tatamiTex }));
   floor.rotation.x = -Math.PI / 2; floor.position.y = -2.6; floor.receiveShadow = true; scene.add(floor);
@@ -108,8 +108,9 @@ async function boot() {
     const legMesh = new THREE.Mesh(mergeGeometries(legs), woodMat); legMesh.receiveShadow = true; scene.add(legMesh);
   }
   kit.wall.repeat.set(1.35, 1);
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(36, 12), new THREE.MeshBasicMaterial({ map: kit.wall }));
-  wall.position.set(-8, 3.4, -9.0); scene.add(wall);
+  const backWallTex = kit.wall.clone(); backWallTex.repeat.set(2.1, 1); backWallTex.needsUpdate = true;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(56, 12), new THREE.MeshBasicMaterial({ map: backWallTex }));
+  wall.position.set(2, 3.4, -9.0); scene.add(wall);
   const lightPatch = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 3.2), new THREE.MeshBasicMaterial({ color: '#fff0bd', transparent: true, opacity: 0.20, depthWrite: false }));
   lightPatch.position.set(-6.2, 3.65, -8.96); lightPatch.rotation.z = -0.08; scene.add(lightPatch);
   const sideWall = new THREE.Mesh(new THREE.PlaneGeometry(17, 10), new THREE.MeshBasicMaterial({ map: kit.wall }));
@@ -190,6 +191,25 @@ async function boot() {
       truck.add(pivot); wheels.push(pivot);
     }
   }
+  {
+    // drop the two folded tabs that sit on the front fenders (blender tab_specs y=-0.62): at toy scale they read
+    // as grey placeholder boxes over the printed 配達. The other tabs stay on the cargo panel edges.
+    const tabs = truck.getObjectByName('SM_Truck_Tabs');
+    if (tabs) {
+      const g = tabs.geometry.index ? tabs.geometry.toNonIndexed() : tabs.geometry, pos = g.attributes.position, keep = [];
+      for (let f = 0; f < pos.count; f += 3) {
+        let cz = 0, cy = 0; for (let k = 0; k < 3; k++) { cz += pos.getZ(f + k) + tabs.position.z; cy += pos.getY(f + k) + tabs.position.y; }
+        cz /= 3; cy /= 3; if (!(cz > 0.5 && cz < 0.75 && cy > 0.35 && cy < 0.6)) keep.push(f);
+      }
+      const ng = new THREE.BufferGeometry();
+      for (const [name, at] of Object.entries(g.attributes)) {
+        const arr = new at.array.constructor(keep.length * 3 * at.itemSize);
+        keep.forEach((f, n) => { for (let v = 0; v < 3; v++) for (let c = 0; c < at.itemSize; c++) arr[(n * 3 + v) * at.itemSize + c] = at.getComponent(f + v, c); });
+        ng.setAttribute(name, new THREE.BufferAttribute(arr, at.itemSize, at.normalized));
+      }
+      tabs.geometry = ng;
+    }
+  }
   bakeGroup(truck, m => m.name.includes('_Wheel_') || m.name === 'SM_Key');
   scene.add(truck);
 
@@ -259,8 +279,16 @@ async function boot() {
   coasterRim.rotation.x = Math.PI / 2; coasterRim.position.y = -0.288;
   cup.add(coaster, coasterRim, cupBody, cupInner, lip, innerRim, cupTea); bakeGroup(cup); cup.traverse(o => { o.castShadow = o.receiveShadow = false; });
   cup.position.set(2.18, -1.62, -4.0); cup.rotation.set(0.08, 0.15, -0.1); fg.add(cup);
-  const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.6, 8), new THREE.MeshPhysicalMaterial({ color: PALETTE.mustard, roughness: 0.5, clearcoat: 0.35 }));
-  pencil.position.set(-2.2, -1.78, -4.2); pencil.rotation.set(1.25, 0.2, 1.1); fg.add(pencil);
+  // a real pencil lying on the front wood rim (one mesh, vertex colours): body, sharpened wood, graphite
+  const pencilParts = [
+    [new THREE.CylinderGeometry(0.045, 0.045, 1.25, 6), '#d9a520'],
+    [new THREE.CylinderGeometry(0.013, 0.045, 0.17, 6).translate(0, 0.71, 0), '#e2c290'],
+    [new THREE.ConeGeometry(0.013, 0.04, 6).translate(0, 0.815, 0), '#2a2622'],
+  ].map(([g, hex]) => { g = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(a)) g.deleteAttribute(a);
+    const col = new THREE.Color(hex), n = g.attributes.position.count, arr = new Float32Array(n * 3); for (let i = 0; i < n; i++) col.toArray(arr, i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(arr, 3)); return g; });
+  const pencil = new THREE.Mesh(mergeGeometries(pencilParts).rotateY(Math.PI / 6), new THREE.MeshPhysicalMaterial({ vertexColors: true, flatShading: true, roughness: 0.45, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.2 }));
+  pencil.rotation.set(0, 0.25, Math.PI / 2); pencil.position.set(-TABLE.x + 2.2, 0.045, TABLE.z - 0.06); pencil.castShadow = pencil.receiveShadow = true; scene.add(pencil);
 
   // small paper-square delivery burst, event-driven only (not part of deterministic physics).
   const burst = [];
@@ -348,7 +376,7 @@ async function boot() {
     dom.windFill.style.width = Math.min(100, shownTurns / 8 * 100) + '%';
     const upcoming = s.upcoming.map(id => HOUSES.find(h => h.id === id));
     dom.requestNow.textContent = requestName(upcoming[0]);
-    dom.requestNext.textContent = '次は ' + requestName(upcoming[1]);
+    dom.requestNext.textContent = (upcoming[1].type === upcoming[0].type ? '次も ' : '次は ') + requestName(upcoming[1]);
     if (s.notice) {
       dom.eventCall.textContent = s.notice; dom.eventCall.classList.remove('hidden');
     } else dom.eventCall.classList.add('hidden');
@@ -409,7 +437,6 @@ async function boot() {
     }
     const fgX = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 4 * camera.aspect;
     cup.position.set(fgX * 0.76, -1.01, -4.0);
-    pencil.position.set(-fgX * 0.74, -1.08, -4.2);
     // the shadow frustum rides with the view (tight texels = no blocky self-shadow on the tin; three.js DirectionalLightShadow docs)
     const sFocus = closeupPose ? truck.position : camTarget;
     key.target.position.copy(sFocus); key.position.set(sFocus.x - 5.5, 8.5, sFocus.z + 5.2); key.target.updateMatrixWorld(); key.updateMatrixWorld();
@@ -494,7 +521,7 @@ async function boot() {
         }
         updateWorld(dt); updateHud(); syncScreens();
         for (const a of document.getAnimations()) { a.pause(); a.currentTime = (a.__rt = (a.__rt ?? 0) + 1000 * dt); }
-        renderFrame(); if (capture) filmed++;
+        if (capture) { renderFrame(); filmed++; }
         return { film: capture, state: game.phase, phase: game.phase, filmed, i, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
       },
     };

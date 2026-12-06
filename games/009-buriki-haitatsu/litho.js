@@ -289,7 +289,7 @@ export function makeLithoKit(THREE) {
     M_TinPrintParcel: 'parcel', M_TinPrintSign: 'cab', M_TinPrintHen: 'hen', M_TinPrintTop: 'top',
     M_TinPrintFence: 'fence', M_TinPrintTree: 'tree',
   })) mats[key] = phys(matName);
-  mats.M_TinPlain = new THREE.MeshPhysicalMaterial({ color: PALETTE.tin, metalness: 1, metalnessMap: metalBare, roughness: 1, roughnessMap: metalBare, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.0 });
+  mats.M_TinPlain = new THREE.MeshPhysicalMaterial({ color: PALETTE.tin, metalness: 1, metalnessMap: metalBare, roughness: 1, roughnessMap: metalBare, clearcoat: 1, clearcoatRoughness: 0.10, envMapIntensity: 1.0 });
   mats.M_Rubber = new THREE.MeshPhysicalMaterial({ color: PALETTE.ink, metalness: 0, roughness: 0.82, clearcoat: 0.05, envMapIntensity: 0.22 });
   mats.M_Celluloid = new THREE.MeshPhysicalMaterial({ color: PALETTE.mustard, metalness: 0, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, transparent: true, opacity: 0.82, envMapIntensity: 0.7 });
   mats.M_Ink = new THREE.MeshPhysicalMaterial({ color: PALETTE.ink, metalness: 0, roughness: 0.58, clearcoat: 0.2 });
@@ -373,7 +373,10 @@ export function makeLithoKit(THREE) {
     bx.fillStyle = '#8a5a35'; bx.fillRect(xx, 394, 108, 14);
   }
   bx.fillStyle = '#6f472c'; bx.fillRect(0, 414, 1024, 16);
-  const wall = tex(THREE, bc, true);
+  // pre-softened (macro-photo depth even on the LOW tier, which has no Bokeh)
+  const sm = canvas(256, 128), smx = sm.getContext('2d'); smx.imageSmoothingQuality = 'high'; smx.drawImage(bc, 0, 0, 256, 128);
+  const bb = canvas(1024, 512), bbx = bb.getContext('2d'); bbx.imageSmoothingQuality = 'high'; bbx.drawImage(sm, 0, 0, 1024, 512);
+  const wall = tex(THREE, bb, true);
 
   return { materials: mats, textures: sheets, wood, road, wall, palette: PALETTE, shade };
 }

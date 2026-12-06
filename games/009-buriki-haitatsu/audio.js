@@ -112,6 +112,8 @@ export class TinAudio {
     const key = `${running ? 1 : 0}:${play ? 1 : 0}`;
     if (this.log && key !== this._stateKey) this.log.push({ t: this.now(), name: '@state', running, speed, play });
     this._stateKey = key;
+    // record mode: log truck speed when it moves by > 0.1 so the offline mixdown can drive the run loop
+    if (this.log && Math.abs(speed - (this._lastSpeed ?? -9)) > 0.1) { this.log.push({ t: this.now(), name: '@speed', speed: +speed.toFixed(3) }); this._lastSpeed = speed; }
     this.setLoop('run_loop', running, { gain: 0, rate: 1 });
     this.setLoop('bgm', play, { gain: 1, bus: 'music' });
     const lp = this.loops.run_loop;
