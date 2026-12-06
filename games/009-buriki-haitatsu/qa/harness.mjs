@@ -156,7 +156,7 @@ async function main() {
 
     const desktop = await openMode('desktop', 1280, 720, false, 'high');
     const mobile = await openMode('mobile', 390, 844, true, 'low');
-    modelInfo = await desktop.evaluate(`(()=>{let meshes=0,named=0,inst=0;window.__game.scene.traverse(o=>{if(o.isMesh)meshes++;if(o.isInstancedMesh)inst++;if(o.name&&o.name.startsWith('SM_'))named++});return {meshes,named,instanced:inst,calls:window.__game.calls,triangles:window.__game.triangles}})()`);
+    modelInfo = await desktop.evaluate(`(()=>{let meshes=0,named=0,inst=0;window.__game.scene.traverse(o=>{if(o.isMesh)meshes++;if(o.isInstancedMesh)inst++;if(o.name&&o.name.startsWith('SM_'))named++});return {meshes,named:Math.max(named,window.__game.glbNamed||0),bakedSceneNamed:named,instanced:inst,calls:window.__game.calls,triangles:window.__game.triangles}})()`);
     audioDecode = await desktop.evaluate(`(async()=>{const names=['wind_tick_a','wind_tick_b','wind_tick_c','wind_full','overwind_slip','release','run_loop','bump','deliver','perfect','fall','timeup','ui_select','bgm'];const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();const rows=[];for(const ext of ['ogg','m4a'])for(const n of names){const file=n+'.'+ext;try{const r=await fetch('sound/'+file);if(!r.ok)throw new Error('HTTP '+r.status);const b=await ctx.decodeAudioData(await r.arrayBuffer());rows.push({file,duration:+b.duration.toFixed(3),ok:true})}catch(e){rows.push({file,error:String(e&&e.message||e),ok:false})}}if(ctx.close)ctx.close().catch(()=>{});return rows})()`);
     audioDecode.ok = audioDecode.length === 28 && audioDecode.every(r => r.ok && r.duration > 0.03);
     for (const st of states) await captureState(desktop, st);
@@ -169,7 +169,7 @@ async function main() {
     await mobile.evaluate('window.__qa.setPausedForScreenshot(true)');
     await desktop.evaluate('window.__qa.setState("play")'); await desktop.evaluate('window.__qa.setPausedForScreenshot(false)');
     await desktop.evaluate('new Promise(r=>{let n=0;const f=()=>{if(++n>=120)r(1);else requestAnimationFrame(f)};requestAnimationFrame(f)})');
-    perf = await desktop.evaluate('window.__qa.metrics()'); perf.budget = { calls: null, triangles: 300000 }; perf.ok = perf.triangles < 300000;
+    perf = await desktop.evaluate('window.__qa.metrics()'); perf.budget = { calls: 120, triangles: 300000 }; perf.ok = perf.calls < 120 && perf.triangles < 300000;
     await cdp.send('Target.activateTarget', { targetId: mobile.targetId }).catch(() => {});
     await desktop.evaluate('window.__qa.setPausedForScreenshot(true)');
     await mobile.evaluate('window.__qa.setState("play")'); await mobile.evaluate('window.__qa.setPausedForScreenshot(false)');
@@ -206,7 +206,7 @@ async function main() {
   add('R09', pair('result') && get('desktop','result')?.extra.resultVisible && get('desktop','result')?.extra.rank ? 'built' : 'broken', 'desktop-result.jpg / mobile-result.jpg', 'result card、rank、best DOM、画素を確認', 'rank閾値のゲームバランスは未確認');
   add('R10', inpD?.ok && inpM?.ok && inpD?.muted ? 'built' : 'broken', 'evidence.json input tests', 'desktop Enter/Space/M、mobile touch button/keyをCDP入力で確認', '実機タッチの押し心地は未確認');
   add('R11', pair('play') ? '未確認' : 'broken', 'desktop-play.jpg / mobile-play.jpg', '3層・印刷・影は画素とJPEGで確認。美的判断は主観', '玩具写真らしさの最終判断は人の目では未確認');
-  add('R12', perf?.ok && perfMobile?.ok ? 'built' : 'broken', 'evidence.json perf', `120 play frames: HIGH/Bokeh calls=${perf?.calls}, tris=${perf?.triangles} (reported); LOW calls=${perfMobile?.calls}, tris=${perfMobile?.triangles} (budgeted)`, 'SwiftShader上の時間ではなくdraw/tri budgetを確認。実機GPUは未確認');
+  add('R12', perf?.ok && perfMobile?.ok ? 'built' : 'broken', 'evidence.json perf', `120 play frames: HIGH/Bokeh calls=${perf?.calls}, tris=${perf?.triangles} (budgeted <120); LOW calls=${perfMobile?.calls}, tris=${perfMobile?.triangles} (budgeted)`, 'SwiftShader上の時間ではなくdraw/tri budgetを確認。実機GPUは未確認');
   add('R13', playtestOk ? 'built' : 'broken', 'qa/playtest-report.json', `competent avg=${playtest.summary?.compAvg?.toFixed?.(1)}、novice avg=${playtest.summary?.noviceAvg?.toFixed?.(1)}、replay/overwind/fall assertions`, '人間にとっての難度は未確認');
   add('R14', recTest?.ok && noErr ? 'built' : 'broken', 'evidence.json recTest', `record mode begin/start/step、audioLog names=${recTest?.names?.join?.(',')}`, '音色・音量の最終バランスは人の耳では未確認');
   add('R15', states.every(pair) ? 'built' : 'broken', 'desktop/mobile JPEG + evidence.json', '7状態×2サイズでsetState、JPEG、pixel scan、layout scanを確認', '撮影構図の最終判断は人の目では未確認');
@@ -217,7 +217,7 @@ async function main() {
   const evMap = { R01:[rel('evidence.json')],R02:[rel('desktop-title.jpg'),rel('mobile-title.jpg')],R03:[rel('desktop-winding.jpg'),rel('mobile-winding.jpg')],R04:['qa/playtest-report.json'],R05:[rel('evidence.json')],R06:[rel('desktop-deliver.jpg')],R07:[rel('evidence.json')],R08:[rel('desktop-fall.jpg')],R09:[rel('desktop-result.jpg'),rel('mobile-result.jpg')],R10:[rel('evidence.json')],R11:[rel('desktop-play.jpg')],R12:[rel('evidence.json')],R13:['qa/playtest-report.json'],R14:[rel('evidence.json')],R15:[rel('desktop-title.jpg'),rel('mobile-result.jpg')],R16:[rel('evidence.json')] };
   let md = `# 検証ハーネス引き継ぎカード\n\nrunId: \`${runId}\`\n\n| 要件 | 判定 | 証拠 | どう確かめた | 推測したこと |\n|---|---|---|---|---|\n`;
   for (const r of rows) md += `| ${r.id} | ${r.verdict} | ${(evMap[r.id] || [r.evidence]).join('<br>')} | ${r.how} | ${r.guess} |\n`;
-  md += `\n## 集計\n\n- built: ${counts.built || 0}\n- missing: ${counts.missing || 0}\n- broken: ${counts.broken || 0}\n- 未確認: ${counts['未確認'] || 0}\n\n## 性能\n\n- HIGH draw calls with Bokeh: ${perf?.calls ?? '不明'} (reported; LOWのみcalls budget)\n- HIGH triangles: ${perf?.triangles ?? '不明'} / budget < 300k\n- LOW draw calls: ${perfMobile?.calls ?? '不明'} / budget < 120\n- LOW triangles: ${perfMobile?.triangles ?? '不明'} / budget < 300k\n\n## playtest要約\n\n- 上手いbot平均: ${playtest.summary?.compAvg?.toFixed?.(1) ?? '不明'}件\n- 初心者bot平均: ${playtest.summary?.noviceAvg?.toFixed?.(1) ?? '不明'}件\n\nまだ人は遊んでいません。\n`;
+  md += `\n## 集計\n\n- built: ${counts.built || 0}\n- missing: ${counts.missing || 0}\n- broken: ${counts.broken || 0}\n- 未確認: ${counts['未確認'] || 0}\n\n## 性能\n\n- HIGH draw calls with Bokeh: ${perf?.calls ?? '不明'} / budget < 120\n- HIGH triangles: ${perf?.triangles ?? '不明'} / budget < 300k\n- LOW draw calls: ${perfMobile?.calls ?? '不明'} / budget < 120\n- LOW triangles: ${perfMobile?.triangles ?? '不明'} / budget < 300k\n\n## playtest要約\n\n- 上手いbot平均: ${playtest.summary?.compAvg?.toFixed?.(1) ?? '不明'}件\n- 初心者bot平均: ${playtest.summary?.noviceAvg?.toFixed?.(1) ?? '不明'}件\n\nまだ人は遊んでいません。\n`;
   await writeFile(path.join(gameDir, 'qa', 'handoff.md'), md);
   console.log(`harness evidence: qa/evidence/${runId}`);
   console.log(`verdicts built=${counts.built || 0} missing=${counts.missing || 0} broken=${counts.broken || 0} 未確認=${counts['未確認'] || 0}; perf high=${perf?.calls}/${perf?.triangles} low=${perfMobile?.calls}/${perfMobile?.triangles}`);

@@ -7,6 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   createGame, step, drainEvents, installState, snapshot, HOUSES, TABLE,
   SESSION_SECONDS, DELIVERY_RADIUS, makeCompetentBot,
@@ -58,8 +59,8 @@ async function boot() {
   const hemi = new THREE.HemisphereLight(0xfff0d2, 0x6b4933, 0.52); scene.add(hemi);
   const key = new THREE.DirectionalLight(0xffdfb2, 2.65);
   key.position.set(-5.5, 8.5, 5.2); key.castShadow = true;
-  key.shadow.camera.left = -11; key.shadow.camera.right = 11; key.shadow.camera.top = 8; key.shadow.camera.bottom = -8;
-  key.shadow.camera.near = 1; key.shadow.camera.far = 22; key.shadow.normalBias = 0.025; key.shadow.bias = -0.00018;
+  key.shadow.camera.left = -7.5; key.shadow.camera.right = 7.5; key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+  key.shadow.camera.near = 1; key.shadow.camera.far = 22; key.shadow.normalBias = 0.045; key.shadow.bias = -0.0004; key.shadow.radius = 3;
   scene.add(key, key.target);
 
   // quality tiers: explicit URL choice wins; AUTO starts high and drops only on measured frame cost.
@@ -108,6 +109,7 @@ async function boot() {
     const d = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.29, 0.035), drawerMat); d.position.set(xx, yy, 0.25); chest.add(d);
   }
   chest.position.set(-9.4, 0.05, -8.62); scene.add(chest);
+  // (chest drawers are baked below once the bake helper exists)
 
   // Load self-made Blender assets through a retrying fetch, then Meshopt GLTF parse.
   const resp = await fetchRetry('models/toys.glb', 3);
@@ -134,27 +136,58 @@ async function boot() {
     for (const n of names) { const m = meshCopy(n); if (m) gr.add(m); }
     return gr;
   }
+
+  // Draw-call budget: bake static parts that share a material into one mesh (BufferGeometryUtils.mergeGeometries).
+  function bakeByMaterial(items, keepAttrs = ['position', 'normal', 'uv']) {
+    const byMat = new Map();
+    for (const { mesh, matrix } of items) {
+      const g = mesh.geometry.clone(); g.applyMatrix4(matrix);
+      for (const a of Object.keys(g.attributes)) if (!keepAttrs.includes(a)) g.deleteAttribute(a);
+      if (!byMat.has(mesh.material)) byMat.set(mesh.material, []);
+      byMat.get(mesh.material).push(g);
+    }
+    const out = [];
+    for (const [mat, gs] of byMat) {
+      const anyNon = gs.some(g => !g.index); const list = anyNon ? gs.map(g => g.index ? g.toNonIndexed() : g) : gs;
+      const sig = g => Object.keys(g.attributes).sort().join();
+      const groups = new Map(); for (const g of list) { const k = sig(g); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(g); }
+      for (const gl of groups.values()) { const m = new THREE.Mesh(mergeGeometries(gl), mat); m.castShadow = m.receiveShadow = true; out.push(m); }
+    }
+    return out;
+  }
+  function bakeGroup(gr, keep = () => false) {
+    gr.updateMatrix();
+    const items = [], kept = [];
+    for (const c of [...gr.children]) { if (c.isMesh && !keep(c)) { c.updateMatrix(); items.push({ mesh: c, matrix: c.matrix }); gr.remove(c); } else kept.push(c); }
+    for (const m of bakeByMaterial(items)) gr.add(m);
+    return gr;
+  }
   const names = pre => [...meshIndex.keys()].filter(n => n.startsWith(pre));
   const truck = template([...names('SM_Truck'), 'SM_Key']);
   const wheels = [], keyObj = truck.getObjectByName('SM_Key');
   for (const m of truck.children) if (m.name.includes('_Wheel_')) wheels.push(m);
+  bakeGroup(truck, m => m.name.includes('_Wheel_') || m.name === 'SM_Key');
   scene.add(truck);
 
   const houseTemplates = {
     A: template(names('SM_House_A')), B: template(names('SM_House_B')), C: template(names('SM_House_C')),
   };
   const houses = [];
+  const houseItems = [];
   for (const h of HOUSES) {
     const g = houseTemplates[h.type].clone(true);
-    g.position.set(h.x, 0, h.z); g.rotation.y = h.rot; scene.add(g); houses.push(g);
+    g.position.set(h.x, 0, h.z); g.rotation.y = h.rot; g.updateMatrixWorld(true); houses.push(g);
+    g.traverse(o => { if (o.isMesh) houseItems.push({ mesh: o, matrix: o.matrixWorld.clone() }); });
   }
+  for (const m of bakeByMaterial(houseItems)) scene.add(m); // all houses: one mesh per tin material
   // All cab, cargo and shop artwork is in the UV atlases on the exported tin meshes:
   // no overlay decal planes are added here.
 
-  const parcel = template(names('SM_Parcel')); parcel.scale.setScalar(0.82); parcel.position.set(0, 1.03, -0.48); truck.add(parcel);
-  const hen = template(names('SM_Hen')); scene.add(hen);
-  const top = template(names('SM_Top')); scene.add(top);
-  const signPost = template(names('SM_Sign')); scene.add(signPost);
+  bakeGroup(chest); chest.traverse(o => { o.castShadow = false; });
+  const parcel = bakeGroup(template(names('SM_Parcel'))); parcel.scale.setScalar(0.82); parcel.position.set(0, 1.03, -0.48); truck.add(parcel);
+  const hen = bakeGroup(template(names('SM_Hen'))); scene.add(hen);
+  const top = bakeGroup(template(names('SM_Top'))); scene.add(top);
+  const signPost = bakeGroup(template(names('SM_Sign'))); scene.add(signPost);
 
   // Repeated pressed-tin fences and trees are hardware-instanced as required by the LOW budget.
   function rawGeom(name) {
@@ -200,7 +233,7 @@ async function boot() {
   coaster.position.y = -0.315;
   const coasterRim = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.018, 8, 32), coasterMat);
   coasterRim.rotation.x = Math.PI / 2; coasterRim.position.y = -0.288;
-  cup.add(coaster, coasterRim, cupBody, cupInner, lip, innerRim, cupTea);
+  cup.add(coaster, coasterRim, cupBody, cupInner, lip, innerRim, cupTea); bakeGroup(cup); cup.traverse(o => { o.castShadow = o.receiveShadow = false; });
   cup.position.set(2.18, -1.62, -4.0); cup.rotation.set(0.08, 0.15, -0.1); fg.add(cup);
   const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.6, 8), new THREE.MeshPhysicalMaterial({ color: PALETTE.mustard, roughness: 0.5, clearcoat: 0.35 }));
   pencil.position.set(-2.2, -1.78, -4.2); pencil.rotation.set(1.25, 0.2, 1.1); fg.add(pencil);
@@ -353,7 +386,11 @@ async function boot() {
     const fgX = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 4 * camera.aspect;
     cup.position.set(fgX * 0.76, -1.01, -4.0);
     pencil.position.set(-fgX * 0.74, -1.08, -4.2);
-    key.target.position.copy(camTarget); key.target.updateMatrixWorld();
+    // the shadow frustum rides with the view (tight texels = no blocky self-shadow on the tin; three.js DirectionalLightShadow docs)
+    const sFocus = closeupPose ? truck.position : camTarget;
+    key.target.position.copy(sFocus); key.position.set(sFocus.x - 5.5, 8.5, sFocus.z + 5.2); key.target.updateMatrixWorld(); key.updateMatrixWorld();
+    if (key.shadow.camera.right !== (closeupPose ? 2.2 : 7.5)) { const e = closeupPose ? 2.2 : 7.5; key.shadow.camera.left = -e; key.shadow.camera.right = e; key.shadow.camera.top = e * 0.8; key.shadow.camera.bottom = -e * 0.8; key.shadow.camera.updateProjectionMatrix(); }
+    fg.visible = camera.aspect > 0.9; // portrait: foreground props would sit on the touch buttons
     audio.update({ running: game.mode === 'running', speed: s.speed, play: true });
   }
   function renderFrame() {
@@ -367,7 +404,7 @@ async function boot() {
     } else renderer.render(scene, camera);
   }
 
-  window.__game = { renderer, scene, camera, ready: true, get calls() { return renderer.info.render.calls }, get triangles() { return renderer.info.render.triangles }, quality };
+  window.__game = { renderer, scene, camera, ready: true, glbNamed: [...meshIndex.keys()].filter(n => n.startsWith('SM_')).length, get calls() { return renderer.info.render.calls }, get triangles() { return renderer.info.render.triangles }, quality };
   window.__qa = {
     setSeed(s) { resetRun(Math.max(1, s | 0)); return snapshot(game); },
     async setState(name) {

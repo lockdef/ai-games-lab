@@ -47,12 +47,14 @@ function lithoBase({ base, stripe, accent, label, maker }) {
   return c;
 }
 function tinPbrCanvas(inked = true) {
-  const c = canvas(128, 128), x = c.getContext('2d');
+  const c = canvas(256, 256), x = c.getContext('2d');
   // glTF-style channels: green roughness, blue metalness.  Ink is 0.38/0.45;
   // small exposed edge/scratch flecks are bare tin at 0.28/1.0.
-  x.fillStyle = inked ? 'rgb(0,97,115)' : 'rgb(0,71,255)'; x.fillRect(0, 0, 128, 128);
-  x.fillStyle = inked ? 'rgb(0,71,255)' : 'rgb(0,82,235)';
-  for (let i = 0; i < (inked ? 90 : 24); i++) x.fillRect((i * 37) % 128, (i * 61) % 128, 3 + (i % 5), 2 + (i % 4));
+  x.fillStyle = inked ? 'rgb(0,97,115)' : 'rgb(0,71,255)'; x.fillRect(0, 0, 256, 256);
+  // flecks: tiny soft dots only slightly shinier than the ink (big bare-metal squares mirrored the dark
+  // room and read as blocky shadows in close-ups).
+  x.fillStyle = inked ? 'rgb(0,84,170)' : 'rgb(0,78,245)';
+  for (let i = 0; i < (inked ? 40 : 16); i++) { x.beginPath(); x.arc((i * 73) % 256, (i * 151) % 256, 0.8 + (i % 3) * 0.45, 0, Math.PI * 2); x.fill(); }
   return c;
 }
 function physical(THREE, map, metal, opts = {}) {
