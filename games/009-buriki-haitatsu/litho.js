@@ -86,7 +86,8 @@ function rectPx(c, r) {
 }
 function clipped(x, c, r, fn) {
   const [px, py, pw, ph] = rectPx(c, r);
-  x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip(); fn(px, py, pw, ph); x.restore();
+  // the sheet folds at every pressed edge, so a thin bare-tin border shows there (style doc §3)
+  x.save(); x.beginPath(); x.rect(px, py, pw, ph); x.clip(); fn(px, py, pw, ph); x.strokeStyle = PALETTE.tin; x.lineWidth = 12; x.strokeRect(px, py, pw, ph); x.restore();
 }
 function line(x, x1, y1, x2, y2, color, w = 2) {
   x.strokeStyle = color; x.lineWidth = w; x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
@@ -145,10 +146,10 @@ function cabSheet() {
     x.strokeStyle = PALETTE.tin; x.lineWidth = 4; x.beginPath(); x.arc(wx + ww * 0.32, wy + wh * 0.73, wh * 0.20, Math.PI, Math.PI * 1.8); x.stroke();
     // door cut line, handle, lower panel text and maker mark: ink printed on the metal
     x.strokeStyle = PALETTE.ink; x.lineWidth = 4; x.strokeRect(px + pw * 0.17, split + ph * 0.055, pw * 0.66, ph * 0.34);
-    x.fillStyle = PALETTE.tin; x.fillRect(px + pw * 0.67, split + ph * 0.16, pw * 0.09, 8);
+    x.fillStyle = PALETTE.tin; x.fillRect(px + pw * 0.715, split + ph * 0.20, pw * 0.075, 8);
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.font = `${Math.round(pw * 0.20)}px PottaOne, sans-serif`; x.fillStyle = PALETTE.cream;
-    x.fillText('配達', px + pw * 0.49, split + ph * 0.25);
+    x.fillText('配達', px + pw * 0.465, split + ph * 0.25);
     x.font = '22px AlfaSlabOne, serif'; x.fillStyle = PALETTE.cream; x.fillText('MADE IN JAPAN', px + pw * 0.5, py + ph - 19);
     rivets(x, px, py, pw, ph);
   });
@@ -322,7 +323,10 @@ export function makeLithoKit(THREE) {
   rx.fillStyle = PALETTE.ink; rx.font = '22px ShipporiAntiqueB1, sans-serif'; rx.textAlign = 'center'; rx.fillText('こうえん', 645, 445);
   rx.strokeStyle = PALETTE.ink; rx.lineWidth = 3; for (let xx = 120; xx < 905; xx += 22) { rx.beginPath(); rx.moveTo(xx, 892); rx.lineTo(xx, 916); rx.stroke(); }
   rx.strokeStyle = '#d9a520'; rx.lineWidth = 5; for (const yy of [898, 910]) { rx.beginPath(); rx.moveTo(110, yy); rx.lineTo(915, yy); rx.stroke(); }
-  { let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; rx.fillStyle = '#b9a57c'; rx.globalAlpha = 0.18; for (let i = 0; i < 2500; i++) rx.fillRect(rnd() * 1024, rnd() * 1024, 2, 2); rx.globalAlpha = 1; }
+  { let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; rx.fillStyle = '#b9a57c'; rx.globalAlpha = 0.18; for (let i = 0; i < 2500; i++) rx.fillRect(rnd() * 1024, rnd() * 1024, 2, 2);
+    rx.globalAlpha = 0.7; rx.strokeStyle = '#6f9a5a'; rx.lineWidth = 2;
+    for (let i = 0; i < 170; i++) { const gx = 40 + rnd() * 944, gy = 40 + rnd() * 944; rx.beginPath(); rx.moveTo(gx, gy); rx.lineTo(gx - 4, gy - 8); rx.moveTo(gx, gy); rx.lineTo(gx, gy - 10); rx.moveTo(gx, gy); rx.lineTo(gx + 4, gy - 8); rx.stroke(); }
+    rx.globalAlpha = 1; }
   rx.lineCap = 'round'; rx.lineJoin = 'round';
   // plate misregistration: a faint navy pass offset (+2,-1) under the roads
   rx.save(); rx.globalAlpha = 0.3; rx.translate(2, -1); rx.strokeStyle = PALETTE.navy; rx.lineWidth = 82;
@@ -343,6 +347,12 @@ export function makeLithoKit(THREE) {
   for (const [jx, jy] of [[165, 250], [500, 250], [790, 250], [500, 785], [790, 785], [165, 785]]) for (let b = 0; b < 5; b++) rx.fillRect(jx + 52 + b * 0, jy - 30 + b * 13, 34, 8);
   rx.fillStyle = PALETTE.red; rx.font = '42px ShipporiAntiqueB1, sans-serif'; rx.textAlign = 'center';
   rx.fillText('おもちゃのまち', 512, 92);
+  // quarter-fold creases of a paper play mat
+  for (const [x1, y1, x2, y2] of [[512, 0, 512, 1024], [0, 512, 1024, 512]]) {
+    rx.globalAlpha = 0.45; rx.strokeStyle = '#fff8e4'; rx.lineWidth = 3; rx.beginPath(); rx.moveTo(x1, y1); rx.lineTo(x2, y2); rx.stroke();
+    rx.globalAlpha = 0.28; rx.strokeStyle = '#8f7a55'; rx.lineWidth = 2; rx.beginPath(); rx.moveTo(x1 + (x1 === x2 ? 3 : 0), y1 + (y1 === y2 ? 3 : 0)); rx.lineTo(x2 + (x1 === x2 ? 3 : 0), y2 + (y1 === y2 ? 3 : 0)); rx.stroke();
+  }
+  rx.globalAlpha = 1;
   const road = tex(THREE, rc, false); road.wrapS = road.wrapT = THREE.ClampToEdgeWrapping;
 
   // plaster/shoji room wall: large quiet shapes meant to sit several metres behind the toys.

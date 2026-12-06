@@ -40,6 +40,18 @@ async function boot() {
     document.fonts.load('24px AlfaSlabOne', '0123456789'),
   ]).catch(() => {});
   const kit = makeLithoKit(THREE);
+  { // warm lens falloff like a macro photo (painted once to a small canvas, stretched by CSS; 0 draw calls)
+    const vc = document.createElement('canvas'); vc.width = 256; vc.height = 144; const vx = vc.getContext('2d'), id = vx.createImageData(256, 144);
+    for (let y = 0; y < 144; y++) for (let x = 0; x < 256; x++) {
+      const dx = (x / 255 - 0.5) / 0.4, dy = (y / 143 - 0.46) / 0.38, r = Math.sqrt(dx * dx + dy * dy);
+      const a = Math.max(0, Math.min(1, (r - 0.58) / 0.42)) ** 1.5 * 0.24, i = (y * 256 + x) * 4;
+      id.data[i] = 46; id.data[i + 1] = 28; id.data[i + 2] = 14; id.data[i + 3] = Math.round(a * 255);
+    }
+    vx.putImageData(id, 0, 0);
+    const v = document.createElement('div'); v.id = 'lensFalloff';
+    Object.assign(v.style, { position: 'fixed', inset: '0', zIndex: '1', pointerEvents: 'none', backgroundImage: `url(${vc.toDataURL()})`, backgroundSize: '100% 100%' });
+    document.body.appendChild(v);
+  }
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -260,6 +272,7 @@ async function boot() {
 
   // Foreground toy-photography props ride just outside the lens axis: tea cup rim and a pencil.
   const fg = new THREE.Group(); camera.add(fg);
+  let cupDrop = -1; const cupRay = new THREE.Vector3();
   const cup = new THREE.Group();
   const glazeMat = new THREE.MeshPhysicalMaterial({ color: PALETTE.green, roughness: 0.22, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.055, envMapIntensity: 0.9 });
   const innerMat = new THREE.MeshPhysicalMaterial({ color: PALETTE.cream, roughness: 0.28, metalness: 0, clearcoat: 0.85, clearcoatRoughness: 0.08, side: THREE.BackSide });
@@ -343,6 +356,7 @@ async function boot() {
   dom.titleBtn.addEventListener('click', () => { audio.play('ui_select', { bus: 'ui' }); resetRun(); });
 
   function resetRun(nextSeed = seed) {
+    cupDrop = -1;
     game = createGame(nextSeed); audio.resetSeed(nextSeed); drainEvents(game); sceneTime = 0; hitstop = 0; shake = 0;
     camTarget.set(game.x, 0, game.z); startedOnce = false;
     for (const b of burst) { b.life = 0; b.p.visible = false; }
@@ -436,7 +450,12 @@ async function boot() {
       camera.lookAt(s.x + f.x * 0.24, 0.50, s.z + f.z * 0.24);
     }
     const fgX = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 4 * camera.aspect;
-    cup.position.set(fgX * 0.76, -1.01, -4.0);
+    // ease the cup out of frame when the tabletop is not behind it (otherwise it floats over the tatami)
+    camera.updateMatrixWorld(); cupRay.set(fgX * 0.76, -1.01, -4.0).applyMatrix4(camera.matrixWorld).sub(camera.position);
+    const tHit = -camera.position.y / cupRay.y;
+    const offT = Math.abs(camera.position.x + cupRay.x * tHit) > TABLE.x || Math.abs(camera.position.z + cupRay.z * tHit) > TABLE.z ? 1 : 0;
+    cupDrop = cupDrop < 0 ? offT : cupDrop + (offT - cupDrop) * Math.min(1, dt * 5);
+    cup.position.set(fgX * 0.76, -1.01 - cupDrop * 1.3, -4.0);
     // the shadow frustum rides with the view (tight texels = no blocky self-shadow on the tin; three.js DirectionalLightShadow docs)
     const sFocus = closeupPose ? truck.position : camTarget;
     key.target.position.copy(sFocus); key.position.set(sFocus.x - 5.5, 8.5, sFocus.z + 5.2); key.target.updateMatrixWorld(); key.updateMatrixWorld();
@@ -459,6 +478,7 @@ async function boot() {
   window.__qa = {
     setSeed(s) { resetRun(Math.max(1, s | 0)); return snapshot(game); },
     async setState(name) {
+      cupDrop = -1;
       closeupPose = name === 'closeup';
       installState(game, closeupPose ? 'play' : name); handleEvents(drainEvents(game)); syncScreens(); camTarget.set(clamp01(game.x, -8.35, 8.35), 0.12, clamp01(game.z, -5, 5)); updateWorld(1 / 60); updateHud(); renderFrame();
       return snapshot(game);
