@@ -88,7 +88,7 @@ async function boot() {
   }
   function resize() {
     const w = innerWidth, h = innerHeight;
-    renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); if (composer) composer.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 0.9 ? 46 : 33; camera.updateProjectionMatrix();
   }
   applyQuality(); resize(); addEventListener('resize', resize);
 
@@ -388,6 +388,7 @@ async function boot() {
   function updateHud() {
     const s = snapshot(game);
     dom.time.textContent = Math.ceil(s.timeLeft);
+    dom.time.parentElement.classList.toggle('low', game.phase === 'play' && s.timeLeft <= 10);
     dom.count.textContent = s.deliveries;
     const nextRank = s.deliveries < 6 ? ['町の配達便', 6] : s.deliveries < 10 ? ['名人', 10] : null;
     if (nextRank) {

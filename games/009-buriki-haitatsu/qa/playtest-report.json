@@ -2,99 +2,99 @@
   "competent": [
     {
       "seed": 1,
-      "deliveries": 17,
-      "perfects": 13,
+      "deliveries": 12,
+      "perfects": 8,
       "falls": 0,
-      "bumps": 22,
-      "score": 5188
+      "bumps": 28,
+      "score": 3370
     },
     {
       "seed": 2,
-      "deliveries": 14,
+      "deliveries": 11,
       "perfects": 8,
-      "falls": 0,
-      "bumps": 24,
-      "score": 3962
+      "falls": 1,
+      "bumps": 23,
+      "score": 2935
     },
     {
       "seed": 3,
-      "deliveries": 14,
-      "perfects": 10,
+      "deliveries": 12,
+      "perfects": 8,
       "falls": 0,
-      "bumps": 26,
-      "score": 3670
+      "bumps": 22,
+      "score": 3214
     },
     {
       "seed": 4,
       "deliveries": 12,
-      "perfects": 10,
+      "perfects": 9,
       "falls": 0,
-      "bumps": 24,
-      "score": 3456
+      "bumps": 32,
+      "score": 3198
     },
     {
       "seed": 5,
-      "deliveries": 13,
-      "perfects": 11,
+      "deliveries": 11,
+      "perfects": 9,
       "falls": 0,
-      "bumps": 29,
-      "score": 3572
+      "bumps": 28,
+      "score": 2909
     },
     {
       "seed": 6,
-      "deliveries": 12,
-      "perfects": 9,
+      "deliveries": 13,
+      "perfects": 11,
       "falls": 0,
-      "bumps": 25,
-      "score": 3282
+      "bumps": 19,
+      "score": 3543
     },
     {
       "seed": 7,
-      "deliveries": 10,
-      "perfects": 9,
+      "deliveries": 11,
+      "perfects": 8,
       "falls": 0,
-      "bumps": 34,
-      "score": 2741
+      "bumps": 36,
+      "score": 2823
     },
     {
       "seed": 8,
       "deliveries": 16,
-      "perfects": 14,
+      "perfects": 12,
       "falls": 0,
-      "bumps": 29,
-      "score": 4527
+      "bumps": 18,
+      "score": 4525
     },
     {
       "seed": 9,
       "deliveries": 12,
-      "perfects": 9,
+      "perfects": 8,
       "falls": 0,
-      "bumps": 20,
-      "score": 3284
+      "bumps": 24,
+      "score": 3110
     },
     {
       "seed": 10,
-      "deliveries": 14,
-      "perfects": 13,
+      "deliveries": 13,
+      "perfects": 11,
       "falls": 0,
       "bumps": 28,
-      "score": 4071
+      "score": 3446
     },
     {
       "seed": 11,
       "deliveries": 13,
       "perfects": 11,
       "falls": 0,
-      "bumps": 23,
-      "score": 3643
+      "bumps": 28,
+      "score": 3533
     },
     {
       "seed": 12,
-      "deliveries": 16,
-      "perfects": 12,
+      "deliveries": 15,
+      "perfects": 10,
       "falls": 0,
-      "bumps": 17,
-      "score": 4692
+      "bumps": 18,
+      "score": 4105
     }
   ],
   "novice": [
@@ -107,24 +107,24 @@
     },
     {
       "seed": 2,
-      "deliveries": 0,
-      "falls": 5,
-      "bumps": 25,
-      "score": 0
+      "deliveries": 1,
+      "falls": 4,
+      "bumps": 30,
+      "score": 259
     },
     {
       "seed": 3,
       "deliveries": 2,
       "falls": 5,
-      "bumps": 27,
-      "score": 270
+      "bumps": 24,
+      "score": 467
     },
     {
       "seed": 4,
-      "deliveries": 0,
-      "falls": 12,
-      "bumps": 16,
-      "score": 0
+      "deliveries": 1,
+      "falls": 8,
+      "bumps": 13,
+      "score": 122
     },
     {
       "seed": 5,
@@ -142,35 +142,35 @@
     },
     {
       "seed": 7,
-      "deliveries": 2,
-      "falls": 8,
-      "bumps": 15,
-      "score": 382
+      "deliveries": 3,
+      "falls": 3,
+      "bumps": 21,
+      "score": 530
     },
     {
       "seed": 8,
-      "deliveries": 0,
-      "falls": 2,
-      "bumps": 29,
-      "score": 0
+      "deliveries": 2,
+      "falls": 1,
+      "bumps": 28,
+      "score": 296
     },
     {
       "seed": 9,
-      "deliveries": 2,
-      "falls": 7,
-      "bumps": 21,
-      "score": 290
+      "deliveries": 4,
+      "falls": 4,
+      "bumps": 27,
+      "score": 720
     },
     {
       "seed": 10,
       "deliveries": 0,
-      "falls": 16,
-      "bumps": 8,
+      "falls": 8,
+      "bumps": 15,
       "score": 0
     }
   ],
   "summary": {
-    "compAvg": 13.583333333333334,
-    "noviceAvg": 0.7
+    "compAvg": 12.583333333333334,
+    "noviceAvg": 1.4
   }
 }

@@ -13,8 +13,8 @@ export const HOUSES = [
   { id: 'b1', type: 'B', x: -1.7, z: -3.35, rot: 0, tx: -1.7, tz: -2.05, r: 0.82 },
   { id: 'c1', type: 'C', x: 3.0, z: -2.7, rot: 0, tx: 3.0, tz: -1.42, r: 0.78 },
   { id: 'a2', type: 'A', x: 6.55, z: 0.7, rot: Math.PI / 2, tx: 5.25, tz: 0.7, r: 0.78 },
-  { id: 'b2', type: 'B', x: 1.0, z: 2.9, rot: Math.PI, tx: 1.0, tz: 1.62, r: 0.82 },
-  { id: 'c2', type: 'C', x: -4.9, z: 2.5, rot: Math.PI, tx: -4.9, tz: 1.18, r: 0.78 },
+  { id: 'b2', type: 'B', x: 1.0, z: 2.9, rot: Math.PI, tx: 1.8, tz: 1.62, r: 0.82 },
+  { id: 'c2', type: 'C', x: -4.9, z: 2.5, rot: Math.PI, tx: -4.1, tz: 1.18, r: 0.78 },
 ];
 
 export function distanceForTurns(turns) {
