@@ -434,8 +434,12 @@ async function boot() {
   function updateWorld(dt) {
     sceneTime += dt;
     const s = snapshot(game);
-    truck.position.set(s.x, game.mode === 'falling' ? -0.55 * (1 - game.fallTimer / 0.65) : 0, s.z);
-    truck.rotation.y = s.heading;
+    // fall: tip the nose over past the slab edge, then drop clear of the table (Opus r7 M1 fall-sinks-through-table)
+    const falling = game.mode === 'falling', fp = falling ? 1 - game.fallTimer / 0.65 : 0;
+    const ox = falling && Math.abs(s.x) > TABLE.x ? Math.sign(s.x) : 0, oz = falling && Math.abs(s.z) > TABLE.z ? Math.sign(s.z) : 0;
+    const out = 0.6 + 0.5 * fp;
+    truck.position.set(s.x + ox * out, falling ? -2.0 * fp * fp : 0, s.z + oz * out);
+    truck.rotation.set(falling ? 0.3 + 0.9 * fp : 0, s.heading, 0, 'YXZ');
     const spin = s.keyTurns * Math.PI * 2;
     if (keyObj) keyObj.rotation.x = -spin;
     const roll = s.speed * dt / 0.17;

@@ -332,8 +332,14 @@ export function makeLithoKit(THREE) {
   rx.strokeStyle = PALETTE.ink; rx.lineWidth = 3; for (let xx = 120; xx < 905; xx += 22) { rx.beginPath(); rx.moveTo(xx, 892); rx.lineTo(xx, 916); rx.stroke(); }
   rx.strokeStyle = '#d9a520'; rx.lineWidth = 5; for (const yy of [898, 910]) { rx.beginPath(); rx.moveTo(110, yy); rx.lineTo(915, yy); rx.stroke(); }
   { let sd = 9; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647; rx.fillStyle = '#b9a57c'; rx.globalAlpha = 0.18; for (let i = 0; i < 2500; i++) rx.fillRect(rnd() * 1024, rnd() * 1024, 2, 2);
-    rx.globalAlpha = 0.7; rx.strokeStyle = '#6f9a5a'; rx.lineWidth = 2;
-    for (let i = 0; i < 170; i++) { const gx = 40 + rnd() * 944, gy = 40 + rnd() * 944; rx.beginPath(); rx.moveTo(gx, gy); rx.lineTo(gx - 4, gy - 8); rx.moveTo(gx, gy); rx.lineTo(gx, gy - 10); rx.moveTo(gx, gy); rx.lineTo(gx + 4, gy - 8); rx.stroke(); }
+    // printed grass tufts on a staggered 64px grid, only in the cream blocks and the top/bottom bands (Opus r7 S3)
+    rx.globalAlpha = 1; rx.strokeStyle = '#2f5d46'; rx.lineWidth = 3;
+    const tuftOk = (gx, gy) => ((gx >= 215 && gx <= 450) || (gx >= 550 && gx <= 740)) && gy >= 300 && gy <= 735 && !(gx >= 556 && gx <= 734 && gy >= 326 && gy <= 454) || (gy >= 130 && gy <= 200 && gx >= 110 && gx <= 915) || (gy >= 830 && gy <= 875 && gx >= 110 && gx <= 915);
+    for (let row = 0; row * 64 < 1024; row++) for (let col = 0; col * 64 < 1024; col++) {
+      const gx = col * 64 + (row % 2) * 32 + (rnd() - 0.5) * 12, gy = row * 64 + 20 + (rnd() - 0.5) * 12;
+      if (!tuftOk(gx, gy)) continue;
+      rx.beginPath(); rx.moveTo(gx, gy); rx.lineTo(gx - 5, gy - 10); rx.moveTo(gx, gy); rx.lineTo(gx, gy - 12); rx.moveTo(gx, gy); rx.lineTo(gx + 5, gy - 10); rx.stroke();
+    }
     rx.globalAlpha = 1; }
   rx.lineCap = 'round'; rx.lineJoin = 'round';
   // plate misregistration: a faint navy pass offset (+2,-1) under the roads
