@@ -138,7 +138,9 @@ BAS_SKIP_GPU=1 python3 .../run_in_blender.py --blend blender/toys.blend .../blen
 BAS_SKIP_GPU=1 python3 .../run_in_blender.py --blend blender/toys.blend .../blender-export-pipelines/scripts/export_asset.py -- --preset web --collection TOYS_Root --out models/toys.glb
 ```
 
-結果: 全10 asset QA JSON `pass:true`。wheel/tabs/trimのUV overlap warningは、印刷版を共有するmirrored/stacked部品で bake しないため意図的にaccepted。House C parapetのflat hard-surface n-gonとhouse tabのback-to-back warningも実物のtab-and-slot構造の表現としてaccepted。`models/toys.glb`: 339.8KB、58 nodes/meshes、15 materials、14148 tris、EXT_meshopt_compression。review PNGは6枚、480px、各200KB以下。
+結果: 全10 asset QA JSON `pass:true`。wheel/tabs/trimのUV overlap warningは、印刷版を共有するmirrored/stacked部品で bake しないため意図的にaccepted。House C parapetのflat hard-surface n-gonとhouse tabのback-to-back warningも実物のtab-and-slot構造の表現としてaccepted。`models/toys.glb`: 421.8KB、65 nodes/meshes、15 materials、19044 tris、EXT_meshopt_compression。review PNGは7枚、480px、各200KB以下。
+
+r7（Opus r4/r5で「Blenderが要る」とされた2点）: めんどりを卵形の楕円体から作り直した。参考は1950年代の日本製ゼンマイめんどり（Haji、Yonezawa の pecking hen。赤いとさか、黄色い尾羽、リトの羽、オレンジの足、横のゼンマイ鍵: https://grailhuntr.com/jewelry-watches/toy-chicken-pecking-windup-tin-haji-2-in , https://www.ebay.com/itm/820394876318 ）。背中が尾へ反り上がる胴、首、5枚のプレス尾羽、とさかと肉垂れ、羽の板、足板。`blender/qa/review_hen.png`。タイヤは40分割、リム32、ハブ20、ヘッドランプ32分割に上げ、ランプの後ろにブリキの縁（SM_Truck_LampRim）を足して輪郭の段を消した。
 
 ## 品質・制限
 

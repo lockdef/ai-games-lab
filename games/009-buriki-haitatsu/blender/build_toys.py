@@ -319,12 +319,14 @@ tabs = boxes_object('SM_Truck_Tabs', tab_specs, MAT['M_TinPlain'], truck, bevel=
 for y, tag in [(-0.53, 'F'), (0.50, 'R')]:
     cyl('SM_Truck_Axle_' + tag, 0.035, 0.88, (0, y, 0.205), MAT['M_TinPlain'], truck, axis='X', segments=12, bevel=0.004)
     for x, side in [(-0.43, 'L'), (0.43, 'R')]:
-        cyl(f'SM_Truck_Wheel_{side}{tag}_Rubber', 0.205, 0.105, (x, y, 0.205), MAT['M_Rubber'], truck, axis='X', segments=20, bevel=0.008)
-        cyl(f'SM_Truck_Wheel_{side}{tag}_Rim', 0.115, 0.116, (x * 1.01, y, 0.205), MAT['M_TinPlain'], truck, axis='X', segments=16, bevel=0.006)
-        cyl(f'SM_Truck_Wheel_{side}{tag}_Hub', 0.040, 0.126, (x * 1.012, y, 0.205), MAT['M_TinPrintBody'], truck, axis='X', segments=12, bevel=0.004)
+        cyl(f'SM_Truck_Wheel_{side}{tag}_Rubber', 0.205, 0.105, (x, y, 0.205), MAT['M_Rubber'], truck, axis='X', segments=40, bevel=0.008)
+        cyl(f'SM_Truck_Wheel_{side}{tag}_Rim', 0.115, 0.116, (x * 1.01, y, 0.205), MAT['M_TinPlain'], truck, axis='X', segments=32, bevel=0.006)
+        cyl(f'SM_Truck_Wheel_{side}{tag}_Hub', 0.040, 0.126, (x * 1.012, y, 0.205), MAT['M_TinPrintBody'], truck, axis='X', segments=20, bevel=0.004)
 # Small celluloid headlamp lenses on the cab front.
 for x in (-0.25, 0.25):
-    cyl('SM_Truck_Lamp_L' if x < 0 else 'SM_Truck_Lamp_R', 0.055, 0.036, (x, -0.895, 0.53), MAT['M_Celluloid'], truck, axis='Y', segments=16, bevel=0.004)
+    cyl('SM_Truck_Lamp_L' if x < 0 else 'SM_Truck_Lamp_R', 0.055, 0.036, (x, -0.895, 0.53), MAT['M_Celluloid'], truck, axis='Y', segments=32, bevel=0.004)
+    # pressed tin bezel ring behind each lens (r4/r5 review: faceted headlight rims)
+    cyl('SM_Truck_LampRim_L' if x < 0 else 'SM_Truck_LampRim_R', 0.071, 0.030, (x, -0.880, 0.53), MAT['M_TinPlain'], truck, axis='Y', segments=32, bevel=0.005)
 
 # Wind-up butterfly key: shaft, hub and two rounded wings are one object, parented to the pressed body.
 bm = bmesh.new()
@@ -404,19 +406,59 @@ box('SM_Sign', (0.68, 0.055, 0.34), (0, 0, 0.84), MAT['M_TinPrintSign'], sg, bev
 cyl('SM_Sign_Base', 0.12, 0.080, (0, 0, 0.040), MAT['M_TinPlain'], sg, axis='Z', segments=16, bevel=0.006)
 
 hen = COL['ASSET_Hen']
-sphere('SM_Hen', 1.0, (0.22, 0.30, 0.20), (0, 0.02, 0.29), MAT['M_TinPrintHen'], hen, segments=18, rings=10)
-sphere('SM_Hen_Head', 1.0, (0.13, 0.13, 0.13), (0, -0.27, 0.47), MAT['M_TinPrintHen'], hen, segments=14, rings=8)
-cone('SM_Hen_Beak', 0.065, 0.0, 0.13, (0, -0.39, 0.47), MAT['M_TinPrintTop'], hen, rot=(math.pi / 2, 0, 0), segments=12, bevel=0.002)
-boxes_object('SM_Hen_Tail', [
-    ((0.045, 0.18, 0.12), (-0.08, 0.31, 0.39), (0, math.radians(-18), math.radians(18))),
-    ((0.045, 0.18, 0.12), (0.08, 0.31, 0.39), (0, math.radians(18), math.radians(-18))),
-    ((0.045, 0.18, 0.12), (0, 0.34, 0.43), (math.radians(-12), 0, 0)),
-], MAT['M_TinPrintBody'], hen, bevel=0.005)
+# Showa wind-up hen (refs: Haji / Yonezawa pecking hens, 1950s): plump lithographed body whose back rises
+# into an upturned tail, separate stamped tail fan, red comb and wattle, litho wing plates, orange feet, side key.
+bm = bmesh.new()
+r = bmesh.ops.create_uvsphere(bm, u_segments=24, v_segments=14, radius=1.0)
+for v in r['verts']:
+    x, y, z = v.co
+    back = max(0.0, y)
+    nx = x * 0.215 * (1.0 - 0.38 * back)
+    ny = y * 0.29 - 0.035 * max(0.0, -y) * max(0.0, 1.0 - z)  # chest bulges forward low
+    nz = z * 0.185 + 0.16 * back * back * (0.55 + 0.45 * z)  # back sweeps up into the tail
+    v.co = Vector((nx, ny + 0.03, max(nz, -0.14) + 0.29))
+finish_object('SM_Hen', bm, hen, MAT['M_TinPrintHen'], 0.0, 2, True, False)
+cone('SM_Hen_Neck', 0.118, 0.092, 0.17, (0, -0.205, 0.415), MAT['M_TinPrintHen'], hen, rot=(0.48, 0, 0), segments=20, bevel=0.0)
+sphere('SM_Hen_Head', 1.0, (0.105, 0.115, 0.112), (0, -0.265, 0.505), MAT['M_TinPrintHen'], hen, segments=20, rings=12)
+cone('SM_Hen_Beak', 0.055, 0.0, 0.12, (0, -0.405, 0.495), MAT['M_TinPrintTop'], hen, rot=(math.pi / 2, 0, 0), segments=12, bevel=0.002)
+bm = bmesh.new()
+for (y, z, sy, sz) in ((-0.315, 0.605, 0.042, 0.052), (-0.262, 0.628, 0.048, 0.062), (-0.208, 0.604, 0.042, 0.050)):
+    r = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.0)
+    transform_verts(r['verts'], (0.022, sy, sz), (0, 0, 0), (0, y, z))
+r = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=1.0)
+transform_verts(r['verts'], (0.018, 0.030, 0.050), (0, 0, 0), (0, -0.345, 0.420))
+finish_object('SM_Hen_Comb', bm, hen, MAT['M_TinPrintFence'], 0.0, 2, True, False)
+# stamped tail fan: five flat leaf plates, tilted back and spread around Y
+bm = bmesh.new()
+for k, fan in enumerate((-0.62, -0.31, 0.0, 0.31, 0.62)):
+    length = 0.34 if k in (1, 2, 3) else 0.28
+    prof = [(0.068 * math.sin(math.pi * i / 10) * (1 if j == 0 else -1), length * (i / 10)) for j in (0, 1) for i in (range(11) if j == 0 else range(10, -1, -1))]
+    left = [bm.verts.new((-0.012, py, pz)) for py, pz in prof]
+    right = [bm.verts.new((0.012, py, pz)) for py, pz in prof]
+    n = len(prof)
+    bm.faces.new(left[::-1]); bm.faces.new(right)
+    for i in range(n):
+        j = (i + 1) % n
+        try: bm.faces.new((left[i], left[j], right[j], right[i]))
+        except ValueError: pass
+    vs = left + right
+    rm = Euler((0, 0, fan), 'XYZ').to_matrix() @ Euler((0, math.pi / 2, 0), 'XYZ').to_matrix()
+    # local plate lies in YZ (thin in X); turn it to face sideways-on (thin across Y), fan it, tilt it back.
+    for v in vs:
+        co = Euler((0, 0, math.pi / 2), 'XYZ').to_matrix() @ v.co
+        co = Euler((-0.62, 0, 0), 'XYZ').to_matrix() @ co
+        co = Euler((0, fan * 1.15, 0), 'XYZ').to_matrix() @ co
+        v.co = co + Vector((0, 0.24, 0.40))
+bmesh.ops.remove_doubles(bm, verts=list(bm.verts), dist=1e-5)
+finish_object('SM_Hen_Tail', bm, hen, MAT['M_TinPrintTop'], 0.0, 2, True, False)
+for x in (-1, 1):
+    sphere('SM_Hen_Wing_L' if x < 0 else 'SM_Hen_Wing_R', 1.0, (0.028, 0.150, 0.088), (x * 0.198, 0.06, 0.315), MAT['M_TinPrintBody'], hen, segments=16, rings=10)
 for x in (-0.07, 0.07):
-    cyl('SM_Hen_Leg_L' if x < 0 else 'SM_Hen_Leg_R', 0.018, 0.15, (x, 0.01, 0.075), MAT['M_TinPlain'], hen, axis='Z', segments=8, bevel=0.002)
+    cyl('SM_Hen_Leg_L' if x < 0 else 'SM_Hen_Leg_R', 0.018, 0.15, (x, 0.01, 0.087), MAT['M_TinPlain'], hen, axis='Z', segments=8, bevel=0.002)
+boxes_object('SM_Hen_Feet', [((0.075, 0.11, 0.022), (-0.07, -0.025, 0.011), (0, 0, 0)), ((0.075, 0.11, 0.022), (0.07, -0.025, 0.011), (0, 0, 0))], MAT['M_TinPrintTop'], hen, bevel=0.006)
 # tiny side key silhouette on the hen
-cyl('SM_Hen_KeyStem', 0.018, 0.09, (0.22, 0.02, 0.31), MAT['M_TinPlain'], hen, axis='X', segments=8, bevel=0.001)
-box('SM_Hen_KeyWing', (0.025, 0.16, 0.10), (0.262, 0.02, 0.31), MAT['M_TinPlain'], hen, bevel=0.012)
+cyl('SM_Hen_KeyStem', 0.018, 0.09, (0.255, 0.02, 0.31), MAT['M_TinPlain'], hen, axis='X', segments=8, bevel=0.001)
+box('SM_Hen_KeyWing', (0.025, 0.16, 0.10), (0.30, 0.02, 0.31), MAT['M_TinPlain'], hen, bevel=0.012)
 
 top = COL['ASSET_Top']
 cone('SM_Top', 0.23, 0.035, 0.30, (0, 0, 0.20), MAT['M_TinPrintTop'], top, segments=20, bevel=0.008)
