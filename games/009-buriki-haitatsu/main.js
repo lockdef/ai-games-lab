@@ -421,10 +421,14 @@ async function boot() {
     const offscreen = Math.abs(tp.x) > 0.93 || Math.abs(tp.y) > 0.93;
     dom.targetArrow.classList.toggle('hidden', !(offscreen && game.phase === 'play' && !closeupPose && game.mode !== 'falling'));
     if (offscreen) {
-      const port = camera.aspect < 0.9, W = innerWidth, H = innerHeight;
-      const k = Math.max(Math.abs(tp.x) / 0.84, tp.y > 0 ? tp.y / (port ? 0.62 : 0.42) : -tp.y / (port ? 0.28 : 0.55));
-      dom.targetArrow.style.left = (tp.x / k * 0.5 + 0.5) * W + 'px'; dom.targetArrow.style.top = (0.5 - tp.y / k * 0.5) * H + 'px';
-      dom.targetArrow.firstElementChild.style.transform = 'rotate(' + (-Math.atan2(tp.y * H, tp.x * W)) + 'rad)';
+      const port = camera.aspect < 0.9, W = innerWidth, H = innerHeight, ix = port ? 0.75 : 0.84;
+      let k = Math.max(Math.abs(tp.x) / ix, tp.y > 0 ? tp.y / (port ? 0.60 : 0.80) : -tp.y / (port ? 0.22 : 0.55));
+      let ax = (tp.x / k * 0.5 + 0.5) * W;
+      // landscape top band sits between the HUD cards; under a card fall back to the lower inset (Opus r11 S1)
+      if (!port && tp.y / k > 0.42 && (ax < 322 || ax > W - 186)) { k = Math.max(Math.abs(tp.x) / ix, tp.y / 0.42); ax = (tp.x / k * 0.5 + 0.5) * W; }
+      dom.targetArrow.style.left = ax + 'px'; dom.targetArrow.style.top = (0.5 - tp.y / k * 0.5) * H + 'px';
+      dom.targetArrow.style.visibility = s.notice && tp.y / k > 0.42 ? 'hidden' : '';
+      dom.targetArrow.children[1].style.transform = 'rotate(' + (-Math.atan2(tp.y * H, tp.x * W)) + 'rad)';
       dom.targetName.textContent = requestName(cur);
     }
     signPost.position.set(cur.tx + 0.48, 0, cur.tz + 0.36); signPost.rotation.y = Math.PI / 4;

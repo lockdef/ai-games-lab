@@ -272,6 +272,18 @@ export function makeTextPanel(THREE, { w = 512, h = 256, base = PALETTE.cream, b
   const t = tex(THREE, c, false); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   return t;
 }
+// printed feather scallops for the wind-up hen (Opus r11 S3); the red band and rules below row 340 stay for comb/wattle UVs
+function henSheet() {
+  const c = lithoBase({ base: PALETTE.cream, stripe: PALETTE.red, accent: PALETTE.mustard, label: '', maker: 'WIND-UP' }), x = c.getContext('2d');
+  x.fillStyle = PALETTE.cream; x.fillRect(0, 0, 512, 340);
+  const cols = [PALETTE.mustard, PALETTE.red, PALETTE.navy, PALETTE.green];
+  for (let row = 15; row >= 0; row--) for (let col = -1; col < 13; col++) {
+    const cx = col * 44 + (row % 2) * 22, cy = 8 + row * 20;
+    x.fillStyle = cols[(row >> 2) % 4]; x.beginPath(); x.arc(cx, cy, 24, 0, Math.PI); x.fill();
+    x.strokeStyle = PALETTE.ink; x.lineWidth = 2.5; x.beginPath(); x.arc(cx + 0.7, cy - 0.4, 24, 0, Math.PI); x.stroke();
+  }
+  return c;
+}
 export function makeLithoKit(THREE) {
   const metalPrint = tex(THREE, tinPbrCanvas(true), true); metalPrint.colorSpace = THREE.NoColorSpace;
   const metalBare = tex(THREE, tinPbrCanvas(false), true); metalBare.colorSpace = THREE.NoColorSpace;
@@ -284,7 +296,7 @@ export function makeLithoKit(THREE) {
     houseC: tex(THREE, houseSheet(PALETTE.navy, '牛乳店', false, PALETTE.green, 'person')),
     houseD: tex(THREE, houseSheet(PALETTE.green, 'パン屋', false, PALETTE.mustard, 'cat')),
     parcel: tex(THREE, lithoBase({ base: PALETTE.cream, stripe: PALETTE.mustard, accent: PALETTE.red, label: '荷物', maker: 'PARCEL' })),
-    hen: tex(THREE, lithoBase({ base: PALETTE.cream, stripe: PALETTE.red, accent: PALETTE.mustard, label: 'とり', maker: 'WIND-UP' })),
+    hen: tex(THREE, henSheet()),
     top: tex(THREE, lithoBase({ base: PALETTE.mustard, stripe: PALETTE.red, accent: PALETTE.navy, label: 'こま', maker: 'SPINNING' })),
     tree: tex(THREE, lithoBase({ base: PALETTE.green, stripe: shade(PALETTE.green, 18), accent: PALETTE.cream, label: '', maker: 'PRESSED TIN' })),
     fence: tex(THREE, lithoBase({ base: PALETTE.red, stripe: PALETTE.cream, accent: PALETTE.navy, label: '', maker: 'TOY FENCE' })),
