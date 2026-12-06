@@ -11,6 +11,7 @@
 - テーブル落下で `落っこちた…`、3秒ロス、最後の停止点へ戻る。ゆっくり縁に着いたときは `ヒヤッ！` で止まり、落ちない。
 - 点数は `100 + 巻き数×10`（ぴったり+60、7.5回転以上で離して届けると `ギリギリ巻き！` +80、続けて届けると1件ごとに+20、最大+100。落下・巻きすぎでリセット）。
 - リザルトは `Enter` か `R` ですぐもう一度。
+- 届け先の輪が画面外のときは、画面の縁に印刷タブの矢印と店名が出る（調査: `knowledge/design/offscreen-objective-markers.md`、framesprite / takasuki / bobthief / gametech.byte888）。2軒目の牛乳店は紛らわしいので `パン屋` に変えた。
 - `?seed=7`、`?state=title|play|closeup|winding|deliver|fall|result`、`?q=high|low|auto`、`?record=30&bot=1`。
 
 操作モデルの根拠は次節のcharge-release資料: https://teemo.dev/game-design/polar-series/systems/the-power-meter-and-the-moment-of-commitment/

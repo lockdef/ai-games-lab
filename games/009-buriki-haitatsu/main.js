@@ -21,7 +21,7 @@ const REC = Math.max(0, parseInt(qs.get('record') || '0', 10) || 0);
 const BOT = qs.get('bot') === '1' || REC > 0;
 const canvas = document.getElementById('c');
 const errBox = document.getElementById('err');
-const dom = Object.fromEntries(['hud','time','count','muteBtn','requestBox','requestNow','requestNext','windFill','turns','eventCall','driveHelp','titleScreen','howScreen','resultScreen','startBtn','howBtn','closeHow','againBtn','titleBtn','resultDeliveries','resultPerfects','resultFalls','resultScore','bestScore','rankLine','touchKey','touchLeft','touchRight','nextRank'].map(id => [id, document.getElementById(id)]));
+const dom = Object.fromEntries(['hud','time','count','muteBtn','requestBox','requestNow','requestNext','windFill','turns','eventCall','driveHelp','titleScreen','howScreen','resultScreen','startBtn','howBtn','closeHow','againBtn','titleBtn','resultDeliveries','resultPerfects','resultFalls','resultScore','bestScore','rankLine','touchKey','touchLeft','touchRight','nextRank','targetArrow','targetName'].map(id => [id, document.getElementById(id)]));
 function fail(e) { console.error(e); errBox.textContent = '読み込みエラー: ' + (e?.message || e); errBox.classList.remove('hidden'); }
 window.addEventListener('error', e => fail(e.error || e.message));
 
@@ -229,12 +229,14 @@ async function boot() {
   scene.add(truck);
 
   const houseTemplates = {
-    A: template(names('SM_House_A')), B: template(names('SM_House_B')), C: template(names('SM_House_C')),
+    A: template(names('SM_House_A')), B: template(names('SM_House_B')), C: template(names('SM_House_C')), D: template(names('SM_House_C')),
   };
   const houses = [];
   const houseItems = [];
   for (const h of HOUSES) {
     const g = houseTemplates[h.type].clone(true);
+    // second dairy-style house becomes the bakery: same pressed body, its own printed sheet (Opus r10: same-name decoy)
+    if (h.type === 'D') g.traverse(o => { if (o.isMesh && o.material === kit.materials.M_TinPrintHouseC) o.material = kit.materials.M_TinPrintHouseD; });
     g.position.set(h.x, 0, h.z); g.rotation.y = h.rot; g.updateMatrixWorld(true); houses.push(g);
     g.traverse(o => { if (o.isMesh) houseItems.push({ mesh: o, matrix: o.matrixWorld.clone() }); });
   }
@@ -384,7 +386,7 @@ async function boot() {
     document.getElementById('touch')?.classList.toggle('hidden', game.phase !== 'play');
     if (game.phase === 'result') finishResult();
   }
-  const requestName = h => ({ A: '八百屋', B: '文具店', C: '牛乳店' })[h.type] || h.id;
+  const requestName = h => ({ A: '八百屋', B: '文具店', C: '牛乳店', D: 'パン屋' })[h.type] || h.id;
   function updateHud() {
     const s = snapshot(game);
     dom.time.textContent = Math.ceil(s.timeLeft);
@@ -414,6 +416,17 @@ async function boot() {
     const cur = upcoming[0]; activeRing.position.x = cur.tx; activeRing.position.z = cur.tz;
     const pulse = 1 + Math.sin(sceneTime * 5) * 0.035; activeRing.scale.setScalar(pulse);
     for (const [i, r] of nextRings.entries()) { const h = upcoming[i + 1]; r.position.x = h.tx; r.position.z = h.tz; }
+    // off-screen goal pointer: edge-clamped printed tin tab (ray from screen centre to the target meets the inset screen rectangle)
+    camera.updateMatrixWorld(); const tp = activeRing.position.clone().project(camera);
+    const offscreen = Math.abs(tp.x) > 0.93 || Math.abs(tp.y) > 0.93;
+    dom.targetArrow.classList.toggle('hidden', !(offscreen && game.phase === 'play' && !closeupPose && game.mode !== 'falling'));
+    if (offscreen) {
+      const port = camera.aspect < 0.9, W = innerWidth, H = innerHeight;
+      const k = Math.max(Math.abs(tp.x) / 0.84, tp.y > 0 ? tp.y / (port ? 0.62 : 0.42) : -tp.y / (port ? 0.28 : 0.55));
+      dom.targetArrow.style.left = (tp.x / k * 0.5 + 0.5) * W + 'px'; dom.targetArrow.style.top = (0.5 - tp.y / k * 0.5) * H + 'px';
+      dom.targetArrow.firstElementChild.style.transform = 'rotate(' + (-Math.atan2(tp.y * H, tp.x * W)) + 'rad)';
+      dom.targetName.textContent = requestName(cur);
+    }
     signPost.position.set(cur.tx + 0.48, 0, cur.tz + 0.36); signPost.rotation.y = Math.PI / 4;
   }
 

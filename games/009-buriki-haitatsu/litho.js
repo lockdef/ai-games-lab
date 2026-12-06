@@ -282,6 +282,7 @@ export function makeLithoKit(THREE) {
     houseA: tex(THREE, houseSheet(PALETTE.cream, '八百屋', false, PALETTE.green, 'person')),
     houseB: tex(THREE, houseSheet(PALETTE.mustard, '文具店', true, PALETTE.red, 'cat')),
     houseC: tex(THREE, houseSheet(PALETTE.navy, '牛乳店', false, PALETTE.green, 'person')),
+    houseD: tex(THREE, houseSheet(PALETTE.green, 'パン屋', false, PALETTE.mustard, 'cat')),
     parcel: tex(THREE, lithoBase({ base: PALETTE.cream, stripe: PALETTE.mustard, accent: PALETTE.red, label: '荷物', maker: 'PARCEL' })),
     hen: tex(THREE, lithoBase({ base: PALETTE.cream, stripe: PALETTE.red, accent: PALETTE.mustard, label: 'とり', maker: 'WIND-UP' })),
     top: tex(THREE, lithoBase({ base: PALETTE.mustard, stripe: PALETTE.red, accent: PALETTE.navy, label: 'こま', maker: 'SPINNING' })),
@@ -294,7 +295,7 @@ export function makeLithoKit(THREE) {
   const phys = (key, opt) => physical(THREE, sheets[key], metalCache[key] ||= metalFromSheet(THREE, sheets[key].image), opt);
   for (const [key, matName] of Object.entries({
     M_TinPrintBody: 'body', M_TinPrintCab: 'cab', M_TinPrintCargo: 'cargo',
-    M_TinPrintHouseA: 'houseA', M_TinPrintHouseB: 'houseB', M_TinPrintHouseC: 'houseC',
+    M_TinPrintHouseA: 'houseA', M_TinPrintHouseB: 'houseB', M_TinPrintHouseC: 'houseC', M_TinPrintHouseD: 'houseD',
     M_TinPrintParcel: 'parcel', M_TinPrintSign: 'cab', M_TinPrintHen: 'hen', M_TinPrintTop: 'top',
     M_TinPrintFence: 'fence', M_TinPrintTree: 'tree',
   })) mats[key] = phys(matName);
