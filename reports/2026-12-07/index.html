@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-07</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-07/">レポート 12/07</a>
+      <a href="../../articles/2026-12-07-forma-agent-3d-modeling/">技術記事 vol.5</a>
+      <a href="../../reports/2026-12-06/">レポート 12/06</a>
+      <a href="../../articles/2026-12-06-blender-agent-skills/">技術記事 vol.4</a>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">ビジュアルレポート · 2026-12-07（日本時間）</p>
+    <h1>AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-07</h1>
+    <p class="lede">12月6日朝〜7日朝に X・YouTube・bilibili で見つかった「AIエージェント×ゲーム開発」の新しい動き。</p>
+<nav><ul class="toc"><li><a href="#hl">今日のハイライト</a></li><li><a href="#yt">YouTube</a></li><li><a href="#x">X</a></li><li><a href="#bili">bilibili</a></li><li><a href="#trend">トレンド</a></li><li><a href="#archive">過去の版</a></li></ul></nav>
+<section id="hl"><h2>今日のハイライト</h2>
+<div class="metrics">
+<div class="metric"><div class="value">52,045回</div><div class="label">今日の最多再生</div><div class="detail">MiniMax M4 の3D・Blender 検証</div></div>
+<div class="metric"><div class="value">★11,141</div><div class="label">Forma（12/2公開）</div><div class="detail">AI専用の3Dモデラー（12/7朝）</div></div>
+<div class="metric"><div class="value">♥162</div><div class="label">X の最多いいね</div><div class="detail">Codex＋Blender の城</div></div>
+<div class="metric"><div class="value">14日間</div><div class="label">UE5.8 公開チャレンジ</div><div class="detail">Shovel MCP で毎日1機能</div></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>ハイライト</th><th>ひとこと</th><th>リンク</th></tr></thead><tbody><tr><td>1</td><td>AI専用モデラー「Forma」が急上昇</td><td>日英中で紹介。検証動画も登場（→今日の技術記事）</td><td><a href="https://github.com/wrong-nebula/forma" rel="noopener">https://github.com/wrong-nebula/forma</a></td></tr><tr><td>2</td><td>Blender×エージェントはまだ熱い</td><td>城（♥162）、Blender OS 続報、MCP vs ヘッドレス比較</td><td><a href="https://x.com/Lummox_eth/status/2129552749599567921" rel="noopener">https://x.com/Lummox_eth/status/2129552749599567921</a></td></tr><tr><td>3</td><td>エンジン直結が当たり前に</td><td>UE5.8×Shovel、Unity×Claude Code（日本語）、UE5.9公式手順</td><td><a href="https://x.com/ShovelUE/status/2129658060251836898" rel="noopener">https://x.com/ShovelUE/status/2129658060251836898</a></td></tr></tbody></table></div>
+</section>
+<section id="yt"><h2>YouTube（9本）</h2><p>投稿日時（日本時間）と再生数は 12/7 朝の動画ページより。再生数が少ないものは省略。要約はタイトル・概要欄ベース。</p><div class="grid cols-3">
+<a class="card" href="https://www.youtube.com/watch?v=34BTqsu1ph8" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/34BTqsu1ph8/maxresdefault.jpg" alt="Stefan 3D AI の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>This New Open-Source AI Is Crazy Good at 3D &amp; Blender - MiniMax M4</h3>
+    <p class="meta">YouTube · Stefan 3D AI · 12/06 23:09 · 52,045回</p>
+    <p class="summary">新しいオープンモデル MiniMax M4 が 3D・ゲーム制作で Opus 5.5 に迫る、という検証。コストは最大1/5。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/watch?v=H4q_N6ueVlA" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/H4q_N6ueVlA/maxresdefault.jpg" alt="Lukas Margerie の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>20 MCPs That Turn Claude Code Into a Creative Studio</h3>
+    <p class="meta">YouTube · Lukas Margerie · 12/06 13:11 · 2,623回</p>
+    <p class="summary">Claude Code を制作スタジオにする MCP 20選（ElevenLabs 提供動画）。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/watch?v=OQyjY3O1nKU" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/OQyjY3O1nKU/maxresdefault.jpg" alt="Everyone Needs A Samwise の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Blender rewritten in 1 MB? I tested Forma</h3>
+    <p class="meta">YouTube · Everyone Needs A Samwise · 12/06 09:01 · 1,267回</p>
+    <p class="summary">AI専用モデラー Forma を Blender と比較。サイズは本当、速度は4〜5倍で公称より控えめ。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/watch?v=qWL1rr5bcYk" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/qWL1rr5bcYk/maxresdefault.jpg" alt="Web Dev Cody の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>How I Use Claude to Build Maps for My Game</h3>
+    <p class="meta">YouTube · Web Dev Cody · 12/07 05:00 · 976回</p>
+    <p class="summary">自作ゲーム「Survive the Night」のマップを Claude で作る方法（タイトルより）。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/watch?v=CwEz42bqkOA" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/CwEz42bqkOA/maxresdefault.jpg" alt="Signal AI の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>How Claude Code Rendered a 120,000-Line Game Without AI Art (Steel &amp; Rubble)</h3>
+    <p class="meta">YouTube · Signal AI · 12/07 07:09 · 229回</p>
+    <p class="summary">AI画像なしで約12万行の Godot ゲーム。戦車は図形330〜570個を Python で組み、自作レイトレーサーで描画。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/watch?v=lcY8ck-QAvo" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/lcY8ck-QAvo/maxresdefault.jpg" alt="Elvito の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Claude + Blender: MCP or Headless? I tested both</h3>
+    <p class="meta">YouTube · Elvito · 12/07 02:00</p>
+    <p class="summary">同じプロンプトで Blender MCP とヘッドレスを比較。時間・使用量・仕上がりを計測。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/watch?v=8QYwriOYkDk" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/8QYwriOYkDk/maxresdefault.jpg" alt="Naito の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>AI に喋ると、Unity が勝手に動く｜コードを書かずに、最初のゲームを作る</h3>
+    <p class="meta">YouTube · Naito · 12/07 07:00 · 公開直後</p>
+    <p class="summary">Unity と Claude Code を MCP でつなぎ、話すだけで2Dゲーム1本。頼んだ文を全部公開。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/watch?v=1TVPvPLVFbY" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/1TVPvPLVFbY/maxresdefault.jpg" alt="Agent Devlog の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Claude Took 70+ Rounds to Remake an NES Game</h3>
+    <p class="meta">YouTube · Agent Devlog · 12/07 03:52</p>
+    <p class="summary">NES 風ゲームを70回以上のやり取りでサバイバルに。武器25種、itch.io で遊べる。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://www.youtube.com/watch?v=IuF1qmNeAnY" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/IuF1qmNeAnY/maxresdefault.jpg" alt="Andy Lin 林玉堂 の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Claude Code 配 20 個開源工具，真能變成 AI 遊戲工作室？</h3>
+    <p class="meta">YouTube · Andy Lin 林玉堂 · 12/06 14:03</p>
+    <p class="summary">話題の「AIゲームスタジオ20選」を一次情報で検証。全部実在、ただ壁が3つ（中国語）。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+</div></section>
+<section id="x"><h2>X（10件）</h2><p>日時は日本時間。いいね数は 12/7 朝の取得時点（少ないものは省略）。</p><div class="grid cols-2">
+<a class="card" href="https://x.com/Lummox_eth/status/2129552749599567921" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/amplify_video_thumb/2129552671870709760/img/gORNBcfqmy6GTlKb.jpg" alt="@Lummox_eth の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Codex＋Blender で日本の城</h3>
+    <p class="meta">X · @Lummox_eth · 12/06 21:25 · ♥162 · RT11</p>
+    <p class="summary">最初は「おもちゃ」。瓦7,648枚を全部並べさせたら一気に本物っぽく。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/FumiShingai/status/2129389379865157930" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/media/HY0cWNmaYAABP9y.jpg:large" alt="@FumiShingai の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>AI専用モデラー「Forma」を図解</h3>
+    <p class="meta">X · @FumiShingai · 12/06 10:36</p>
+    <p class="summary">「Blenderがいらなくなるかも!?」容量953MB→1.8MBなど公式値をまとめた日本語図解。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/theparuchh/status/2129607548315779077" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/amplify_video_thumb/2129579867293265920/img/HBbEySdeMeqiPGmq.jpg" alt="@theparuchh の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>トークンが1/12に？ bpy vs forma</h3>
+    <p class="meta">X · @theparuchh · 12/07 01:03 · ♥14</p>
+    <p class="summary">同じ部品で 9,333→731 トークン、一発成功 4/6→6/6（投稿者の計測）。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/tecknewsreport/status/2129591630370091111" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/media/HY3URZpXUAAL1x6.jpg:large" alt="@tecknewsreport の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Blender OS 続報：AIスタジオを Blender 内に</h3>
+    <p class="meta">X · @tecknewsreport · 12/06 23:59</p>
+    <p class="summary">Scenario の Blender 5.0+ アドオン＋ローカルMCP。@yuzzy_ai の紹介も ♥46。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/KanaWorks_AI/status/2129395171540492608" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/amplify_video_thumb/2129394707658858496/img/v6OwtXzxKP8XlzxP.jpg" alt="@KanaWorks_AI の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>スライダー1本で本殿→五重塔</h3>
+    <p class="meta">X · @KanaWorks_AI · 12/06 10:59 · ♥42 · RT8</p>
+    <p class="summary">宮大工の「木割」をルール化。three.js（WebGPU）。エージェント向けの技術メモ付き。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/ShovelUE/status/2129658060251836898" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/media/HY4Qtz0a8AAya6M.jpg:large" alt="@ShovelUE の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>UE5.8＋MCP で14日間チャレンジ</h3>
+    <p class="meta">X · @ShovelUE · 12/07 04:23</p>
+    <p class="summary">Day1は2kmの谷・川・霧・約3,000本の木。全部エージェントが配置し PIE でテスト。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/redy0108/status/2129575208373870987" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/amplify_video_thumb/2129571120068325376/img/plRbTvYYuipsJi3T.jpg" alt="@redy0108 の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>地図データから街を丸ごと</h3>
+    <p class="meta">X · @redy0108 · 12/06 22:54 · ♥31</p>
+    <p class="summary">シンガポールの一角をコードだけで。Blender も Unreal もなし、約30fps でパストレース。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/WANI_NEKO_SAN/status/2129522979214417931" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/media/HY2V3EvaIAAlnnR.jpg:large" alt="@WANI_NEKO_SAN の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>iPhone だけで学習RPGを個人開発</h3>
+    <p class="meta">X · @WANI_NEKO_SAN · 12/06 19:26 · ♥19</p>
+    <p class="summary">「TRICIA」の作り方を図解。Claude Code・Codex・Suno・Muse に役割分担。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/fngly343149/status/2129419722869575984" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/media/HY038DWaQAA1S0x.jpg:large" alt="@fngly343149 の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>threejs-game-skills で「10年前の見た目」を卒業</h3>
+    <p class="meta">X · @fngly343149 · 12/06 12:36 · ♥14</p>
+    <p class="summary">three.js ゲームの光・当たり・UI をスキルで底上げ（中国語）。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/zhanglin0829/status/2129449198634549424" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/media/HY1SwFyagAANrCF.jpg:large" alt="@zhanglin0829 の投稿画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>opengame：エージェントを「小ゲーム工房」に</h3>
+    <p class="meta">X · @zhanglin0829 · 12/06 14:33</p>
+    <p class="summary">nexu-io の OSS（Apache-2.0）。一人で TapTap 向け 3D 小ゲームまで（中国語）。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+</div><h3>その他（リンクのみ）</h3>
+<div class="table-wrap"><table><thead><tr><th>出どころ</th><th>内容</th><th>リンク</th></tr></thead><tbody><tr><td>Epic Dev Community</td><td>Claude Code・Codex・Grok Build を UE5.9 / UEFN の Unreal MCP に接続（UnrealOps、12/06）</td><td><a href="https://dev.epicgames.com/community/learning/tutorials/8keo8/fortnite-connect-claude-code-codex-grok-build-to-unreal-engine-uefn-mcp-setup" rel="noopener">https://dev.epicgames.com/community/learning/tutorials/8keo8/fortnite-connect-claude-code-codex-grok-build-to-unreal-engine-uefn-mcp-setup</a></td></tr><tr><td>@CryptooGG_</td><td>Blender なしで Claude Code から3Dモデルを作る（♥38）</td><td><a href="https://x.com/CryptooGG_/status/2129482143789461521" rel="noopener">https://x.com/CryptooGG_/status/2129482143789461521</a></td></tr><tr><td>@dextune</td><td>design-os-3d-blender：英文の仕様から寸法通りの部品（♥17）</td><td><a href="https://x.com/dextune/status/2129682293447115017" rel="noopener">https://x.com/dextune/status/2129682293447115017</a></td></tr><tr><td>@captaingreybox</td><td>同じプロンプトで Godot と three.js の雪ゲーム。滑る／滑らないの差は1行</td><td><a href="https://x.com/captaingreybox/status/2129606803097092399" rel="noopener">https://x.com/captaingreybox/status/2129606803097092399</a></td></tr><tr><td>@takeryunu_game</td><td>PARALLEL BRAIN：複数AIを「制作組織」にするゲーム制作基盤（開発中）</td><td><a href="https://x.com/takeryunu_game/status/2129421141752295621" rel="noopener">https://x.com/takeryunu_game/status/2129421141752295621</a></td></tr><tr><td>Ship or Skip</td><td>Forma レビュー（7/10）</td><td><a href="https://www.youtube.com/watch?v=rTm2hJ9Ekv8" rel="noopener">https://www.youtube.com/watch?v=rTm2hJ9Ekv8</a></td></tr><tr><td>I Tech AI</td><td>Claude が 22ms で3Dモデル（Forma）</td><td><a href="https://www.youtube.com/watch?v=RIoDU_PH6H4" rel="noopener">https://www.youtube.com/watch?v=RIoDU_PH6H4</a></td></tr></tbody></table></div>
+</section>
+<section id="bili"><h2>bilibili</h2><div class="grid cols-2">
+<a class="card" href="https://www.bilibili.com/video/BV1AHkHzoEha/" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i1.hdslb.com/bfs/archive/7653f95c5163b822546a23c6a5b586c0c3f0f714.jpg" alt="bilibili 動画のカバー画像" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>MiniMax M4 在 UE5 里用 C++ 和 Blender 造出完整 FPS</h3>
+    <p class="meta">bilibili · 12/04 10:16（日本時間）</p>
+    <p class="summary">MiniMax M4 が UE5 で C++・Python・Blender を使い FPS を制作。毎回自動テストで手応え・命中判定・フレームレートを確認（転載動画、出典 X @kanavtwt）。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+</div><p>この24時間で新しいものは少なく、この1本も投稿は 12/04 です。上の YouTube「MiniMax M4」と同じ流れ。</p></section>
+<section id="trend"><h2>トレンド：「AIのための道具」が出てきた</h2>
+<div class="pipeline">
+<div class="step"><strong>人間用ツール</strong><span>Blender / UE / Unity</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>MCP・スキルで操作</strong><span>ここ数日の主役</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>AI専用ツール</strong><span>Forma（1.7MB）</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>自動テスト</strong><span>PIE / 自己検証</span></div>
+</div>
+<p>これまでは「人間用のソフトをAIに操作させる」話が中心でした。</p>
+<p>今日は「最初からAI向けに作ったソフト」（Forma）が主役。短く書け、失敗は自動で戻る。</p>
+<p>ただし公式の数字は大げさという検証も。使う前に自分で測るのが大事。</p>
+<p>👉 今日の技術記事：<a href="../../articles/2026-12-07-forma-agent-3d-modeling/">技術記事 vol.5｜Blenderなしで3Dを作る：AI専用モデラー Forma</a></p>
+</section>
+<section id="archive"><h2>過去の版（直近7日）</h2>
+<div class="table-wrap"><table><thead><tr><th>日付</th><th>主な話題</th><th>レポート</th><th>技術記事</th></tr></thead><tbody><tr><td>2026-12-06</td><td>blender-skills 28本、Crunch Code、Godot MCP 3.4.0</td><td><a href="https://lockdef.github.io/ai-games-lab/reports/2026-12-06/" rel="noopener">https://lockdef.github.io/ai-games-lab/reports/2026-12-06/</a></td><td><a href="https://lockdef.github.io/ai-games-lab/articles/2026-12-06-blender-agent-skills/" rel="noopener">https://lockdef.github.io/ai-games-lab/articles/2026-12-06-blender-agent-skills/</a></td></tr><tr><td>2026-12-05</td><td>無料OSS 20選（♥2,448）、GameBench、Maneki無料化</td><td><a href="https://lockdef.github.io/ai-games-lab/reports/2026-12-05/" rel="noopener">https://lockdef.github.io/ai-games-lab/reports/2026-12-05/</a></td><td><a href="https://lockdef.github.io/ai-games-lab/articles/2026-12-05-evidence-qa-harness/" rel="noopener">https://lockdef.github.io/ai-games-lab/articles/2026-12-05-evidence-qa-harness/</a></td></tr><tr><td>2026-12-04</td><td>Scenario 3D OS、ゲーム開発スキル集、Unreal MCP実戦知見</td><td><a href="https://lockdef.github.io/ai-games-lab/reports/2026-12-04/" rel="noopener">https://lockdef.github.io/ai-games-lab/reports/2026-12-04/</a></td><td><a href="https://lockdef.github.io/ai-games-lab/articles/2026-12-04-agent-skills-gamedev/" rel="noopener">https://lockdef.github.io/ai-games-lab/articles/2026-12-04-agent-skills-gamedev/</a></td></tr><tr><td>2026-12-03</td><td>創刊号：AIエージェント×ゲーム開発の全体像</td><td><a href="https://lockdef.github.io/ai-games-lab/reports/2026-12-03/" rel="noopener">https://lockdef.github.io/ai-games-lab/reports/2026-12-03/</a></td><td><a href="https://lockdef.github.io/ai-games-lab/articles/2026-12-03-ai-agent-game-dev-guide/" rel="noopener">https://lockdef.github.io/ai-games-lab/articles/2026-12-03-ai-agent-game-dev-guide/</a></td></tr></tbody></table></div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-07（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.5｜Blenderなしで3Dを作る：AI専用モデラー Forma</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-07/">レポート 12/07</a>
+      <a href="../../articles/2026-12-07-forma-agent-3d-modeling/">技術記事 vol.5</a>
+      <a href="../../reports/2026-12-06/">レポート 12/06</a>
+      <a href="../../articles/2026-12-06-blender-agent-skills/">技術記事 vol.4</a>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 vol.5 · 2026-12-07（日本時間）</p>
+    <h1>技術記事 vol.5｜Blenderなしで3Dを作る：AI専用モデラー Forma</h1>
+    <p class="lede">AIエージェントが直接使う前提で作られた約1.7MBの3Dモデリングエンジン「Forma」。仕組み・入れ方・実際に動かした結果・数字の検証・ゲームでの使いどころを、図と表で。</p>
+<nav><ul class="toc"><li><a href="#s0">30秒まとめ</a></li><li><a href="#s1">① なぜ今 Forma なのか</a></li><li><a href="#s2">② しくみ：パイプで形を書く</a></li><li><a href="#s3">③ 実際に動かしてみた</a></li><li><a href="#s4">④ エージェントにつなぐ</a></li><li><a href="#s5">⑤ 数字は本当？</a></li><li><a href="#s6">⑥ 得意・不得意</a></li><li><a href="#s7">⑦ ブラウザゲームでの使い方</a></li><li><a href="#s8">⑧ Unity / VRChat 目線</a></li><li><a href="#s9">⑨ 今日試せること</a></li><li><a href="#s10">参考リンク</a></li></ul></nav>
+<section id="s0"><h2>30秒まとめ</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/wrong-nebula/forma/main/assets/readme_hero.png" alt="Forma の README ヒーロー画像（リポジトリより）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:2400/1350;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Forma の README より</figcaption>
+</figure>
+<div class="metrics">
+<div class="metric"><div class="value">約1.7MB</div><div class="label">本体サイズ（公式）</div><div class="detail">Blender は 953MB</div></div>
+<div class="metric"><div class="value">15.3ms</div><div class="label">起動〜GLB書き出し（公式）</div><div class="detail">Blender bpy は 1,306.8ms</div></div>
+<div class="metric"><div class="value">95.5%〜</div><div class="label">成功率（公式）</div><div class="detail">bpy は 79.1%</div></div>
+<div class="metric"><div class="value">4つ</div><div class="label">MCP ツール</div><div class="detail">eval / inspect / tx / export</div></div>
+</div>
+<p>Forma は「人間用の Blender」ではなく「AI用の3Dモデラー」。Rust 製で GPU 不要。</p>
+<p>エージェントは bpy の長いコードの代わりに、box | bevel | shell のような短い1行を書く。</p>
+<p>12/2 公開で、12/7 朝の時点で GitHub ★11,141（GPL-3.0）。X と YouTube で一気に話題に。</p>
+<div class="callout warn"><p class="lead">数字は割り引いて</p><p>第三者の検証動画では「サイズは本当、速度とメモリは大げさ（速度は4〜5倍）」という結果でした。⑤で詳しく。</p></div>
+</section>
+<section id="s1"><h2>① なぜ今 Forma なのか</h2>
+<figure>
+  <img src="https://pbs.twimg.com/media/HY0cWNmaYAABP9y.jpg:large" alt="@FumiShingai の投稿画像：Forma と Blender の比較図解" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1672/941;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>@FumiShingai（12/06 10:36）</figcaption>
+</figure>
+<p>背景は、昨日まで続いた「Claude×Blender」ブーム。AIが Blender を動かすと、重い・遅い・スクリプトが壊れやすい、が悩みでした。</p>
+<div class="table-wrap"><table><thead><tr><th></th><th>Blender + bpy（従来）</th><th>Forma</th></tr></thead><tbody><tr><td>想定ユーザー</td><td>人間（GUI）</td><td>AIエージェント（CLI / MCP）</td></tr><tr><td>書くもの</td><td>Python の bpy スクリプト</td><td>Forma-Pipe の短い式</td></tr><tr><td>辺や面の指定</td><td>頂点番号など（壊れやすい）</td><td>vertical / top_rim など意味で指定</td></tr><tr><td>失敗したとき</td><td>壊れた形のまま進みがち</td><td>strict で自動ロールバック</td></tr><tr><td>確認画像</td><td>GPU レンダー</td><td>内蔵の4面図 PNG（GPU 不要）</td></tr><tr><td>書き出し</td><td>FBX / GLB など</td><td>.glb .obj .stl .3mf .step .blend</td></tr></tbody></table></div>
+</section>
+<section id="s2"><h2>② しくみ：パイプで形を書く</h2>
+<div class="pipeline">
+<div class="step"><strong>エージェント</strong><span>Claude Code / Codex / Cursor</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Forma-Pipe</strong><span>box | bevel | cut</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Forma エンジン</strong><span>Rust・水密チェック</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>OK？</strong><span>WT=ok / NM=0</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>書き出し</strong><span>GLB / PNG / SVG</span></div>
+</div>
+<p class="back-note">NG のときは差分をエージェントに返して直させる</p>
+<p>1行が「形 → 加工 → 加工」の流れ。README の最初の例（穴あきプレート）がこれです。</p>
+<pre><code>flange = box(4, 2, 0.4)
+  | mat(&quot;brushed_steel&quot;, color=(0.55, 0.68, 0.85), metallic=0.9, roughness=0.25)
+  | cut(cyl(0.5, 1))
+  | cut(cyl(0.25, 1), at=[(-1.4,-0.5,0), (-1.4,0.5,0), (1.4,-0.5,0), (1.4,0.5,0)])
+section(flange, 0.0)</code></pre>
+<div class="table-wrap"><table><thead><tr><th>種類</th><th>主なもの（言語リファレンス v0.4.5 より）</th></tr></thead><tbody><tr><td>基本形</td><td>box / cyl / cone / pipe / extrude2d など</td></tr><tr><td>ブーリアン</td><td>add / cut / intersect</td></tr><tr><td>並べる</td><td>mirror / array / radial</td></tr><tr><td>加工</td><td>shell / subsurf / bevel / extrude / inset</td></tr><tr><td>配置</td><td>move / rot / scale / align / on</td></tr><tr><td>材質</td><td>mat（色・metallic・roughness・emissive など）</td></tr><tr><td>辺の選び方</td><td>vertical / horizontal / top_rim / bottom_rim / outer_rim / sharp / all</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">コツ（SKILL.md より）</p><p>中空の箱は bevel(vertical, …) を shell(…) より先に。内壁と外壁がきれいにそろいます。</p></div>
+</section>
+<section id="s3"><h2>③ 実際に動かしてみた</h2>
+<p>README のクイックスタートを、そのまま Linux で実行。npx だけで約2秒、インストール不要でした。</p>
+<pre><code>npx -y forma-3d eval --strict --out flange.glb --render flange.png --draw flange.svg &lt;&lt;&#x27;EOF&#x27;
+（上の flange のコード）
+EOF</code></pre>
+<pre><code>OK [59.19ms] parts=1
+- flange: V=330 F=676 WT=ok NM=0 B=0 g=5 vol=2.576 ...
+query: section(flange, z=0.000): loops=6 area=6.4393 ...</code></pre>
+<div class="grid cols-2">
+<figure>
+  <img src="flange.png" alt="Forma が出力した穴あきプレートの4面図（実行結果）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1/1;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>実行結果：flange の4面図</figcaption>
+</figure>
+<figure>
+  <img src="tower.png" alt="Forma で作った見張り塔の iso 図（実行結果）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1/1;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>実行結果：見張り塔（3パーツ・16ms）</figcaption>
+</figure>
+</div>
+<p>右はゲーム用の小物を想定して試した「見張り塔」。3パーツで 16ms でした。</p>
+<pre><code>base = box(3, 3, 0.4, z0=0) | bevel(vertical, 0.3, segs=3) | mat(&quot;stone&quot;, color=(0.55,0.52,0.48), roughness=0.9)
+body = cyl(1, 3, segs=8, z0=0.4) | mat(&quot;wall&quot;, color=(0.80,0.74,0.62), roughness=0.8)
+roof = cone(1.4, 0, 1.2) | move(0, 0, 4.0) | mat(&quot;roof&quot;, color=(0.70,0.20,0.15), roughness=0.6)</code></pre>
+<pre><code>npx -y forma-3d eval --scene --critique --out tower.glb --render tower_iso.png --view iso --size 640 tower.forma</code></pre>
+<div class="callout warn"><p class="lead">ハマりどころ：--scene</p><p>--scene を付けないと「最後に作った1パーツ」しか書き出されません（Forma 自身が NOTE で警告）。複数パーツは必ず --scene。</p></div>
+</section>
+<section id="s4"><h2>④ エージェントにつなぐ</h2>
+<ol class="steps-list"><li>Node.js を用意（npx が動けばOK）— Rust でビルドしたいなら cargo build --release</li><li>使うエージェントに MCP を登録（下のどれか1つ）</li><li>SKILL.md をプロジェクトに置く（任意）— 書き方のルール集</li><li>「〇〇を作って GLB で書き出して」と頼む — 4面図 PNG で自己チェックさせる</li></ol>
+<p>Claude Code（docs/agent-setup.md より）</p>
+<pre><code>claude mcp add forma -- npx -y -p forma-3d forma-3d-mcp</code></pre>
+<p>Cursor など（.cursor/mcp.json）</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;forma&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;-p&quot;, &quot;forma-3d&quot;, &quot;forma-3d-mcp&quot;]
+    }
+  }
+}</code></pre>
+<p>Codex（~/.codex/config.toml）</p>
+<pre><code>[mcp_servers.forma]
+command = &quot;npx&quot;
+args = [&quot;-y&quot;, &quot;-p&quot;, &quot;forma-3d&quot;, &quot;forma-3d-mcp&quot;]</code></pre>
+<p>スキル（プロジェクト内に置く場合）</p>
+<pre><code>mkdir -p .agents/skills/forma
+curl -fsSL https://raw.githubusercontent.com/wrong-nebula/forma/main/SKILL.md -o .agents/skills/forma/SKILL.md</code></pre>
+<div class="callout"><p class="lead">つながったか確認</p><p>agent-setup.md の tools/list テストを実行 → eval・inspect・tx・export の4つが返りました。</p></div>
+</section>
+<section id="s5"><h2>⑤ 数字は本当？公式と第三者の検証</h2><div class="grid cols-2">
+<a class="card" href="https://www.youtube.com/watch?v=OQyjY3O1nKU" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/OQyjY3O1nKU/maxresdefault.jpg" alt="Everyone Needs A Samwise の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Blender rewritten in 1 MB? I tested Forma</h3>
+    <p class="meta">YouTube · Everyone Needs A Samwise · 12/06</p>
+    <p class="summary">結論は「本物のツール、数字は誇張」。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/theparuchh/status/2129607548315779077" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/amplify_video_thumb/2129579867293265920/img/HBbEySdeMeqiPGmq.jpg" alt="@theparuchh の投稿動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>12x fewer tokens on 3D modeling</h3>
+    <p class="meta">X · @theparuchh · ♥14</p>
+    <p class="summary">同じ部品で bpy 9,333 → forma 731 トークン、一発成功 4/6 → 6/6（投稿者の計測）。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+</div>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>公式 README</th><th>第三者の検証（YouTube）</th></tr></thead><tbody><tr><td>サイズ</td><td>953MB → 約1.7MB</td><td>803MB → 944KB（本当）</td></tr><tr><td>速度</td><td>約77〜89倍</td><td>同じ部品で4〜5倍</td></tr><tr><td>メモリ</td><td>223MB → 6〜14MB</td><td>約半分</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">読み方</p><p>速さより「短く書けて、失敗が自動で戻る」ことが本当の価値。エージェントの往復回数とトークンが減ります。</p></div>
+</section>
+<section id="s6"><h2>⑥ 得意・不得意</h2><div class="procon">
+<div class="pro"><h3>得意</h3><p>箱・筒・穴・面取りでできる「硬い形」。建物、家具、武器、乗り物の部品、ローポリ小物、3Dプリント部品。</p></div>
+<div class="con"><h3>不得意・別ツール</h3><p>キャラの彫刻や布、テクスチャを描く作業。リグは姉妹プロジェクト BoneDry、照明は Jolteon と分業する設計です。</p></div>
+</div><div class="grid cols-2">
+<a class="card" href="https://www.youtube.com/watch?v=lcY8ck-QAvo" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://i.ytimg.com/vi/lcY8ck-QAvo/maxresdefault.jpg" alt="Elvito の動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Claude + Blender: MCP or Headless? I tested both</h3>
+    <p class="meta">YouTube · Elvito · 12/07</p>
+    <p class="summary">同じ Claude で「Blender MCP」と「ヘッドレス」を比較。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+<a class="card" href="https://x.com/Lummox_eth/status/2129552749599567921" rel="noopener">
+  <div class="thumb" style="aspect-ratio:16/9">
+    <img src="https://pbs.twimg.com/amplify_video_thumb/2129552671870709760/img/gORNBcfqmy6GTlKb.jpg" alt="@Lummox_eth の投稿動画サムネイル" loading="lazy" referrerpolicy="no-referrer">
+  </div>
+  <div class="body">
+    <h3>Codex＋Blender で日本の城</h3>
+    <p class="meta">X · @Lummox_eth · ♥162</p>
+    <p class="summary">瓦7,648枚の城。仕上げ重視なら Blender 側。</p>
+    <p class="go">開く →</p>
+  </div>
+</a>
+</div>
+<div class="table-wrap"><table><thead><tr><th>やりたいこと</th><th>おすすめ</th></tr></thead><tbody><tr><td>硬い小物を大量に・速く</td><td>Forma</td></tr><tr><td>見た目をBlenderで仕上げたい</td><td>Blender MCP / blender-skills（vol.4）</td></tr><tr><td>Blender内でAI生成までやりたい</td><td>Blender OS（Scenario、要アカウント）</td></tr></tbody></table></div>
+</section>
+<section id="s7"><h2>⑦ ブラウザゲームでの使い方</h2>
+<div class="pipeline">
+<div class="step"><strong>プロンプト</strong><span>「木の宝箱を作って」</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Forma</strong><span>--scene で GLB</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>4面図で確認</strong><span>--render / --critique</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>three.js</strong><span>GLTFLoader で読み込み</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>ゲーム</strong><span>配置・当たり判定</span></div>
+</div>
+<p>さらに Forma は約0.8MBの WASM でブラウザ内でも動きます（README の例）。</p>
+<pre><code>// Browser / Web Worker
+import { loadForma } from &quot;forma-3d/edge&quot;;
+const engine = await loadForma(fetch(&quot;/forma.wasm&quot;));</code></pre>
+<pre><code>import { evalPipe, exportMesh, renderPng } from &quot;forma-3d&quot;;
+const glb = await exportMesh(`flange = box(4, 2, 0.4) | cut(cyl(0.5, 1))`, &quot;glb&quot;);</code></pre>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2129394707658858496/img/v6OwtXzxKP8XlzxP.jpg" alt="@KanaWorks_AI の投稿動画サムネイル：three.js の古建築ジェネレーター" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1200/675;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>@KanaWorks_AI（♥42）</figcaption>
+</figure>
+<p>近い発想の例：スライダーで本殿→五重塔に変わる three.js の古建築ジェネレーター。部品をルールで組み立てる考え方は Forma と相性◎。</p>
+<div class="callout"><p class="lead">ゲーム化のアイデア</p><p>「プレイヤーが選んだパーツ式を、その場で Forma が形にする」建築・クラフト系。生成結果は WT=ok で壊れにくい。</p></div>
+</section>
+<section id="s8"><h2>⑧ Unity / VRChat 目線</h2>
+<p>GLB で書き出せるので、Unity では glTF インポーター経由で読み込めます。.blend 書き出しもあり。</p>
+<p>アバターの硬い小物（ヘッドホン、アクセ、武器、台座）やワールドの建物パーツ作りに向きます。</p>
+<p>mat() は glTF の PBR。VRChat では読み込み後に lilToon など自分のシェーダーへ差し替えるのが早いです。</p>
+<p>UV は自動（LSCM / triplanar）。テクスチャをきっちり描くなら Blender で UV を整え直すのが安全。</p>
+<div class="callout"><p class="lead">ライセンス</p><p>Forma 本体は GPL-3.0。作ったモデル（出力物）とツール本体の扱いは別なので、配布する前に LICENSE を確認しましょう。</p></div>
+</section>
+<section id="s9"><h2>⑨ 今日試せること</h2>
+<ol class="steps-list"><li>☐【2分】npx -y forma-3d eval で README の flange を作り、4面図 PNG を見る</li><li>☐【5分】forma-3d spec でエージェント向けの言語リファレンス（約485トークン）を読む</li><li>☐【5分】claude mcp add forma -- npx -y -p forma-3d forma-3d-mcp で Claude Code に接続</li><li>☐【10分】「宝箱を作って --scene で GLB に」と頼み、three.js や Unity で開く</li><li>☐【任意】アバター用のアクセを1つ作り、lilToon に差し替えてみる</li></ol>
+</section>
+<section id="s10"><h2>参考リンク</h2>
+<div class="links">
+<a href="https://github.com/wrong-nebula/forma" rel="noopener"><strong>wrong-nebula/forma</strong><div class="site">GitHub · GPL-3.0 · ★11,141（12/7朝）</div></a>
+<a href="https://github.com/wrong-nebula/forma/blob/main/docs/agent-setup.md" rel="noopener"><strong>docs/agent-setup.md（エージェント向け導入手順）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/wrong-nebula/forma/blob/main/SKILL.md" rel="noopener"><strong>SKILL.md（Forma-Pipe の書き方）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/wrong-nebula/forma/blob/main/docs/reference/language-and-formats.md" rel="noopener"><strong>言語リファレンス（v0.4.5）</strong><div class="site">GitHub</div></a>
+<a href="https://www.youtube.com/watch?v=OQyjY3O1nKU" rel="noopener"><strong>Blender rewritten in 1 MB? I tested Forma</strong><div class="site">YouTube · Everyone Needs A Samwise</div></a>
+<a href="https://www.youtube.com/watch?v=lcY8ck-QAvo" rel="noopener"><strong>Claude + Blender: MCP or Headless? I tested both</strong><div class="site">YouTube · Elvito</div></a>
+<a href="https://x.com/FumiShingai/status/2129389379865157930" rel="noopener"><strong>Blenderがいらなくなるかも!?</strong><div class="site">X · @FumiShingai</div></a>
+<a href="https://x.com/theparuchh/status/2129607548315779077" rel="noopener"><strong>12x fewer tokens on 3D modeling</strong><div class="site">X · @theparuchh</div></a>
+<a href="https://x.com/KanaWorks_AI/status/2129395171540492608" rel="noopener"><strong>古建築ジェネレーター</strong><div class="site">X · @KanaWorks_AI</div></a>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-07（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>

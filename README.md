@@ -29,19 +29,21 @@ GitHub Pages でのプレイURL:
 
 新しい順。
 
-1. [2026-12-06｜AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-06](reports/2026-12-06/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-06/
-2. [2026-12-05｜AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-05](reports/2026-12-05/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-05/
-3. [2026-12-04｜AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-04](reports/2026-12-04/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-04/
-4. [2026-12-03｜AIエージェント×ゲーム開発 ビジュアルレポート vol.1](reports/2026-12-03/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-03/
+1. [2026-12-07｜AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-07](reports/2026-12-07/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-07/
+2. [2026-12-06｜AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-06](reports/2026-12-06/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-06/
+3. [2026-12-05｜AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-05](reports/2026-12-05/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-05/
+4. [2026-12-04｜AIエージェント×ゲーム開発 ビジュアルレポート 2026-12-04](reports/2026-12-04/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-04/
+5. [2026-12-03｜AIエージェント×ゲーム開発 ビジュアルレポート vol.1](reports/2026-12-03/) — https://lockdef.github.io/ai-games-lab/reports/2026-12-03/
 
 ## 技術記事
 
 新しい順。
 
-1. [2026-12-06｜技術記事 vol.4｜Blenderを「エージェントの手」にする：blender-skills 28本](articles/2026-12-06-blender-agent-skills/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-06-blender-agent-skills/
-2. [2026-12-05｜技術記事 vol.3｜「できました」を証拠で確かめる：AIゲーム制作の検証ハーネス](articles/2026-12-05-evidence-qa-harness/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-05-evidence-qa-harness/
-3. [2026-12-04｜技術記事 vol.2｜Agent Skillsでゲーム開発エージェントを「専門家」にする](articles/2026-12-04-agent-skills-gamedev/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-04-agent-skills-gamedev/
-4. [2026-12-03｜技術記事 vol.1｜AIエージェントでゲームを作る実践ガイド](articles/2026-12-03-ai-agent-game-dev-guide/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-03-ai-agent-game-dev-guide/
+1. [2026-12-07｜技術記事 vol.5｜Blenderなしで3Dを作る：AI専用モデラー Forma](articles/2026-12-07-forma-agent-3d-modeling/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-07-forma-agent-3d-modeling/
+2. [2026-12-06｜技術記事 vol.4｜Blenderを「エージェントの手」にする：blender-skills 28本](articles/2026-12-06-blender-agent-skills/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-06-blender-agent-skills/
+3. [2026-12-05｜技術記事 vol.3｜「できました」を証拠で確かめる：AIゲーム制作の検証ハーネス](articles/2026-12-05-evidence-qa-harness/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-05-evidence-qa-harness/
+4. [2026-12-04｜技術記事 vol.2｜Agent Skillsでゲーム開発エージェントを「専門家」にする](articles/2026-12-04-agent-skills-gamedev/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-04-agent-skills-gamedev/
+5. [2026-12-03｜技術記事 vol.1｜AIエージェントでゲームを作る実践ガイド](articles/2026-12-03-ai-agent-game-dev-guide/) — https://lockdef.github.io/ai-games-lab/articles/2026-12-03-ai-agent-game-dev-guide/
 
 ## このリポジトリの方針
 
