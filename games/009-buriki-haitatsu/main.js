@@ -7,7 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   createGame, step, drainEvents, installState, snapshot, HOUSES, TABLE,
   SESSION_SECONDS, DELIVERY_RADIUS, makeCompetentBot,
@@ -21,7 +21,7 @@ const REC = Math.max(0, parseInt(qs.get('record') || '0', 10) || 0);
 const BOT = qs.get('bot') === '1' || REC > 0;
 const canvas = document.getElementById('c');
 const errBox = document.getElementById('err');
-const dom = Object.fromEntries(['hud','time','count','muteBtn','requestBox','requestNow','requestNext','windFill','turns','eventCall','driveHelp','titleScreen','howScreen','resultScreen','startBtn','howBtn','closeHow','againBtn','titleBtn','resultDeliveries','resultPerfects','resultFalls','resultScore','bestScore','rankLine','touchKey','touchLeft','touchRight'].map(id => [id, document.getElementById(id)]));
+const dom = Object.fromEntries(['hud','time','count','muteBtn','requestBox','requestNow','requestNext','windFill','turns','eventCall','driveHelp','titleScreen','howScreen','resultScreen','startBtn','howBtn','closeHow','againBtn','titleBtn','resultDeliveries','resultPerfects','resultFalls','resultScore','bestScore','rankLine','touchKey','touchLeft','touchRight','nextRank'].map(id => [id, document.getElementById(id)]));
 function fail(e) { console.error(e); errBox.textContent = '読み込みエラー: ' + (e?.message || e); errBox.classList.remove('hidden'); }
 window.addEventListener('error', e => fail(e.error || e.message));
 
@@ -224,6 +224,8 @@ async function boot() {
     }
   }
   bakeGroup(truck, m => m.name.includes('_Wheel_') || m.name === 'SM_Key');
+  // smooth the faceted tyres and celluloid lamps; 90-degree tread/lens edges stay crisp (crease 0.87 rad)
+  truck.traverse(o => { if (o.isMesh && (o.material === kit.materials.M_Rubber || o.material === kit.materials.M_Celluloid)) o.geometry = toCreasedNormals(o.geometry, 0.87); });
   scene.add(truck);
 
   const houseTemplates = {
@@ -321,7 +323,7 @@ async function boot() {
 
   const audio = new TinAudio(seed);
   let game = createGame(seed);
-  let input = { wind: false, steer: 0 }, startedOnce = false, sceneTime = 0, hitstop = 0, shake = 0;
+  let input = { wind: false, steer: 0 }, startedOnce = false, sceneTime = 0, hitstop = 0, shake = 0, shakeV = 0;
   const camTarget = new THREE.Vector3(game.x, 0, game.z), camPos = new THREE.Vector3();
   const clamp01 = (v, a, b) => Math.max(a, Math.min(b, v));
   const keys = new Set();
@@ -332,6 +334,7 @@ async function boot() {
     firstInput();
     if (e.code === 'KeyM') setMute(audio.toggleMute());
     if (e.code === 'Enter' && game.phase === 'title') startFromTitle();
+    else if ((e.code === 'Enter' || e.code === 'KeyR') && game.phase === 'result' && !e.repeat) { audio.play('ui_select', { bus: 'ui' }); resetRun(); startFromTitle(); }
     keys.add(e.code);
   });
   addEventListener('keyup', e => keys.delete(e.code));
@@ -358,7 +361,7 @@ async function boot() {
 
   function resetRun(nextSeed = seed) {
     cupDrop = -1;
-    game = createGame(nextSeed); audio.resetSeed(nextSeed); drainEvents(game); sceneTime = 0; hitstop = 0; shake = 0;
+    game = createGame(nextSeed); audio.resetSeed(nextSeed); drainEvents(game); sceneTime = 0; hitstop = 0; shake = 0; shakeV = 0;
     camTarget.set(game.x, 0, game.z); startedOnce = false;
     for (const b of burst) { b.life = 0; b.p.visible = false; }
     syncScreens(); updateHud();
@@ -386,6 +389,8 @@ async function boot() {
     const s = snapshot(game);
     dom.time.textContent = Math.ceil(s.timeLeft);
     dom.count.textContent = s.deliveries;
+    const nextRank = s.deliveries < 6 ? ['町の配達便', 6] : s.deliveries < 10 ? ['名人', 10] : null;
+    dom.nextRank.textContent = nextRank ? nextRank[0] + 'まで あと' + (nextRank[1] - s.deliveries) : '名人！';
     const shownTurns = game.mode === 'winding' ? s.windTurns : s.keyTurns;
     dom.turns.textContent = shownTurns.toFixed(1);
     dom.windFill.style.width = Math.min(100, shownTurns / 8 * 100) + '%';
@@ -393,7 +398,11 @@ async function boot() {
     dom.requestNow.textContent = requestName(upcoming[0]);
     dom.requestNext.textContent = (upcoming[1].type === upcoming[0].type ? '次も ' : '次は ') + requestName(upcoming[1]);
     if (s.notice) {
-      dom.eventCall.textContent = s.notice; dom.eventCall.classList.remove('hidden');
+      dom.eventCall.textContent = s.notice;
+      if (['deliver', 'perfect'].includes(s.lastEvent) && s.lastGain) {
+        const sm = document.createElement('small'); sm.textContent = '+' + s.lastGain + (s.streak > 1 ? '　' + s.streak + 'れんぞく' : ''); dom.eventCall.appendChild(sm);
+      }
+      dom.eventCall.classList.remove('hidden');
     } else dom.eventCall.classList.add('hidden');
     dom.driveHelp.textContent = game.mode === 'winding' ? '離すと走る' : game.mode === 'running' ? 'A・Dで曲がる' : 'SPACE長押しでゼンマイを巻く';
     // delivery target rings also expose the next two requests in-world.
@@ -408,9 +417,10 @@ async function boot() {
       if (e.type === 'wind_tick') audio.playWindTick((e.half || 0) / 2);
       else if (e.type === 'wind_full') audio.play('wind_full', { gain: 0.62 });
       else if (e.type === 'overwind') { audio.play('overwind_slip', { gain: 0.8 }); shake = Math.max(shake, 0.42); hitstop = 0.07; }
-      else if (e.type === 'release') audio.play('release', { rate: 0.94 + (e.turns || 0) * 0.018, gain: 0.7 });
+      else if (e.type === 'release') { audio.play('release', { rate: 0.94 + (e.turns || 0) * 0.018, gain: 0.7 }); if (!e.slipped) { hitstop = Math.max(hitstop, 0.02 + (e.turns || 0) * 0.006); shakeV = Math.max(shakeV, 0.05 + (e.turns || 0) * 0.025); } }
+      else if (e.type === 'teeter') { audio.play('bump', { gain: 0.4, rate: 1.32 }); shakeV = Math.max(shakeV, 0.22); hitstop = Math.max(hitstop, 0.06); }
       else if (e.type === 'bump') { audio.play('bump', { gain: 0.72, rate: 0.94 + ((game.bumps % 3) * 0.04) }); shake = Math.max(shake, 0.32); hitstop = 0.045; }
-      else if (e.type === 'deliver' || e.type === 'perfect') { audio.play(e.type, { gain: 0.8, duck: true }); popBurst(game.x, game.z); shake = Math.max(shake, e.type === 'perfect' ? 0.24 : 0.14); }
+      else if (e.type === 'deliver' || e.type === 'perfect') { audio.play(e.type, { gain: 0.8, duck: true }); popBurst(game.x, game.z); shakeV = Math.max(shakeV, e.type === 'perfect' ? 0.3 : 0.18); hitstop = Math.max(hitstop, e.type === 'perfect' ? 0.09 : 0.06); }
       else if (e.type === 'fall') { audio.play('fall', { gain: 0.8, duck: true }); shake = Math.max(shake, 0.55); hitstop = 0.08; }
       else if (e.type === 'timeup') { audio.play('timeup', { gain: 0.8, duck: true }); syncScreens(); }
       else if (e.type === 'start') audio.update({ play: true });
@@ -440,8 +450,9 @@ async function boot() {
     camTarget.z += (desiredZ - camTarget.z) * Math.min(1, dt * 5.5);
     camTarget.y = 0.12;
     shake = Math.max(0, shake - dt * 1.9);
-    const sh = shake * shake;
-    camPos.set(camTarget.x + 6.3 + Math.sin(sceneTime * 37) * sh * 0.12, 6.7 + Math.sin(sceneTime * 43) * sh * 0.08, camTarget.z + 7.35 + Math.cos(sceneTime * 31) * sh * 0.12);
+    shakeV = Math.max(0, shakeV - dt * 2.6);
+    const sh = shake * shake, sv = shakeV * shakeV;
+    camPos.set(camTarget.x + 6.3 + Math.sin(sceneTime * 37) * sh * 0.12, 6.7 + Math.sin(sceneTime * 43) * sh * 0.08 + Math.sin(sceneTime * 47) * sv * 0.16, camTarget.z + 7.35 + Math.cos(sceneTime * 31) * sh * 0.12);
     camera.position.copy(camPos);
     camera.lookAt(camTarget.x, 0.05, camTarget.z - 0.25);
     if (closeupPose) {
@@ -527,10 +538,10 @@ async function boot() {
   function makeBotFrame() { return bot(game); }
 
   function installRecorder() {
-    const dt = 1 / REC; let started = false, filmed = 0, i = 0; const recLog = [];
+    const dt = 1 / REC; let started = false, filmed = 0, i = 0, frameNo = 0; const recLog = [];
     window.__rec = {
       begin() {
-        resetRun(seed); audio.now = () => filmed / REC; audio.log = null;
+        resetRun(seed); frameNo = 0; audio.now = () => frameNo / REC; audio.log = null; // virtual time = frame index (dry runs film nothing)
         return { frames: Math.ceil((SESSION_SECONDS + 3) * REC), filmed: 0, fps: REC };
       },
       start() { recLog.length = 0; audio.log = recLog; startFromTitle(); started = true; },
@@ -543,7 +554,8 @@ async function boot() {
         updateWorld(dt); updateHud(); syncScreens();
         for (const a of document.getAnimations()) { a.pause(); a.currentTime = (a.__rt = (a.__rt ?? 0) + 1000 * dt); }
         if (capture) { renderFrame(); filmed++; }
-        return { film: capture, state: game.phase, phase: game.phase, filmed, i, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+        frameNo++;
+        return { film: true, state: game.phase, phase: game.phase, filmed, i, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
       },
     };
   }

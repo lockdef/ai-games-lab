@@ -92,6 +92,9 @@ function clipped(x, c, r, fn) {
   let sd = (Math.round(px * 31 + py * 17) % 2147483646) + 1; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   x.fillStyle = PALETTE.tin;
   for (let i = 0; i < 24; i++) { const e = i % 4, t = 0.04 + rnd() * 0.92, d = 6 + rnd() * 9; const cx = e === 1 ? px + pw - d : e === 3 ? px + d : px + t * pw; const cy = e === 0 ? py + d : e === 2 ? py + ph - d : py + t * ph; x.beginPath(); x.ellipse(cx, cy, 2 + rnd() * 4.5, 1.5 + rnd() * 2.5, rnd() * Math.PI, 0, Math.PI * 2); x.fill(); }
+  // worn-thin rubs along the folds + hairline scratches on the faces (ref1)
+  x.globalAlpha = 0.5; for (let i = 0; i < 8; i++) { const e = i % 4, h = e === 0 || e === 2, t = 0.08 + rnd() * 0.7, L = 30 + rnd() * 70, w = 2 + rnd() * 3; const cx = h ? px + t * pw + L / 2 : e === 1 ? px + pw - 6 - w : px + 6 + w; const cy = h ? (e === 0 ? py + 6 + w : py + ph - 6 - w) : py + t * ph + L / 2; x.beginPath(); x.ellipse(cx, cy, h ? L / 2 : w, h ? w : L / 2, 0, 0, Math.PI * 2); x.fill(); }
+  x.strokeStyle = PALETTE.tin; x.lineCap = 'round'; for (let i = 0; i < 9; i++) { const sx = px + 24 + rnd() * (pw - 48), sy = py + 24 + rnd() * (ph - 48), a = rnd() * Math.PI, l = 10 + rnd() * 30; x.globalAlpha = 0.3 + rnd() * 0.35; x.lineWidth = 1 + rnd(); x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); x.stroke(); } x.globalAlpha = 1;
   x.restore();
 }
 function line(x, x1, y1, x2, y2, color, w = 2) {

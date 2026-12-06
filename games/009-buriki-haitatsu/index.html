@@ -13,7 +13,7 @@
 
 <div id="hud" class="hidden" aria-live="polite">
   <div class="tin-card hud-time"><span>のこり</span><b id="time">120</b></div>
-  <div class="tin-card hud-count"><span>おとどけ</span><b id="count">0</b></div>
+  <div class="tin-card hud-count"><span>おとどけ</span><b id="count">0</b><small id="nextRank">町の配達便まで あと6</small></div>
   <button id="muteBtn" class="tin-card hud-sound" type="button" aria-label="音の切り替え">音</button>
   <div id="requestBox" class="tin-card request-box">
     <div><span>行き先</span><b id="requestNow">−</b></div>
@@ -50,7 +50,7 @@
       <tr><th>止まった場所で</th><td>おとどけ</td></tr>
       <tr><th>M</th><td>音の切り替え</td></tr>
     </table>
-    <p>ちょい・ほどほど・いっぱい。近くの届け先には短い巻き。8回転を超えて押し続けると巻きすぎ。テーブルの端は落下。</p>
+    <p>ちょい・ほどほど・いっぱい。近くの届け先には短い巻き。8回転を超えて押し続けると巻きすぎ。テーブルの端は勢いがあると落下。たくさん巻いて届けるほど高得点、8回転ぎりぎりで離すとギリギリ巻きのおまけ。続けて届けると点が増えます。</p>
     <button id="closeHow" class="tinbtn" type="button">もどる</button>
   </div>
 </section>
@@ -67,7 +67,7 @@
       <div><span>ベスト</span><b id="bestScore">0</b></div>
     </div>
     <div class="result-buttons">
-      <button id="againBtn" class="tinbtn" type="button">もう一度</button>
+      <button id="againBtn" class="tinbtn" type="button">もう一度<kbd>R</kbd></button>
       <button id="titleBtn" class="tinbtn secondary" type="button">タイトルへ</button>
     </div>
   </div>

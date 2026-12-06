@@ -84,7 +84,7 @@ export function createGame(seed = 1) {
     windTurns: 0, keyTurns: 0, lastHalf: 0, overTimer: 0, fullNotified: false,
     initialTurns: 0, totalDistance: 0, springDistance: 0,
     lastStop: { x: -7.15, z: 3.75, heading: 0.18 }, fallTimer: 0,
-    deliveries: 0, perfects: 0, falls: 0, bumps: 0, score: 0,
+    deliveries: 0, perfects: 0, falls: 0, bumps: 0, score: 0, streak: 0, lastGain: 0, teeters: 0,
     requestOrder: requestOrder(seed), requestCursor: 0,
     notice: '', noticeTimer: 0, lastEvent: '',
     colliders: makeColliders(), bumpCooldown: 0,
@@ -135,9 +135,15 @@ function finishStop(g) {
     const perfect = d <= PERFECT_RADIUS;
     g.deliveries++;
     if (perfect) g.perfects++;
-    g.score += 120 + (perfect ? 60 : 0);
+    // risk and reward side by side (sakurai references/gameplay.md 006, 236): the longer the wind you dared,
+    // the more the delivery pays; releasing inside the overwind danger band (>= 7.5 turns) pays a ギリギリ bonus;
+    // a clean streak (no fall, no overwind in between) adds +20 per link, capped at +100.
+    const risky = g.initialTurns >= 7.5;
+    g.streak++;
+    const gain = 100 + Math.round(g.initialTurns * 10) + (perfect ? 60 : 0) + (risky ? 80 : 0) + Math.min(100, 20 * (g.streak - 1));
+    g.score += gain; g.lastGain = gain;
     g.requestCursor++;
-    g.notice = perfect ? 'ぴったり！' : 'おとどけ！';
+    g.notice = risky ? 'ギリギリ巻き！' : perfect ? 'ぴったり！' : 'おとどけ！';
     g.noticeTimer = 1.15;
     g.lastEvent = perfect ? 'perfect' : 'deliver';
     emit(g, perfect ? 'perfect' : 'deliver', { house: req.id, distance: +d.toFixed(3) });
@@ -151,6 +157,7 @@ function startFall(g) {
   g.notice = '落っこちた…';
   g.noticeTimer = 1.4;
   g.lastEvent = 'fall';
+  g.streak = 0;
   emit(g, 'fall', { x: +g.x.toFixed(2), z: +g.z.toFixed(2) });
 }
 function collideOne(g, c, moving = false) {
@@ -242,7 +249,7 @@ export function step(g, input = {}, dt = 1 / 60) {
           penalize(g, 3);
           g.notice = '巻きすぎ！';
           g.noticeTimer = 1.35;
-          g.lastEvent = 'overwind';
+          g.lastEvent = 'overwind'; g.streak = 0;
           emit(g, 'overwind');
           releaseSpring(g, 0.9, true);
         }
@@ -260,6 +267,12 @@ export function step(g, input = {}, dt = 1 / 60) {
     g.keyTurns = g.initialTurns * clamp(g.springDistance / Math.max(0.001, g.totalDistance), 0, 1);
 
     if (Math.abs(g.x) > TABLE.x || Math.abs(g.z) > TABLE.z) {
+      if (spd < 0.9) {
+        g.x = clamp(g.x, -TABLE.x + 0.02, TABLE.x - 0.02); g.z = clamp(g.z, -TABLE.z + 0.02, TABLE.z - 0.02);
+        g.teeters++; g.notice = 'ヒヤッ！'; g.noticeTimer = 0.9; g.lastEvent = 'teeter';
+        emit(g, 'teeter', { x: +g.x.toFixed(2), z: +g.z.toFixed(2) });
+        finishStop(g); endIfTime(g); return g;
+      }
       startFall(g);
       endIfTime(g);
       return g;
@@ -296,7 +309,7 @@ export function snapshot(g) {
     phase: g.phase, mode: g.mode, over: g.over,
     timeLeft: +g.timeLeft.toFixed(2), x: +g.x.toFixed(3), z: +g.z.toFixed(3), heading: +g.heading.toFixed(3),
     speed: +g.speed.toFixed(3), windTurns: +g.windTurns.toFixed(2), keyTurns: +g.keyTurns.toFixed(2), tier: tierForTurns(g.windTurns),
-    deliveries: g.deliveries, perfects: g.perfects, falls: g.falls, bumps: g.bumps, score: g.score,
+    deliveries: g.deliveries, perfects: g.perfects, falls: g.falls, bumps: g.bumps, score: g.score, streak: g.streak, lastGain: g.lastGain, teeters: g.teeters,
     request: activeRequest(g).id, upcoming: upcomingRequests(g).map(h => h.id),
     notice: g.noticeTimer > 0 ? g.notice : '', lastEvent: g.lastEvent,
     hen: { x: +g.hen.x.toFixed(2), z: +g.hen.z.toFixed(2) }, top: { x: +g.top.x.toFixed(2), z: +g.top.z.toFixed(2) },

@@ -1,6 +1,6 @@
 {
-  "runId": "run-2026-12-06T08-48-35-767Z",
-  "created": "2026-12-06T08:50:26.943Z",
+  "runId": "run-2026-12-06T09-21-58-602Z",
+  "created": "2026-12-06T09:23:52.149Z",
   "captures": [
     {
       "mode": "desktop",
@@ -9,10 +9,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 163.46193598043845,
-          "stddev": 55.177270693237524,
+          "mean": 163.47544633654564,
+          "stddev": 55.166915818907455,
           "colored": 0.9783944254319054,
-          "bright": 0.3044571805549829,
+          "bright": 0.30441594854244836,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -43,6 +43,9 @@
           "falls": 0,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -85,10 +88,10 @@
       },
       "image": "desktop-title.jpg",
       "pixelMetrics": {
-        "mean": 163.46193598043845,
-        "stddev": 55.177270693237524,
+        "mean": 163.47544633654564,
+        "stddev": 55.166915818907455,
         "colored": 0.9783944254319054,
-        "bright": 0.3044571805549829,
+        "bright": 0.30441594854244836,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -101,10 +104,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 163.46193598043845,
-          "stddev": 55.177270693237524,
+          "mean": 163.47544633654564,
+          "stddev": 55.166915818907455,
           "colored": 0.9783944254319054,
-          "bright": 0.3044571805549829,
+          "bright": 0.30441594854244836,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -112,7 +115,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 14,
+          "count": 15,
           "viewport": [
             1280,
             720
@@ -135,6 +138,9 @@
           "falls": 0,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -177,10 +183,10 @@
       },
       "image": "desktop-play.jpg",
       "pixelMetrics": {
-        "mean": 163.46193598043845,
-        "stddev": 55.177270693237524,
+        "mean": 163.47544633654564,
+        "stddev": 55.166915818907455,
         "colored": 0.9783944254319054,
-        "bright": 0.3044571805549829,
+        "bright": 0.30441594854244836,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -193,9 +199,9 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 128.02598991189987,
-          "stddev": 63.5554622469547,
-          "colored": 0.7549169174947429,
+          "mean": 128.26262043183524,
+          "stddev": 63.41888895675684,
+          "colored": 0.753679957118707,
           "bright": 0.18492557621737518,
           "maxLum": 252.66666666666666,
           "width": 1280,
@@ -204,7 +210,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 14,
+          "count": 15,
           "viewport": [
             1280,
             720
@@ -227,6 +233,9 @@
           "falls": 0,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -269,9 +278,9 @@
       },
       "image": "desktop-closeup.jpg",
       "pixelMetrics": {
-        "mean": 128.02598991189987,
-        "stddev": 63.5554622469547,
-        "colored": 0.7549169174947429,
+        "mean": 128.26262043183524,
+        "stddev": 63.41888895675684,
+        "colored": 0.753679957118707,
         "bright": 0.18492557621737518,
         "maxLum": 252.66666666666666,
         "width": 1280,
@@ -285,10 +294,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 166.0696683571892,
-          "stddev": 57.132197544198824,
+          "mean": 166.10039995053134,
+          "stddev": 57.111396564152706,
           "colored": 0.9724157836143982,
-          "bright": 0.3621407660907929,
+          "bright": 0.362305694140931,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -296,7 +305,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 14,
+          "count": 15,
           "viewport": [
             1280,
             720
@@ -319,6 +328,9 @@
           "falls": 0,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -361,10 +373,10 @@
       },
       "image": "desktop-winding.jpg",
       "pixelMetrics": {
-        "mean": 166.0696683571892,
-        "stddev": 57.132197544198824,
+        "mean": 166.10039995053134,
+        "stddev": 57.111396564152706,
         "colored": 0.9724157836143982,
-        "bright": 0.3621407660907929,
+        "bright": 0.362305694140931,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -377,10 +389,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 173.57930977611267,
-          "stddev": 56.48136301736835,
-          "colored": 0.9640869170824228,
-          "bright": 0.42440110501793593,
+          "mean": 173.65807666405786,
+          "stddev": 56.45803932513807,
+          "colored": 0.9638395250072156,
+          "bright": 0.42468972910567765,
           "maxLum": 247.33333333333334,
           "width": 1280,
           "height": 720
@@ -388,7 +400,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 15,
+          "count": 16,
           "viewport": [
             1280,
             720
@@ -410,7 +422,10 @@
           "perfects": 1,
           "falls": 0,
           "bumps": 0,
-          "score": 180,
+          "score": 160,
+          "streak": 1,
+          "lastGain": 160,
+          "teeters": 0,
           "request": "b2",
           "upcoming": [
             "b2",
@@ -439,7 +454,7 @@
           "titleVisible": false,
           "resultVisible": false,
           "hudVisible": true,
-          "notice": "ぴったり！",
+          "notice": "ぴったり！+160",
           "noticeVisible": true,
           "request": "文具店",
           "next": "次も 文具店",
@@ -453,10 +468,10 @@
       },
       "image": "desktop-deliver.jpg",
       "pixelMetrics": {
-        "mean": 173.57930977611267,
-        "stddev": 56.48136301736835,
-        "colored": 0.9640869170824228,
-        "bright": 0.42440110501793593,
+        "mean": 173.65807666405786,
+        "stddev": 56.45803932513807,
+        "colored": 0.9638395250072156,
+        "bright": 0.42468972910567765,
         "maxLum": 247.33333333333334,
         "width": 1280,
         "height": 720
@@ -469,18 +484,18 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 147.43785648510897,
-          "stddev": 68.45895235366675,
-          "colored": 0.9628499567063868,
-          "bright": 0.2924174328948996,
-          "maxLum": 247.33333333333334,
+          "mean": 147.41352959771282,
+          "stddev": 68.44756906087429,
+          "colored": 0.9640456850698883,
+          "bright": 0.29262359295757223,
+          "maxLum": 248.33333333333334,
           "width": 1280,
           "height": 720
         },
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 15,
+          "count": 16,
           "viewport": [
             1280,
             720
@@ -503,6 +518,9 @@
           "falls": 1,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -523,8 +541,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 149,
-          "triangles": 62486,
+          "calls": 159,
+          "triangles": 62506,
           "quality": "high"
         },
         "extra": {
@@ -545,11 +563,11 @@
       },
       "image": "desktop-fall.jpg",
       "pixelMetrics": {
-        "mean": 147.43785648510897,
-        "stddev": 68.45895235366675,
-        "colored": 0.9628499567063868,
-        "bright": 0.2924174328948996,
-        "maxLum": 247.33333333333334,
+        "mean": 147.41352959771282,
+        "stddev": 68.44756906087429,
+        "colored": 0.9640456850698883,
+        "bright": 0.29262359295757223,
+        "maxLum": 248.33333333333334,
         "width": 1280,
         "height": 720
       }
@@ -561,10 +579,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 163.46193598043845,
-          "stddev": 55.177270693237524,
+          "mean": 163.47544633654564,
+          "stddev": 55.166915818907455,
           "colored": 0.9783944254319054,
-          "bright": 0.3044571805549829,
+          "bright": 0.30441594854244836,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -595,6 +613,9 @@
           "falls": 1,
           "bumps": 2,
           "score": 600,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -637,10 +658,10 @@
       },
       "image": "desktop-result.jpg",
       "pixelMetrics": {
-        "mean": 163.46193598043845,
-        "stddev": 55.177270693237524,
+        "mean": 163.47544633654564,
+        "stddev": 55.166915818907455,
         "colored": 0.9783944254319054,
-        "bright": 0.3044571805549829,
+        "bright": 0.30441594854244836,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -653,10 +674,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 163.48832280147857,
-          "stddev": 50.09190916085548,
-          "colored": 0.97673775671406,
-          "bright": 0.23645339652448658,
+          "mean": 163.50319905213695,
+          "stddev": 50.068068274253875,
+          "colored": 0.9766982622432859,
+          "bright": 0.2363744075829384,
           "maxLum": 243.66666666666666,
           "width": 390,
           "height": 844
@@ -687,6 +708,9 @@
           "falls": 0,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -729,10 +753,10 @@
       },
       "image": "mobile-title.jpg",
       "pixelMetrics": {
-        "mean": 163.48832280147857,
-        "stddev": 50.09190916085548,
-        "colored": 0.97673775671406,
-        "bright": 0.23645339652448658,
+        "mean": 163.50319905213695,
+        "stddev": 50.068068274253875,
+        "colored": 0.9766982622432859,
+        "bright": 0.2363744075829384,
         "maxLum": 243.66666666666666,
         "width": 390,
         "height": 844
@@ -745,10 +769,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 163.48832280147857,
-          "stddev": 50.09190916085548,
-          "colored": 0.97673775671406,
-          "bright": 0.23645339652448658,
+          "mean": 163.50319905213695,
+          "stddev": 50.068068274253875,
+          "colored": 0.9766982622432859,
+          "bright": 0.2363744075829384,
           "maxLum": 243.66666666666666,
           "width": 390,
           "height": 844
@@ -756,7 +780,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 16,
+          "count": 17,
           "viewport": [
             390,
             844
@@ -779,6 +803,9 @@
           "falls": 0,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -821,10 +848,10 @@
       },
       "image": "mobile-play.jpg",
       "pixelMetrics": {
-        "mean": 163.48832280147857,
-        "stddev": 50.09190916085548,
-        "colored": 0.97673775671406,
-        "bright": 0.23645339652448658,
+        "mean": 163.50319905213695,
+        "stddev": 50.068068274253875,
+        "colored": 0.9766982622432859,
+        "bright": 0.2363744075829384,
         "maxLum": 243.66666666666666,
         "width": 390,
         "height": 844
@@ -837,10 +864,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 98.04489204844965,
-          "stddev": 55.818043804781816,
-          "colored": 0.8632701421800948,
-          "bright": 0.06374407582938389,
+          "mean": 98.42939705108272,
+          "stddev": 55.829562960455306,
+          "colored": 0.8621248025276461,
+          "bright": 0.06370458135860979,
           "maxLum": 252.33333333333334,
           "width": 390,
           "height": 844
@@ -848,7 +875,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 16,
+          "count": 17,
           "viewport": [
             390,
             844
@@ -871,6 +898,9 @@
           "falls": 0,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -913,10 +943,10 @@
       },
       "image": "mobile-closeup.jpg",
       "pixelMetrics": {
-        "mean": 98.04489204844965,
-        "stddev": 55.818043804781816,
-        "colored": 0.8632701421800948,
-        "bright": 0.06374407582938389,
+        "mean": 98.42939705108272,
+        "stddev": 55.829562960455306,
+        "colored": 0.8621248025276461,
+        "bright": 0.06370458135860979,
         "maxLum": 252.33333333333334,
         "width": 390,
         "height": 844
@@ -929,10 +959,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 176.87143233282043,
-          "stddev": 56.73641640270729,
-          "colored": 0.9537124802527646,
-          "bright": 0.46279620853080566,
+          "mean": 176.89938125330502,
+          "stddev": 56.719335786862636,
+          "colored": 0.9535545023696682,
+          "bright": 0.46291469194312795,
           "maxLum": 247.66666666666666,
           "width": 390,
           "height": 844
@@ -940,7 +970,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 16,
+          "count": 17,
           "viewport": [
             390,
             844
@@ -963,6 +993,9 @@
           "falls": 0,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -1005,10 +1038,10 @@
       },
       "image": "mobile-winding.jpg",
       "pixelMetrics": {
-        "mean": 176.87143233282043,
-        "stddev": 56.73641640270729,
-        "colored": 0.9537124802527646,
-        "bright": 0.46279620853080566,
+        "mean": 176.89938125330502,
+        "stddev": 56.719335786862636,
+        "colored": 0.9535545023696682,
+        "bright": 0.46291469194312795,
         "maxLum": 247.66666666666666,
         "width": 390,
         "height": 844
@@ -1021,10 +1054,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 151.23279357556345,
-          "stddev": 60.06037384117672,
-          "colored": 0.9362559241706161,
-          "bright": 0.29419431279620856,
+          "mean": 151.33417588204043,
+          "stddev": 60.09605433118251,
+          "colored": 0.9359794628751975,
+          "bright": 0.2951421800947867,
           "maxLum": 245,
           "width": 390,
           "height": 844
@@ -1032,7 +1065,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 17,
+          "count": 18,
           "viewport": [
             390,
             844
@@ -1054,7 +1087,10 @@
           "perfects": 1,
           "falls": 0,
           "bumps": 0,
-          "score": 180,
+          "score": 160,
+          "streak": 1,
+          "lastGain": 160,
+          "teeters": 0,
           "request": "b2",
           "upcoming": [
             "b2",
@@ -1083,7 +1119,7 @@
           "titleVisible": false,
           "resultVisible": false,
           "hudVisible": true,
-          "notice": "ぴったり！",
+          "notice": "ぴったり！+160",
           "noticeVisible": true,
           "request": "文具店",
           "next": "次も 文具店",
@@ -1097,10 +1133,10 @@
       },
       "image": "mobile-deliver.jpg",
       "pixelMetrics": {
-        "mean": 151.23279357556345,
-        "stddev": 60.06037384117672,
-        "colored": 0.9362559241706161,
-        "bright": 0.29419431279620856,
+        "mean": 151.33417588204043,
+        "stddev": 60.09605433118251,
+        "colored": 0.9359794628751975,
+        "bright": 0.2951421800947867,
         "maxLum": 245,
         "width": 390,
         "height": 844
@@ -1113,10 +1149,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 136.25263296471263,
-          "stddev": 74.71477829144254,
+          "mean": 136.26157187993127,
+          "stddev": 74.71230020450375,
           "colored": 0.9453001579778831,
-          "bright": 0.2713665086887836,
+          "bright": 0.2713270142180095,
           "maxLum": 246.66666666666666,
           "width": 390,
           "height": 844
@@ -1124,7 +1160,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 17,
+          "count": 18,
           "viewport": [
             390,
             844
@@ -1147,6 +1183,9 @@
           "falls": 1,
           "bumps": 0,
           "score": 0,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -1189,10 +1228,10 @@
       },
       "image": "mobile-fall.jpg",
       "pixelMetrics": {
-        "mean": 136.25263296471263,
-        "stddev": 74.71477829144254,
+        "mean": 136.26157187993127,
+        "stddev": 74.71230020450375,
         "colored": 0.9453001579778831,
-        "bright": 0.2713665086887836,
+        "bright": 0.2713270142180095,
         "maxLum": 246.66666666666666,
         "width": 390,
         "height": 844
@@ -1205,10 +1244,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 163.48832280147857,
-          "stddev": 50.09190916085548,
-          "colored": 0.97673775671406,
-          "bright": 0.23645339652448658,
+          "mean": 163.50319905213695,
+          "stddev": 50.068068274253875,
+          "colored": 0.9766982622432859,
+          "bright": 0.2363744075829384,
           "maxLum": 243.66666666666666,
           "width": 390,
           "height": 844
@@ -1216,7 +1255,7 @@
         "layout": {
           "outside": [],
           "overlap": [],
-          "count": 14,
+          "count": 13,
           "viewport": [
             390,
             844
@@ -1239,6 +1278,9 @@
           "falls": 1,
           "bumps": 2,
           "score": 600,
+          "streak": 0,
+          "lastGain": 0,
+          "teeters": 0,
           "request": "c1",
           "upcoming": [
             "c1",
@@ -1281,10 +1323,10 @@
       },
       "image": "mobile-result.jpg",
       "pixelMetrics": {
-        "mean": 163.48832280147857,
-        "stddev": 50.09190916085548,
-        "colored": 0.97673775671406,
-        "bright": 0.23645339652448658,
+        "mean": 163.50319905213695,
+        "stddev": 50.068068274253875,
+        "colored": 0.9766982622432859,
+        "bright": 0.2363744075829384,
         "maxLum": 243.66666666666666,
         "width": 390,
         "height": 844
@@ -1373,7 +1415,7 @@
         "gain": 0
       },
       {
-        "t": 3.566666666666667,
+        "t": 3.6666666666666665,
         "name": "bump",
         "cue": "bump",
         "variant": "bump",
@@ -1381,117 +1423,117 @@
         "gain": 0.72
       },
       {
-        "t": 3.566666666666667,
+        "t": 3.6666666666666665,
         "name": "@speed",
         "speed": 4.933
       },
       {
-        "t": 3.6666666666666665,
+        "t": 3.7666666666666666,
         "name": "@speed",
         "speed": 3.731
       },
       {
-        "t": 3.7666666666666666,
+        "t": 3.8666666666666667,
         "name": "@speed",
         "speed": 3.631
       },
       {
-        "t": 3.9,
+        "t": 4,
         "name": "@speed",
         "speed": 3.499
       },
       {
-        "t": 4,
+        "t": 4.1,
         "name": "@speed",
         "speed": 3.399
       },
       {
-        "t": 4.1,
+        "t": 4.2,
         "name": "@speed",
         "speed": 2.564
       },
       {
-        "t": 4.2,
+        "t": 4.3,
         "name": "@speed",
         "speed": 2.447
       },
       {
-        "t": 4.3,
+        "t": 4.4,
         "name": "@speed",
         "speed": 2.331
       },
       {
-        "t": 4.4,
+        "t": 4.5,
         "name": "@speed",
         "speed": 2.214
       },
       {
-        "t": 4.5,
+        "t": 4.6,
         "name": "@speed",
         "speed": 2.097
       },
       {
-        "t": 4.6,
+        "t": 4.7,
         "name": "@speed",
         "speed": 1.981
       },
       {
-        "t": 4.7,
+        "t": 4.8,
         "name": "@speed",
         "speed": 1.864
       },
       {
-        "t": 4.8,
+        "t": 4.9,
         "name": "@speed",
         "speed": 1.747
       },
       {
-        "t": 4.9,
+        "t": 5,
         "name": "@speed",
         "speed": 1.63
       },
       {
-        "t": 5,
+        "t": 5.1,
         "name": "@speed",
         "speed": 1.513
       },
       {
-        "t": 5.1,
+        "t": 5.2,
         "name": "@speed",
         "speed": 1.396
       },
       {
-        "t": 5.2,
+        "t": 5.3,
         "name": "@speed",
         "speed": 1.278
       },
       {
-        "t": 5.3,
+        "t": 5.4,
         "name": "@speed",
         "speed": 1.161
       },
       {
-        "t": 5.4,
+        "t": 5.5,
         "name": "@speed",
         "speed": 1.043
       },
       {
-        "t": 5.5,
+        "t": 5.6,
         "name": "@speed",
         "speed": 0.925
       },
       {
-        "t": 5.6,
+        "t": 5.7,
         "name": "@speed",
         "speed": 0.807
       },
       {
-        "t": 5.7,
+        "t": 5.8,
         "name": "@speed",
         "speed": 0.688
       },
       {
-        "t": 5.8,
+        "t": 5.9,
         "name": "@speed",
         "speed": 0.569
       }
@@ -1674,19 +1716,22 @@
         "phase": "play",
         "mode": "winding",
         "over": false,
-        "timeLeft": 119.7,
+        "timeLeft": 119.68,
         "x": -7.15,
         "z": 3.75,
         "heading": 0.18,
         "speed": 0,
-        "windTurns": 1,
-        "keyTurns": 1,
+        "windTurns": 1.07,
+        "keyTurns": 1.07,
         "tier": "ちょい",
         "deliveries": 0,
         "perfects": 0,
         "falls": 0,
         "bumps": 0,
         "score": 0,
+        "streak": 0,
+        "lastGain": 0,
+        "teeters": 0,
         "request": "c1",
         "upcoming": [
           "c1",
@@ -1696,11 +1741,11 @@
         "notice": "",
         "lastEvent": "",
         "hen": {
-          "x": 2.05,
+          "x": 2.06,
           "z": 1.28
         },
         "top": {
-          "x": 3.35,
+          "x": 3.36,
           "z": 1.55
         },
         "muted": false,
@@ -1717,19 +1762,22 @@
         "phase": "play",
         "mode": "winding",
         "over": false,
-        "timeLeft": 119.7,
+        "timeLeft": 119.68,
         "x": -7.15,
         "z": 3.75,
         "heading": 0.18,
         "speed": 0,
-        "windTurns": 1,
-        "keyTurns": 1,
+        "windTurns": 1.07,
+        "keyTurns": 1.07,
         "tier": "ちょい",
         "deliveries": 0,
         "perfects": 0,
         "falls": 0,
         "bumps": 0,
         "score": 0,
+        "streak": 0,
+        "lastGain": 0,
+        "teeters": 0,
         "request": "c1",
         "upcoming": [
           "c1",
@@ -1739,11 +1787,11 @@
         "notice": "",
         "lastEvent": "",
         "hen": {
-          "x": 2.05,
+          "x": 2.06,
           "z": 1.28
         },
         "top": {
-          "x": 3.35,
+          "x": 3.36,
           "z": 1.55
         },
         "muted": false,
@@ -1758,19 +1806,22 @@
         "phase": "play",
         "mode": "running",
         "over": false,
-        "timeLeft": 119.6,
-        "x": -6.975,
-        "z": 3.762,
-        "heading": 0.434,
-        "speed": 0.99,
+        "timeLeft": 119.58,
+        "x": -6.974,
+        "z": 3.765,
+        "heading": 0.424,
+        "speed": 1.038,
         "windTurns": 0,
-        "keyTurns": 0.9,
+        "keyTurns": 0.97,
         "tier": "0",
         "deliveries": 0,
         "perfects": 0,
         "falls": 0,
         "bumps": 1,
         "score": 0,
+        "streak": 0,
+        "lastGain": 0,
+        "teeters": 0,
         "request": "c1",
         "upcoming": [
           "c1",
@@ -1780,12 +1831,12 @@
         "notice": "",
         "lastEvent": "bump",
         "hen": {
-          "x": 2.1,
+          "x": 2.11,
           "z": 1.29
         },
         "top": {
-          "x": 3.43,
-          "z": 1.53
+          "x": 3.44,
+          "z": 1.52
         },
         "muted": false,
         "inputWind": false,

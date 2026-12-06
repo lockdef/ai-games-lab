@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   createGame, step, drainEvents, installState, snapshot, SESSION_SECONDS,
-  makeCompetentBot, makeNoviceBot, distanceForTurns, turnsForDistance, TABLE,
+  makeCompetentBot, makeNoviceBot, upcomingRequests, distanceForTurns, turnsForDistance, TABLE,
 } from './game-core.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -95,6 +95,32 @@ ok('落下: テーブル端で「落っこちた…」になり、最後の停�
   }
 }
 ok('同じseedと入力で同じ状態、QA状態は実コアの局面');
+
+// Sakurai specs.md 102: a slow toy teeters on the edge instead of falling.
+{
+  const g = createGame(4); step(g, { start: true }, dt); drainEvents(g);
+  g.x = TABLE.x - 0.05; g.z = -0.5; g.heading = Math.PI / 2;
+  g.mode = 'running'; g.initialTurns = 0.4; g.totalDistance = g.springDistance = 0.3;
+  const ev = [];
+  for (let i = 0; i < 60 * 2 && g.mode === 'running'; i++) { step(g, { wind: false, steer: 0 }, dt); ev.push(...drainEvents(g)); }
+  assert.ok(ev.some(e => e.type === 'teeter'), 'teeter event');
+  assert.equal(g.falls, 0); assert.equal(g.mode, 'stopped');
+  assert.ok(Math.abs(g.x) <= TABLE.x);
+}
+ok('崖際: 遅いトラックは縁で「ヒヤッ！」と止まり、落ちない');
+
+// Sakurai gameplay.md 006/236: a longer wind pays more, a clean streak grows, a fall resets it.
+{
+  const g = createGame(2); installState(g, 'play');
+  const req = () => upcomingRequests(g)[0];
+  const deliverWith = turns => { g.initialTurns = turns; g.mode = 'running'; g.x = req().tx; g.z = req().tz; g.springDistance = 0; step(g, {}, dt); return g.lastGain; };
+  const a = deliverWith(1), b = deliverWith(5), c = deliverWith(7.8);
+  assert.ok(b > a && c > b + 80, `gains ${a} ${b} ${c}`);
+  assert.equal(g.streak, 3);
+  g.x = TABLE.x + 0.3; g.mode = 'running'; g.springDistance = 2; step(g, {}, dt);
+  assert.equal(g.streak, 0);
+}
+ok('リスクと報酬: 巻くほど点が増え、ギリギリ巻きは+80、連続は落ちるとリセット');
 
 const report = { competent: compRows, novice: noviceRows, summary: { compAvg, noviceAvg } };
 await mkdir(path.join(here, 'qa'), { recursive: true });

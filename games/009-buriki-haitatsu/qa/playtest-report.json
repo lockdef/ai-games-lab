@@ -6,7 +6,7 @@
       "perfects": 13,
       "falls": 0,
       "bumps": 22,
-      "score": 2820
+      "score": 5188
     },
     {
       "seed": 2,
@@ -14,7 +14,7 @@
       "perfects": 8,
       "falls": 0,
       "bumps": 24,
-      "score": 2160
+      "score": 3962
     },
     {
       "seed": 3,
@@ -22,7 +22,7 @@
       "perfects": 10,
       "falls": 0,
       "bumps": 26,
-      "score": 2280
+      "score": 3670
     },
     {
       "seed": 4,
@@ -30,7 +30,7 @@
       "perfects": 10,
       "falls": 0,
       "bumps": 24,
-      "score": 2040
+      "score": 3456
     },
     {
       "seed": 5,
@@ -38,7 +38,7 @@
       "perfects": 11,
       "falls": 0,
       "bumps": 29,
-      "score": 2220
+      "score": 3572
     },
     {
       "seed": 6,
@@ -46,7 +46,7 @@
       "perfects": 9,
       "falls": 0,
       "bumps": 25,
-      "score": 1980
+      "score": 3282
     },
     {
       "seed": 7,
@@ -54,7 +54,7 @@
       "perfects": 9,
       "falls": 0,
       "bumps": 34,
-      "score": 1740
+      "score": 2741
     },
     {
       "seed": 8,
@@ -62,7 +62,7 @@
       "perfects": 14,
       "falls": 0,
       "bumps": 29,
-      "score": 2760
+      "score": 4527
     },
     {
       "seed": 9,
@@ -70,7 +70,7 @@
       "perfects": 9,
       "falls": 0,
       "bumps": 20,
-      "score": 1980
+      "score": 3284
     },
     {
       "seed": 10,
@@ -78,7 +78,7 @@
       "perfects": 13,
       "falls": 0,
       "bumps": 28,
-      "score": 2460
+      "score": 4071
     },
     {
       "seed": 11,
@@ -86,7 +86,7 @@
       "perfects": 11,
       "falls": 0,
       "bumps": 23,
-      "score": 2220
+      "score": 3643
     },
     {
       "seed": 12,
@@ -94,7 +94,7 @@
       "perfects": 12,
       "falls": 0,
       "bumps": 17,
-      "score": 2640
+      "score": 4692
     }
   ],
   "novice": [
@@ -117,7 +117,7 @@
       "deliveries": 2,
       "falls": 5,
       "bumps": 27,
-      "score": 240
+      "score": 270
     },
     {
       "seed": 4,
@@ -131,13 +131,13 @@
       "deliveries": 1,
       "falls": 6,
       "bumps": 24,
-      "score": 120
+      "score": 148
     },
     {
       "seed": 6,
       "deliveries": 0,
-      "falls": 9,
-      "bumps": 22,
+      "falls": 10,
+      "bumps": 19,
       "score": 0
     },
     {
@@ -145,7 +145,7 @@
       "deliveries": 2,
       "falls": 8,
       "bumps": 15,
-      "score": 240
+      "score": 382
     },
     {
       "seed": 8,
@@ -159,7 +159,7 @@
       "deliveries": 2,
       "falls": 7,
       "bumps": 21,
-      "score": 240
+      "score": 290
     },
     {
       "seed": 10,
