@@ -116,12 +116,7 @@ async function main() {
     });
     const hasMilfy = await evaluate('window.__game.hasMilfy');
     if (!hasMilfy && !process.env.ALLOW_STANDIN) throw new Error('Milfy model did not load (stand-in used); console=' + (errors.join(' / ') || 'none'));
-    const manifest = JSON.parse(await readFile(path.join(gameDir, 'lumina-sfx/manifest.json'), 'utf8'));
-    const files = Object.values(manifest.sounds).flatMap(s => s.files.map(f => 'lumina-sfx/' + f.path));
-    files.push('lumina-sfx/audio-helper.js');
-    const audioStatus = await evaluate(`Promise.all(${JSON.stringify(files)}.map(async (p) => { const r = await fetch(p); return { p, status: r.status }; }))`);
-    const bad = audioStatus.filter(x => x.status !== 200);
-    if (bad.length) throw new Error('audio files not 200: ' + JSON.stringify(bad.slice(0, 5)));
+    // sound files were removed for the public repo; audio is a silent stub
     await new Promise(r => setTimeout(r, 1800));
     const titlePixels = await evaluate('window.__game.samplePixels()');
     const shot1 = await cdp.send('Page.captureScreenshot', { format: 'png' }, sessionId);

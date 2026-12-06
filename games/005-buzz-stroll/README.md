@@ -36,21 +36,8 @@ v1 の公園ルックのメモは [anime-cel-character-painted-world.md](../../k
 
 主な出典: Steam 公式スクショ（app 4732690）、ZCOOL 四号谷地、游戏葡萄、GameRes 916280、ReEnd Components foundations、Merci endfield-toon-07、techartnomad 735。
 
-## 音（lumina-sfx、使ったものだけ同梱）
-| イベント | レシピ |
-|---|---|
-| ◆を拾う | `crystal-pickup-tick`（3種＋ピッチ揺れ、金と高い◆は少し高く） |
-| 足音／ジャンプ | `grass-footstep`（歩調に合わせる） |
-| 二段ジャンプ | `hologram-scan-ping` |
-| 着地 | `brick-rubble-short-hop-landing`（落下速度で音量） |
-| 踏みつけ | `beam-cutter-strike`（連続で少し高く） |
-| 撮影 → 投稿 | `camera-shutter-button-press` → `low-orbit-recovery-beacon-connects`（連続3以上・まとめ投稿は `quest-completed-chime`） |
-| 炎上 | `arcade-cracker-pop` ＋ 下書きが散ったら `mana-depleted-note` |
-| 旬切れ | `mana-depleted-note`（小さく） |
-| 残り30秒・10秒 | `ceiling-detector-alert-isolated-pulse` |
-| スタート / 終了 / 好成績 | `quest-accepted-chime` / `timer-complete-chime` / `rune-puzzle-solved` |
-| 環境音 | `alpine-treeline-by-day-loop`（48kHz モノラル Opus、投稿・被弾でダッキング） |
-最初のキー/タップで AudioContext を resume。`M` でミュート。手順は [knowledge/audio](../../knowledge/audio/game-sfx-mix-and-web-audio.md)。
+## 音
+公開リポジトリでは効果音ファイル（lumina-sfx）を外したため、このゲームは無音で動きます。`audio.js` は何もしない代役です。音のつくり方は [knowledge/audio](../../knowledge/audio/game-sfx-mix-and-web-audio.md) を参照。
 
 ## 性能（knowledge/visual/threejs-performance.md に準拠）
 DPR上限1.5、影を落とすライトは1灯（1024、プレイヤー追従）、静的プロップはアトラス1枚に結合、◆・炎上くん・機械・コンテナ・木・崖・サイロ・花は InstancedMesh、毎フレームの new なし、キャンバス上にブレンド／backdrop-filter なし。

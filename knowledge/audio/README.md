@@ -12,5 +12,6 @@
 
 ## このリポジトリでの道具
 
+- （公開リポジトリでは 004〜006 の lumina-sfx 音声ファイルを外し、それらのゲームは無音です。）
 - 効果音の検索・加工・書き出しは **lumina-sfx**（オフライン、ゲーム利用はロイヤリティフリー、クレジット不要）。ランタイムを入れるときは MIT 表記を残す。
 - BGM と、具体的な効果音は Audio Studio MCP（Mac のローカル Stable Audio 3、Stability AI Community License、「Powered by Stability AI」を表記）。007 v5 からはこちらが標準。

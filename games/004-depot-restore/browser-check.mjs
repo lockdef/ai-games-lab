@@ -112,23 +112,7 @@ async function main() {
       const diag = await evaluate('({ready:document.readyState,hook:!!window.__game,loaded:window.__game?window.__game.assetsLoaded:-1,stage:window.__assetStage,loading:document.getElementById("loadingText")?.textContent})').catch(e => String(e));
       throw new Error(`${err.message}; diag=${JSON.stringify(diag)}; console=${errors.join(' / ') || 'none'}`);
     });
-    const audioFiles = [
-      'lumina-sfx/audio/magnetic-rail-ping-01.wav',
-      'lumina-sfx/audio/workshop-panel-part-seated-01.wav',
-      'lumina-sfx/audio/power-core-spool-up-01.wav',
-      'lumina-sfx/audio/service-truck-bumper-hits-steel-bollard-01.wav',
-      'lumina-sfx/audio/socket-tool-on-bench-drop-and-settle-01.wav',
-      'lumina-sfx/audio/small-vent-motor-startup-01.wav',
-      'lumina-sfx/audio/capacitor-charge-up-01.wav',
-      'lumina-sfx/audio/hardware-mains-relay-power-off-01.wav',
-      'lumina-sfx/audio/relay-panel-brownout-warning-01.wav',
-      'lumina-sfx/audio/mobile-crane-hydraulic-tension-hold-loop-01.opus',
-      'lumina-sfx/audio/environmental-scrubber-bed-loop-01.opus',
-      'lumina-sfx/audio-helper.js'
-    ];
-    const audioStatus = await evaluate(`Promise.all(${JSON.stringify(audioFiles)}.map(async (p) => { const r = await fetch(p); return { p, status: r.status }; }))`);
-    const bad = audioStatus.filter(x => x.status !== 200);
-    if (bad.length) throw new Error('audio files not 200: ' + JSON.stringify(bad));
+    // sound files were removed for the public repo; audio is a silent stub
     await waitFor(() => evaluate('window.__game && window.__game.audioReady === true').catch(() => false), 8000, 'audio decoded');
     await new Promise(r => setTimeout(r, 900));
     const titlePixels = await evaluate('window.__game.samplePixels()');

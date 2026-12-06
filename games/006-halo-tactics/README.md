@@ -46,27 +46,8 @@ three.js r170、ビルドなし。遊ぶ: https://lockdef.github.io/ai-games-lab
 
 主な出典（動画は [VIDEO]）: Steam 公式スクショ（app 3557620）、Curio の design system、GameUI Lab「ブルーアーカイブ デザイン考察」、[VIDEO] YouTube GpUP21wVf3U、[VIDEO] Niconico sm47101007 / YouTube `_B9tUFTCACc`、[VIDEO] Bilibili BV1qN41117PS、musoucrow のセルシェーダ解説、eathealthy365 の画風分解、UTS2 マニュアル、ZM-Kimu / CialloKing のタッチエフェクト（MIT、自前で再実装）。
 
-## 音（lumina-sfx、使ったものだけ同梱）
-| イベント | レシピ |
-|---|---|
-| 自分の射撃 | `arcade-sidearm-pop`（小さく、3種＋ピッチ揺れ） |
-| 弾が当たる | `armor-chip-confirms-contact` |
-| 撃破 | `arcade-kill-confirm-ratchet-double-click` |
-| 敵の予兆 | `optical-pulse-snap`（狙われていると大きめ。耳でも JUST のタイミングが取れる） |
-| 敵の発砲 | `ion-blaster-shot` |
-| 通常ガード | `metal-ricochet` |
-| JUST GUARD | `energy-shield-block` |
-| 被弾 | `bright-energy-impact-on-armor` |
-| リロード | `reload-mag-rack` |
-| 移動 | `brick-rubble-braking-skid-to-a-stop` |
-| ハロー・バースト | `grenade-explosion` |
-| ハロー・ガード | `ceramic-shield-frame-connects` |
-| スカイ・ハロー | `arcade-missile-long-bright-thrust-departure` → `flash-charge-explosion-empty-corridor` |
-| EX カットイン | `assist-credited-with-a-soft-catch` |
-| UI / WAVE / 勝利・敗北 | `blueprint-pin-pushed-home` / `quest-accepted-chime` / `rune-puzzle-solved`・`mana-depleted-note` |
-| 環境音 | `swallows-above-a-farmyard-loop`（48kHz モノラル Opus、EX と結果でダッキング） |
-
-最初のキー/タップで AudioContext を resume。`M` でミュート。手順は [knowledge/audio](../../knowledge/audio/game-sfx-mix-and-web-audio.md)。
+## 音
+公開リポジトリでは効果音ファイル（lumina-sfx）を外したため、このゲームは無音で動きます。`audio.js` は何もしない代役です。音のつくり方は [knowledge/audio](../../knowledge/audio/game-sfx-mix-and-web-audio.md) を参照。
 
 ## 性能（knowledge/visual/threejs-performance.md に準拠）
 DPR上限1.5、影を落とすライトは1灯（1024）、建物・プロップ・標識はマテリアル単位で結合、敵4種と予兆・軌跡・パーティクルは InstancedMesh、キャンバス上に mix-blend / backdrop-filter なし（タップ輪と破片は transform / opacity のみ）。
