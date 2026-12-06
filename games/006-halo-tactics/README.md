@@ -1,7 +1,7 @@
 # ハロー・タクティクス — ミルフィの放課後防衛戦（006-halo-tactics）
 
 学園都市の交差点に押し寄せるいたずらロボを、遮蔽物の陰から撃ち返し、時間で貯まる **Cost** を **EXスキル** に変えて片づけるカバーシューター（5WAVE、3分）。005 の収集型プラットフォーマーとはゲーム性を変えている。
-three.js r170、ビルドなし。遊ぶ: https://<TAILNET_HOST>/games/006-halo-tactics/ （tailnet内のみ）
+three.js r170、ビルドなし。遊ぶ: https://lockdef.github.io/ai-games-lab/games/006-halo-tactics/ （Milfy のモデルは非公開のため、公開版は代役キャラで動きます）
 
 本作はブルーアーカイブの **画風とバトル文法を調べて再構成した非公式の習作** で、公式とは無関係です。ロゴ・キャラ・アセットは使っていません。
 
@@ -75,7 +75,7 @@ headless 計測（1280×720）: **約36〜41 draw calls / 約13万三角形（�
 
 ## Milfy について（VN3ライセンス）
 - キャラクター: **ミルフィ（Milfy）©有坂みと**。画面に常に表示。
-- モデル・アニメーション・テクスチャは **このリポジトリに一切含めていない**。tailnet 内の `/private-assets/milfy/`（gitignore）から実行時に読むだけ。
+- モデル・アニメーション・テクスチャは **このリポジトリに一切含めていない**。非公開の `/private-assets/milfy/`（gitignore）から実行時に読むだけ。
 - アニメーション: Quaternius Universal Animation Library（CC0）由来の idle / walk。しゃがみ／構えは正規化ボーンへの手続ポーズ（`humanoid.js` の任意 `poseHook`）。
 
 ## フォント

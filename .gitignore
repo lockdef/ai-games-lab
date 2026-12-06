@@ -4,3 +4,15 @@
 .DS_Store
 node_modules/
 private-assets/
+# --- public-repo hygiene (modeled on lockdef/ai-game-team) ---
+__pycache__/
+*.pyc
+.env
+.env.*
+local.env
+*.local.env
+# licence-restricted avatar / purchased assets: never commit (also guarded by private-asset-guard.sh)
+*.vrm
+*.vrma
+*.fbx
+*.unitypackage

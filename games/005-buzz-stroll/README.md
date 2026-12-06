@@ -1,7 +1,7 @@
 # ミルフィのバズさんぽ（005-buzz-stroll）
 
 辺境の前哨基地（Talos-II / AIC-05）で、ちょっとSNS中毒のくま娘 **ミルフィ** を歩かせ、浮かぶ **◆いいね** を集めて **UPLINK** から配信し、バズを狙う三人称3D（2分30秒）。v2 で公園から工業ヤードへ建て替え、炎上くんは上から踏めるようにした。
-three.js r170、ビルドなし。遊ぶ: https://<TAILNET_HOST>/games/005-buzz-stroll/ （tailnet内のみ）
+three.js r170、ビルドなし。遊ぶ: https://lockdef.github.io/ai-games-lab/games/005-buzz-stroll/ （Milfy のモデルは非公開のため、公開版は代役キャラで動きます）
 
 ## 遊び方
 - パッドに浮かぶ **◆** に触れると「下書き」にたまる（低い◆=1、高い◆=3、金の◆=10。高い◆はジャンプ／二段ジャンプで）。
@@ -59,7 +59,7 @@ headless 計測（1280×720、v2）: **32 draw calls / 約18.4万三角形（影
 
 ## Milfy について（VN3ライセンス）
 - キャラクター: **ミルフィ（Milfy）©有坂みと**。画面右下に常に表示。
-- モデル・アニメーション・テクスチャは **このリポジトリに一切含めていない**。tailnet 内の `/private-assets/milfy/`（gitignore）から実行時に読むだけ。
+- モデル・アニメーション・テクスチャは **このリポジトリに一切含めていない**。非公開の `/private-assets/milfy/`（gitignore）から実行時に読むだけ。
 - アニメーション: Quaternius Universal Animation Library（CC0）由来の idle / walk。
 
 ## チェック
