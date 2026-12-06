@@ -390,7 +390,10 @@ async function boot() {
     dom.time.textContent = Math.ceil(s.timeLeft);
     dom.count.textContent = s.deliveries;
     const nextRank = s.deliveries < 6 ? ['町の配達便', 6] : s.deliveries < 10 ? ['名人', 10] : null;
-    dom.nextRank.textContent = nextRank ? nextRank[0] + 'まで あと' + (nextRank[1] - s.deliveries) : '名人！';
+    if (nextRank) {
+      dom.nextRank.textContent = '「' + nextRank[0] + '」まで あと';
+      const em = document.createElement('em'); em.textContent = nextRank[1] - s.deliveries; dom.nextRank.appendChild(em);
+    } else dom.nextRank.textContent = '名人！';
     const shownTurns = game.mode === 'winding' ? s.windTurns : s.keyTurns;
     dom.turns.textContent = shownTurns.toFixed(1);
     dom.windFill.style.width = Math.min(100, shownTurns / 8 * 100) + '%';
@@ -399,6 +402,7 @@ async function boot() {
     dom.requestNext.textContent = (upcoming[1].type === upcoming[0].type ? '次も ' : '次は ') + requestName(upcoming[1]);
     if (s.notice) {
       dom.eventCall.textContent = s.notice;
+      dom.eventCall.classList.toggle('bad', s.notice === '落っこちた…' || s.notice === '巻きすぎ！');
       if (['deliver', 'perfect'].includes(s.lastEvent) && s.lastGain) {
         const sm = document.createElement('small'); sm.textContent = '+' + s.lastGain + (s.streak > 1 ? '　' + s.streak + 'れんぞく' : ''); dom.eventCall.appendChild(sm);
       }

@@ -1,6 +1,6 @@
 {
-  "runId": "run-2026-12-06T09-21-58-602Z",
-  "created": "2026-12-06T09:23:52.149Z",
+  "runId": "run-2026-12-06T09-44-08-621Z",
+  "created": "2026-12-06T09:45:57.152Z",
   "captures": [
     {
       "mode": "desktop",
@@ -294,10 +294,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 166.10039995053134,
-          "stddev": 57.111396564152706,
-          "colored": 0.9724157836143982,
-          "bright": 0.362305694140931,
+          "mean": 166.1002899984979,
+          "stddev": 57.11219411394153,
+          "colored": 0.9724570156269328,
+          "bright": 0.36226446212839647,
           "maxLum": 246.66666666666666,
           "width": 1280,
           "height": 720
@@ -373,10 +373,10 @@
       },
       "image": "desktop-winding.jpg",
       "pixelMetrics": {
-        "mean": 166.10039995053134,
-        "stddev": 57.111396564152706,
-        "colored": 0.9724157836143982,
-        "bright": 0.362305694140931,
+        "mean": 166.1002899984979,
+        "stddev": 57.11219411394153,
+        "colored": 0.9724570156269328,
+        "bright": 0.36226446212839647,
         "maxLum": 246.66666666666666,
         "width": 1280,
         "height": 720
@@ -389,10 +389,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 173.65807666405786,
-          "stddev": 56.45803932513807,
-          "colored": 0.9638395250072156,
-          "bright": 0.42468972910567765,
+          "mean": 173.6666116906525,
+          "stddev": 56.45138128625448,
+          "colored": 0.9637982929946811,
+          "bright": 0.4248546571558158,
           "maxLum": 247.33333333333334,
           "width": 1280,
           "height": 720
@@ -468,10 +468,10 @@
       },
       "image": "desktop-deliver.jpg",
       "pixelMetrics": {
-        "mean": 173.65807666405786,
-        "stddev": 56.45803932513807,
-        "colored": 0.9638395250072156,
-        "bright": 0.42468972910567765,
+        "mean": 173.6666116906525,
+        "stddev": 56.45138128625448,
+        "colored": 0.9637982929946811,
+        "bright": 0.4248546571558158,
         "maxLum": 247.33333333333334,
         "width": 1280,
         "height": 720
@@ -484,10 +484,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 147.41352959771282,
-          "stddev": 68.44756906087429,
-          "colored": 0.9640456850698883,
-          "bright": 0.29262359295757223,
+          "mean": 147.39688560865406,
+          "stddev": 68.47851074301937,
+          "colored": 0.963715828969612,
+          "bright": 0.29270605698264135,
           "maxLum": 248.33333333333334,
           "width": 1280,
           "height": 720
@@ -541,8 +541,8 @@
           "inputWind": false,
           "keys": [],
           "availableSounds": 0,
-          "calls": 159,
-          "triangles": 62506,
+          "calls": 139,
+          "triangles": 62466,
           "quality": "high"
         },
         "extra": {
@@ -563,10 +563,10 @@
       },
       "image": "desktop-fall.jpg",
       "pixelMetrics": {
-        "mean": 147.41352959771282,
-        "stddev": 68.44756906087429,
-        "colored": 0.9640456850698883,
-        "bright": 0.29262359295757223,
+        "mean": 147.39688560865406,
+        "stddev": 68.47851074301937,
+        "colored": 0.963715828969612,
+        "bright": 0.29270605698264135,
         "maxLum": 248.33333333333334,
         "width": 1280,
         "height": 720
@@ -1149,10 +1149,10 @@
         "pixelOk": true,
         "layoutOk": true,
         "pixels": {
-          "mean": 136.26157187993127,
-          "stddev": 74.71230020450375,
-          "colored": 0.9453001579778831,
-          "bright": 0.2713270142180095,
+          "mean": 136.33763823064203,
+          "stddev": 74.69627268100898,
+          "colored": 0.9447077409162717,
+          "bright": 0.2716034755134281,
           "maxLum": 246.66666666666666,
           "width": 390,
           "height": 844
@@ -1228,10 +1228,10 @@
       },
       "image": "mobile-fall.jpg",
       "pixelMetrics": {
-        "mean": 136.26157187993127,
-        "stddev": 74.71230020450375,
-        "colored": 0.9453001579778831,
-        "bright": 0.2713270142180095,
+        "mean": 136.33763823064203,
+        "stddev": 74.69627268100898,
+        "colored": 0.9447077409162717,
+        "bright": 0.2716034755134281,
         "maxLum": 246.66666666666666,
         "width": 390,
         "height": 844
@@ -1716,13 +1716,13 @@
         "phase": "play",
         "mode": "winding",
         "over": false,
-        "timeLeft": 119.68,
+        "timeLeft": 119.7,
         "x": -7.15,
         "z": 3.75,
         "heading": 0.18,
         "speed": 0,
-        "windTurns": 1.07,
-        "keyTurns": 1.07,
+        "windTurns": 1,
+        "keyTurns": 1,
         "tier": "ちょい",
         "deliveries": 0,
         "perfects": 0,
@@ -1741,11 +1741,11 @@
         "notice": "",
         "lastEvent": "",
         "hen": {
-          "x": 2.06,
+          "x": 2.05,
           "z": 1.28
         },
         "top": {
-          "x": 3.36,
+          "x": 3.35,
           "z": 1.55
         },
         "muted": false,
@@ -1762,13 +1762,13 @@
         "phase": "play",
         "mode": "winding",
         "over": false,
-        "timeLeft": 119.68,
+        "timeLeft": 119.7,
         "x": -7.15,
         "z": 3.75,
         "heading": 0.18,
         "speed": 0,
-        "windTurns": 1.07,
-        "keyTurns": 1.07,
+        "windTurns": 1,
+        "keyTurns": 1,
         "tier": "ちょい",
         "deliveries": 0,
         "perfects": 0,
@@ -1787,11 +1787,11 @@
         "notice": "",
         "lastEvent": "",
         "hen": {
-          "x": 2.06,
+          "x": 2.05,
           "z": 1.28
         },
         "top": {
-          "x": 3.36,
+          "x": 3.35,
           "z": 1.55
         },
         "muted": false,
@@ -1806,13 +1806,13 @@
         "phase": "play",
         "mode": "running",
         "over": false,
-        "timeLeft": 119.58,
-        "x": -6.974,
-        "z": 3.765,
-        "heading": 0.424,
-        "speed": 1.038,
+        "timeLeft": 119.6,
+        "x": -6.975,
+        "z": 3.762,
+        "heading": 0.434,
+        "speed": 0.99,
         "windTurns": 0,
-        "keyTurns": 0.97,
+        "keyTurns": 0.9,
         "tier": "0",
         "deliveries": 0,
         "perfects": 0,
@@ -1831,12 +1831,12 @@
         "notice": "",
         "lastEvent": "bump",
         "hen": {
-          "x": 2.11,
+          "x": 2.1,
           "z": 1.29
         },
         "top": {
-          "x": 3.44,
-          "z": 1.52
+          "x": 3.43,
+          "z": 1.53
         },
         "muted": false,
         "inputWind": false,
