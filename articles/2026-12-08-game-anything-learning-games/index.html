@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.6｜学びたいことを「遊べるゲーム」に：Game-Anything</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-08/">レポート 12/08</a>
+      <a href="../../articles/2026-12-08-game-anything-learning-games/">技術記事 vol.6</a>
+      <a href="../../reports/2026-12-07/">レポート 12/07</a>
+      <a href="../../articles/2026-12-07-forma-agent-3d-modeling/">技術記事 vol.5</a>
+      <a href="../../reports/2026-12-06/">レポート 12/06</a>
+      <a href="../../articles/2026-12-06-blender-agent-skills/">技術記事 vol.4</a>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 vol.6 · 2026-12-08（日本時間）</p>
+    <h1>技術記事 vol.6｜学びたいことを「遊べるゲーム」に：Game-Anything</h1>
+    <p class="lede">「勉強したいテーマ」を1文で言うだけで、AIエージェントが“ルールで学べる”ブラウザゲームを作る。香港大学 HKUDS の Game-Anything を、しくみ・入れ方・実際に動かした結果・ga verify の中身まで、図と表で。</p>
+<nav><ul class="toc"><li><a href="#s0">30秒まとめ</a></li><li><a href="#s1">① しくみ：学ぶ → 作る → 遊ぶ → ふり返る → 直す</a></li><li><a href="#s2">② 中身は5つの層</a></li><li><a href="#s3">③ 入れ方（README の手順そのまま）</a></li><li><a href="#s4">④ 実際に動かしてみた</a></li><li><a href="#s5">⑤ ga verify の6項目</a></li><li><a href="#s6">⑥ エージェントの練習場にもなる</a></li><li><a href="#s7">⑦ 似た道具とのちがい</a></li><li><a href="#s8">⑧ Unity / VRChat 目線</a></li><li><a href="#s9">⑨ 今日試せること</a></li><li><a href="#s10">参考リンク</a></li></ul></nav>
+<section id="s0"><h2>30秒まとめ</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/HKUDS/Game-Anything/main/games/sorter/store/play.gif" alt="Big-O Warehouse（ソートの計算量を学ぶゲーム）。Game-Anything の README より" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/10;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Big-O Warehouse（ソートの計算量を学ぶゲーム）。Game-Anything の README より</figcaption>
+</figure>
+<div class="metrics">
+<div class="metric"><div class="value">MIT</div><div class="label">ライセンス</div><div class="detail">HKUDS（香港大学）</div></div>
+<div class="metric"><div class="value">16本</div><div class="label">公開時のゲーム</div><div class="detail">10分野</div></div>
+<div class="metric"><div class="value">36個</div><div class="label">入るスキル</div><div class="detail">手元で確認</div></div>
+<div class="metric"><div class="value">6項目</div><div class="label">ga verify</div><div class="detail">動く・わかる・公平…</div></div>
+</div>
+<p>Game-Anything は「学びたいこと」を1文で言うと、エージェントがブラウザゲームにしてくれる仕組み。</p>
+<p>ポイントは、知識を「クイズ」ではなく「ゲームのルール」に埋め込むこと。勝つには知識を使うしかない。</p>
+<p>中身は、スキル集＋ga コマンド＋テンプレ。Claude Code・Codex・Cursor などで動きます。</p>
+<div class="callout"><p class="lead">ゲームづくりの型として</p><p>この記事の流れ（テンプレ → 2分遊ぶ → 直す → verify）は、そのまま1本のブラウザゲームづくりに使えます。</p></div>
+</section>
+<section id="s1"><h2>① しくみ：学ぶ → 作る → 遊ぶ → ふり返る → 直す</h2>
+<div class="pipeline">
+<div class="step"><strong>1文の学習目標</strong><span>例：ソートの計算量</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>ga-start スキル</strong><span>1回だけ質問</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>テンプレ</strong><span>ga init</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>2分遊ぶ</strong><span>ga checkpoint greybox</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>ga verify</strong><span>6項目を自動チェック</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>公開</strong><span>ga pack / ga publish</span></div>
+</div>
+<p class="back-note">verify で落ちたら証拠（qa/verification.json）を見てエージェントに直させる</p>
+<figure>
+  <img src="https://raw.githubusercontent.com/HKUDS/Game-Anything/main/assets/readme/workflow.webp" alt="公式の9ステップ図（README より）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:774/400;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>公式の9ステップ図（README より）</figcaption>
+</figure>
+</section>
+<section id="s2"><h2>② 中身は5つの層</h2>
+<div class="table-wrap"><table><thead><tr><th>層</th><th>役割</th></tr></thead><tbody><tr><td>Skills</td><td>制作ハンドブック。設計・アート・音・UI・プレイテスト・公開など。入口は ga-start</td></tr><tr><td>ga CLI</td><td>作る・確かめる・まとめる・エージェント環境を動かす</td></tr><tr><td>Kits</td><td>見た目（スタイル）とジャンルテンプレ、エンジンテンプレ</td></tr><tr><td>Agent API</td><td>JS / Python クライアント。random・greedy・Q学習・PPO の基準つき</td></tr><tr><td>GameHub</td><td>遊ぶ・共有する・PRで投稿する</td></tr></tbody></table></div>
+<p>つまり「上手なゲームスタジオの手順書」を、エージェントに丸ごと渡すイメージです。</p>
+</section>
+<section id="s3"><h2>③ 入れ方（README の手順そのまま）</h2>
+<ol class="steps-list"><li>Node.js 20.10 以上を用意</li><li>リポジトリを clone して npm install</li><li>install.sh で作業フォルダにスキルと ga を入れる</li><li>作業フォルダをエージェントで開き「Use ga-start to make a game about …」と言う</li></ol>
+<pre><code>git clone https://github.com/HKUDS/Game-Anything.git game-anything
+cd game-anything
+npm install
+node harness/cli/ga.mjs --help</code></pre>
+<p class="meta">出典: <a href="https://github.com/HKUDS/Game-Anything#quick-start" rel="noopener">https://github.com/HKUDS/Game-Anything#quick-start</a></p>
+<pre><code>workspace=$(mktemp -d)
+bash scripts/install.sh &quot;$workspace&quot;
+cd &quot;$workspace&quot;</code></pre>
+<p class="meta">出典: <a href="https://github.com/HKUDS/Game-Anything#install-into-your-coding-workspace" rel="noopener">https://github.com/HKUDS/Game-Anything#install-into-your-coding-workspace</a></p>
+<div class="callout warn"><p class="lead">古い解説記事に注意</p><p>12/07 の更新で install.sh の --claude などのフラグは不要に。1回で全エージェント分のスキルが入ります（README の News より）。</p></div>
+<div class="table-wrap"><table><thead><tr><th>ツール</th><th>自動レビュー</th><th>モデル審査</th></tr></thead><tbody><tr><td>Codex</td><td>✓</td><td>✓</td></tr><tr><td>Claude Code</td><td>✓</td><td>✓</td></tr><tr><td>WorkBuddy</td><td>✓</td><td>—</td></tr><tr><td>Gemini CLI</td><td>—</td><td>—</td></tr><tr><td>Cursor</td><td>—</td><td>—</td></tr><tr><td>OpenCode</td><td>—</td><td>—</td></tr><tr><td>GitHub Copilot</td><td>—</td><td>—</td></tr><tr><td>nanobot</td><td>—</td><td>—</td></tr></tbody></table></div>
+<p>どれでもゲームは作れます。✓ のツールでは独立したレビュー役が自動で動きます（README より）。</p>
+</section>
+<section id="s4"><h2>④ 実際に動かしてみた</h2>
+<p>Linux で上の手順をそのまま実行。npm install は約4秒、install.sh で AGENTS.md・CLAUDE.md・GEMINI.md とスキル36個が入りました。</p>
+<p>続けて README の「最初のビルド」でパン屋のテンプレを作り、ga serve で開きました。</p>
+<pre><code>npx --no-install ga init first-game \
+  --id first-game --title &quot;First Game&quot; \
+  --template room-management
+npx --no-install ga serve first-game</code></pre>
+<p class="meta">出典: <a href="https://github.com/HKUDS/Game-Anything#play-your-first-build" rel="noopener">https://github.com/HKUDS/Game-Anything#play-your-first-build</a></p>
+<figure>
+  <img src="own_first_game_ready.jpg" alt="ga init 直後の開始画面（手元で撮影）。12/08 の更新で、目標とルールを示す開始画面が付いた" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/10;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>ga init 直後の開始画面（手元で撮影）。12/08 の更新で、目標とルールを示す開始画面が付いた</figcaption>
+</figure>
+<figure>
+  <img src="own_first_game_play.jpg" alt="Start を押すと3つの作業台でパン屋を回す。上に目標・残り時間" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/10;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Start を押すと3つの作業台でパン屋を回す。上に目標・残り時間</figcaption>
+</figure>
+<h3>テンプレのまま ga verify した結果（手元）</h3>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>結果</th></tr></thead><tbody><tr><td>開いて遊べる</td><td>未通過（起動・描画・入力・リスタートは PASS。中国語表示で文字が重なり i18n が FAIL）</td></tr><tr><td>初見でわかる</td><td>未通過（読みやすさ・文言の不足。初見レビューは人やモデル待ち）</td></tr><tr><td>スタイルどおりきれい</td><td>保留（素材・アニメは PASS）</td></tr><tr><td>楽しくて公平</td><td>保留</td></tr><tr><td>分野のルールで決まる</td><td>未通過（ルールの出典と検証ケースが未記入）</td></tr><tr><td>再現できて学習できる</td><td>未通過（基準ポリシーの勝率カーブが作れず）</td></tr></tbody></table></div>
+<p>細かい判定は PASS 17・FAIL 6・未実行 5。テンプレのままなので落ちて当然で、FAIL ごとに「直し方」と再実行コマンドが出るのが便利。これをエージェントに渡して直させるのが本来の使い方です。</p>
+</section>
+<section id="s5"><h2>⑤ ga verify の6項目</h2>
+<div class="table-wrap"><table><thead><tr><th>チェック</th><th>見ているもの</th></tr></thead><tbody><tr><td>開いて遊べる</td><td>起動・描画・入力・リスタート・基本ループ・言語・手触り（feel）</td></tr><tr><td>初見でわかる</td><td>チュートリアル・読みやすさ・文字を隠しても伝わるか（notext）</td></tr><tr><td>スタイルどおりきれい</td><td>素材・アニメ・画面の使い方（world）・反応（life）</td></tr><tr><td>楽しくて公平</td><td>結果のばらつき・難易度・必勝法がないか（dominance）</td></tr><tr><td>分野のルールで決まる</td><td>ルールの出典、ルールを消すと結果が変わるか（groundTruth）</td></tr><tr><td>再現できて学習できる</td><td>同じシードで同じ結果、環境API、基準より上達するか（mastery）</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">ここが本命</p><p>「ルールを1つ消したら結果が変わるか」まで調べるので、“なんとなく教育っぽい”ゲームを弾けます。</p></div>
+</section>
+<section id="s6"><h2>⑥ エージェントの練習場にもなる</h2>
+<p>同じゲームが、そのまま強化学習の環境になります。人はブラウザで、エージェントは API で同じルールを遊ぶ。</p>
+<pre><code>python3 -m venv .venv
+.venv/bin/python -m pip install ./node_modules/game-anything/harness/agent-api/python</code></pre>
+<p class="meta">出典: <a href="https://github.com/HKUDS/Game-Anything#agent-training" rel="noopener">https://github.com/HKUDS/Game-Anything#agent-training</a></p>
+<pre><code>from ga_env import GymEnv
+with GymEnv(command=[&quot;npx&quot;, &quot;--no-install&quot;, &quot;ga&quot;, &quot;env&quot;, &quot;first-game&quot;]) as env:
+    obs, info = env.reset(seed=100001, options={&quot;split&quot;: &quot;train&quot;})
+    action = env.action_space.sample(mask=info[&quot;action_mask&quot;])
+    obs, reward, terminated, truncated, info = env.step(action)</code></pre>
+<p class="meta">出典: <a href="https://github.com/HKUDS/Game-Anything#agent-training" rel="noopener">https://github.com/HKUDS/Game-Anything#agent-training</a></p>
+</section>
+<section id="s7"><h2>⑦ 似た道具とのちがい</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>Game-Anything</th><th>OpenGame</th><th>OhMyGame</th><th>Godot MCP</th></tr></thead><tbody><tr><td>ねらい</td><td>学びをゲームに</td><td>小ゲームを作って公開</td><td>説明文から遊べるビルド</td><td>Godot をエージェントが操作</td></tr><tr><td>形</td><td>スキル＋CLI＋テンプレ</td><td>スキル＋MCP（12ツール）＋テンプレ25本</td><td>デスクトップアプリ</td><td>MCP サーバー</td></tr><tr><td>検証</td><td>ga verify（6項目）</td><td>validate / simulate / playtest</td><td>プレビュー＋プレイテスト</td><td>実行してデバッグ出力を読む</td></tr><tr><td>ライセンス</td><td>MIT</td><td>Apache-2.0</td><td>Apache-2.0</td><td>OSS</td></tr><tr><td>向いている人</td><td>教材・勉強会・ブラウザゲーム</td><td>広告用・小ゲームの量産</td><td>素材とコードを1か所で</td><td>Godot で2D/3D</td></tr></tbody></table></div>
+<p>OpenGame の数字は公式 README（中国語版）、OhMyGame は X の紹介投稿より。</p>
+</section>
+<section id="s8"><h2>⑧ Unity / VRChat 目線</h2>
+<p>スキルに ga-engine-unity があり、Unity 6 LTS から WebGL 版を書き出すルートが用意されています。</p>
+<p>ただし Unity Hub でのサインインとライセンス有効化は人がやる前提（スキルの説明より）。</p>
+<p>シェーダーやアバターの「仕組み」を教える小さな教材ゲーム（例：法線とライティング）を作るのにも合いそうです。</p>
+<div class="callout warn"><p class="lead">注意</p><p>テンプレのままだと verify は通りません。言語テーブルの翻訳、ルールとアートの差し替えが前提です（ga init の案内より）。</p></div>
+</section>
+<section id="s9"><h2>⑨ 今日試せること</h2>
+<ul class="checklist"><li>☐ Node.js 20.10 以上か確認（node -v）</li><li>☐ clone → npm install → ga --help まで（約1分）</li><li>☐ install.sh で作業フォルダを作り、ga init でパン屋テンプレを開く</li><li>☐ エージェントに「Use ga-start to make a game about 色の三原色」と頼む</li><li>☐ ga verify を回し、qa/verification.json の FAIL をエージェントに直させる</li><li>☐ GameHub で公式の16本を1本遊んでみる</li></ul>
+</section>
+<section id="s10"><h2>参考リンク</h2>
+<div class="links">
+<a href="https://github.com/HKUDS/Game-Anything" rel="noopener"><strong>HKUDS/Game-Anything</strong><div class="site">GitHub · MIT</div></a>
+<a href="https://github.com/HKUDS/Game-Anything/blob/main/README_zh.md" rel="noopener"><strong>README（中文）</strong><div class="site">GitHub</div></a>
+<a href="https://agx.cool/#/gamehub" rel="noopener"><strong>GameHub</strong><div class="site">agx.cool</div></a>
+<a href="https://sorter.gameanything.cc/game/index.html?lang=en" rel="noopener"><strong>Big-O Warehouse（遊べる）</strong><div class="site">gameanything.cc</div></a>
+<a href="https://www.youtube.com/watch?v=3lFk0osyjgM" rel="noopener"><strong>Game-Anything: Claude Code Turns Anything You Learn Into a Game</strong><div class="site">YouTube · TechUnboxed</div></a>
+<a href="https://www.youtube.com/watch?v=tT5rG2_ozpA" rel="noopener"><strong>Game-Anything入門（日本語）</strong><div class="site">YouTube · さつきのOSS研究室</div></a>
+<a href="https://x.com/devtoolboxnews/status/2129709401032282448" rel="noopener"><strong>HKUDS open-sourced Game-Anything</strong><div class="site">X · @devtoolboxnews</div></a>
+<a href="https://x.com/Chinazhidx/status/2129795537071218742" rel="noopener"><strong>Game-Anything の紹介</strong><div class="site">X · @Chinazhidx</div></a>
+<a href="https://github.com/nexu-io/opengame" rel="noopener"><strong>nexu-io/opengame（比較用）</strong><div class="site">GitHub</div></a>
+</div>
+<h3>関連の動画・投稿</h3><div class="grid cols-2">
+<figure>
+  <img src="https://i.ytimg.com/vi/3lFk0osyjgM/maxresdefault.jpg" alt="TechUnboxed の解説動画" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>TechUnboxed の解説動画</figcaption>
+</figure>
+<figure>
+  <img src="https://i.ytimg.com/vi/tT5rG2_ozpA/maxresdefault.jpg" alt="さつきのOSS研究室（日本語）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>さつきのOSS研究室（日本語）</figcaption>
+</figure>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2129709363132559360/img/hIgTQV1-P3Fi9PLu.jpg" alt="@devtoolboxnews（12/07 07:47）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>@devtoolboxnews（12/07 07:47）</figcaption>
+</figure>
+<figure>
+  <img src="https://pbs.twimg.com/media/HY6GifIbwAAih-E.jpg:large" alt="@Chinazhidx（12/07 13:30）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>@Chinazhidx（12/07 13:30）</figcaption>
+</figure>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-08（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>
