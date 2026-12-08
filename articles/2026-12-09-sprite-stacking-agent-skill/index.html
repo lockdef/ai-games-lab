@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.7｜4枚のドット絵を「回せる3D」に：sprite-stacking スキル</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-09/">レポート 12/09</a>
+      <a href="../../articles/2026-12-09-sprite-stacking-agent-skill/">技術記事 vol.7</a>
+      <a href="../../reports/2026-12-08/">レポート 12/08</a>
+      <a href="../../articles/2026-12-08-game-anything-learning-games/">技術記事 vol.6</a>
+      <a href="../../reports/2026-12-07/">レポート 12/07</a>
+      <a href="../../articles/2026-12-07-forma-agent-3d-modeling/">技術記事 vol.5</a>
+      <a href="../../reports/2026-12-06/">レポート 12/06</a>
+      <a href="../../articles/2026-12-06-blender-agent-skills/">技術記事 vol.4</a>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 vol.7 · 2026-12-09（日本時間）</p>
+    <h1>技術記事 vol.7｜4枚のドット絵を「回せる3D」に：sprite-stacking スキル</h1>
+    <p class="lede">上・横・前・後ろの4枚のドット絵から、ぐるっと回せる“なんちゃって3D”スプライトを作るエージェントスキル。しくみ、入れ方、実際に動かした結果、ゲームへの組み込み方。</p>
+<nav><ul class="toc"><li><a href="#s0">3行でいうと</a></li><li><a href="#s1">しくみ：4枚→削る→薄切り→重ねて描く</a></li><li><a href="#s2">入れ方</a></li><li><a href="#s3">実際に動かしてみた</a></li><li><a href="#s4">スライサーのオプション</a></li><li><a href="#s5">ゲームに組み込む</a></li><li><a href="#s6">つまずきやすい所</a></li><li><a href="#s7">Unity・VRChat の視点</a></li><li><a href="#s8">今日試せること</a></li><li><a href="#s9">出典</a></li></ul></nav>
+<section id="s0"><h2>3行でいうと</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/danielwh2/sprite-stacking/main/media/showcase.gif" alt="sprite-stacking で作った6つの立体ドット絵が回転している様子" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1/1;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>リポジトリの作例（README の showcase.gif）</figcaption>
+</figure>
+<ul><li>4枚の正投影ドット絵から、どの角度でも“くっきりドット”のまま回るスプライトを作る。</li><li>Claude Code・Codex・Cursor・OpenCode・Gemini CLI・Pi で使える Agent Skill（MIT）。</li><li>画像生成AIがなくても、エージェントが Python で4枚を描くところから始められる。</li></ul>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>リポジトリ</td><td><a href="https://github.com/danielwh2/sprite-stacking" rel="noopener">https://github.com/danielwh2/sprite-stacking</a></td></tr><tr><td>作者</td><td>Daniel White</td></tr><tr><td>ライセンス</td><td>MIT</td></tr><tr><td>スター</td><td>1,985（12/9 朝の取得時点）</td></tr><tr><td>必要なもの</td><td>Python 3 ＋ Pillow ＋ NumPy</td></tr></tbody></table></div>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2129921993919303680/img/RBzf_KJY4I81Bepx.jpg" alt="sprite-stacking を紹介する X 投稿の動画サムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>きっかけ：@JasperDai999 の紹介投稿（♥504）</figcaption>
+</figure>
+</section><section id="s1"><h2>しくみ：4枚→削る→薄切り→重ねて描く</h2>
+<div class="pipeline">
+<div class="step"><strong>4枚の絵</strong><span>上・横・前・後ろ</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>削る</strong><span>4枚すべてに映る所だけ残す</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>薄切り</strong><span>床から屋根へ横1列のPNG</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>重ねて描く</strong><span>回転・縦つぶし・1pxずつ持ち上げ</span></div>
+</div>
+<figure>
+  <img src="https://raw.githubusercontent.com/danielwh2/sprite-stacking/main/media/pipeline.png" alt="4面図から薄切りの帯、回転表示までの流れ図" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1600/1072;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>README の流れ図（media/pipeline.png）</figcaption>
+</figure>
+<p>「削る」は、4方向のシルエットが全部かぶる場所だけボクセルを残す方式（ビジュアルハル）。</p><p>描くときは、薄切りを下から順に同じ角度で回し、縦につぶして、1枚ごとに1px上にずらすだけ。</p>
+</section><section id="s2"><h2>入れ方</h2>
+<ol class="steps-list"><li>依存を入れる：Python 3 に Pillow と NumPy。</li><li>スキルを入れる：skills CLI（Node 22.20 以降）で1行。今のプロジェクトに入る。</li><li>エージェントに頼む：「回せるドット絵の車を作って」など、ふつうの言葉で。</li></ol>
+<pre><code>pip install pillow numpy
+npx skills add danielwh2/sprite-stacking</code></pre>
+<p>全プロジェクトに入れるなら <code>-g</code>、エージェントを選ぶなら <code>-a claude-code</code>（または <code>codex</code>、<code>cursor</code> など）。</p>
+<div class="table-wrap"><table><thead><tr><th>エージェント</th><th>手で入れるときのフォルダ</th></tr></thead><tbody><tr><td>Claude Code</td><td>~/.claude/skills/</td></tr><tr><td>Codex・Cursor・OpenCode・Gemini CLI・Pi</td><td>~/.agents/skills/</td></tr></tbody></table></div>
+<p>手で入れる場合は、リポジトリの <code>skills/sprite-stacking</code> をそのフォルダにコピーする。</p>
+<pre><code>Make a rotatable pixel art car.
+Sprite stack this 4-view sheet and give me a turntable.
+Add a fake 3D pixel art tree to my Godot game.</code></pre>
+<p>上は README にある頼み方の例。</p>
+</section><section id="s3"><h2>実際に動かしてみた</h2>
+<p>画像生成なしのルート（エージェントが Python で描く）を、そのまま手でたどった。</p>
+<figure>
+  <img src="own-views.png" alt="Python で描いた赤い車の4面図（上・横・前・後ろ）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:832/304;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>① PIL で描いた4面図（上・横・前・後ろ、8倍拡大）</figcaption>
+</figure>
+<pre><code>python3 skills/sprite-stacking/scripts/views_to_slices.py views.png slices.png \
+  --slices 13 --preview check.png --html viewer.html
+# =&gt; 13 slices of 17 x 28 px -&gt; slices.png</code></pre>
+<figure>
+  <img src="own-check.png" alt="スライサーが出したチェックシート。8方向の回転結果と分解図" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:732/660;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>② 自動で出るチェックシート：45°ごとの見え方と分解図</figcaption>
+</figure>
+<figure>
+  <img src="own-viewer.png" alt="書き出された viewer.html のターンテーブル表示" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1280/800;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>③ 書き出された viewer.html（Turntable・Scene・Play などのモード）</figcaption>
+</figure>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>結果</th></tr></thead><tbody><tr><td>入力</td><td>4面図 PNG 1枚</td></tr><tr><td>出力</td><td>薄切り13枚の帯（17×28px）</td></tr><tr><td>テスト</td><td>python3 tests/check.py → ok</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">気づいたこと</p><p>--slices は横の絵の高さ（輪郭込み）に合わせると、元のドットにぴったり乗る。</p></div>
+</section><section id="s4"><h2>スライサーのオプション</h2>
+<div class="table-wrap"><table><thead><tr><th>オプション</th><th>何をする</th></tr></thead><tbody><tr><td>--slices N</td><td>層の数。15〜20でゴツめ、32〜48で細かく</td></tr><tr><td>--order reading</td><td>上・横・前・後ろの順を強制</td></tr><tr><td>--round</td><td>塔・気球・鉢などを丸く削る</td></tr><tr><td>--side-nose right</td><td>横の絵が右向きのとき</td></tr><tr><td>--colours N</td><td>共通パレットの色数（0で全色）</td></tr><tr><td>--normals path.png</td><td>法線マップの帯も書き出す</td></tr><tr><td>--emissive path.png</td><td>光る部分（ライト・窓・ネオン）のマスク</td></tr></tbody></table></div>
+<p><code>--html</code> で出るビューアは、昼→夕→夜、雨・雪、WASD で走る Play モード、16方向スプライトシートの書き出しまで付いている。</p>
+</section><section id="s5"><h2>ゲームに組み込む</h2>
+<div class="table-wrap"><table><thead><tr><th>エンジン</th><th>やり方（engines.md より）</th></tr></thead><tbody><tr><td>Web（Canvas 2D）</td><td>薄切りを下から回して描くループ。imageSmoothingEnabled = false</td></tr><tr><td>Godot 4</td><td>Node2D の _draw() で描く。テクスチャは Nearest</td></tr><tr><td>Unity</td><td>薄切り1枚ごとに子 SpriteRenderer、描画順を昇順、Point フィルタ</td></tr><tr><td>Phaser・Pygame</td><td>同じループ：回転→縦つぶし→-round(z * spacing) 持ち上げ</td></tr></tbody></table></div>
+<pre><code>function drawStack(
+  ctx: CanvasRenderingContext2D,
+  sheet: HTMLImageElement | HTMLCanvasElement,
+  count: number,
+  x: number,
+  y: number,
+  turn: number,
+  squash = 0.75,
+  spacing = 1,
+) {
+  const w = sheet.width / count;
+  const h = sheet.height;
+  const ox = -(w - 1) * 0.5;
+  const oy = -(h - 1) * 0.5;
+  ctx.imageSmoothingEnabled = false;
+  for (let z = 0; z &lt; count; z++) {
+    ctx.save();
+    ctx.translate(Math.round(x), Math.round(y - z * spacing));
+    ctx.scale(1, squash);
+    ctx.rotate(turn);
+    ctx.drawImage(sheet, z * w, 0, w, h, ox, oy, w, h);
+    ctx.restore();
+  }
+}</code></pre>
+<p class="meta">出典: <a href="https://github.com/danielwh2/sprite-stacking/blob/main/skills/sprite-stacking/references/engines.md" rel="noopener">references/engines.md</a></p>
+<p>turn を進行方向から計算すれば、見下ろし型レースの車がそのまま回る。</p>
+</section><section id="s6"><h2>つまずきやすい所</h2>
+<div class="procon"><div class="pro"><h3>うまくいく</h3><ul><li>上の絵は前が下向き、横の絵は前が左向き</li><li>4枚とも同じ縮尺（長さ・幅・高さがピクセル単位で一致）</li><li>べた塗り＋1pxの暗い輪郭、3〜4段の色の陰影</li><li>丸い部品は上の絵をドットの円に、必要なら --round</li></ul></div><div class="con"><h3>崩れやすい</h3><ul><li>ぼかし・アンチエイリアスのある絵（回すとにじむ）</li><li>どの方向からも見えない空洞（荷台など）は埋まる</li><li>壁から飛び出す物は、その壁全体に“棚”ができる</li><li>中心がずれていると、軸がぶれて回る</li></ul></div></div>
+</section><section id="s7"><h2>Unity・VRChat の視点</h2>
+<p>Unity なら、薄切りを子 SpriteRenderer に並べるだけで動く（Point フィルタ、整数ピクセルに吸着）。</p><p>ドット絵の小物を「回して見せる」用途に向く。たとえば素材のサムネイル用ターンテーブルや、ワールドの看板・小物。（使い方のアイデアで、リポジトリが VRChat 対応をうたっているわけではない）</p>
+<div class="callout"><p class="lead">ゲーム化のネタ</p><p>見下ろしドライブ、回る宝箱、風で揺れる木。ビューア自体に Drive・Wind・Shatter のモードがあるので、そこから遊びを考えるのが早い。</p></div>
+</section><section id="s8"><h2>今日試せること</h2>
+<ul class="checklist"><li>☐ pip install pillow numpy と npx skills add danielwh2/sprite-stacking</li><li>☐ エージェントに「回せるドット絵の車を作って」と頼む</li><li>☐ 出てきた check.png で、8方向の見え方を目で確認</li><li>☐ viewer.html の Play モードで走らせてみる</li><li>☐ 自分のゲームに drawStack（Web）か Godot の _draw() を入れる</li></ul>
+</section><section id="s9"><h2>出典</h2>
+<div class="links">
+<a href="https://github.com/danielwh2/sprite-stacking" rel="noopener"><strong>danielwh2/sprite-stacking</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/danielwh2/sprite-stacking/blob/main/skills/sprite-stacking/references/engines.md" rel="noopener"><strong>engines.md（Web・Godot・Unity のレシピ）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/danielwh2/sprite-stacking/blob/main/skills/sprite-stacking/SKILL.md" rel="noopener"><strong>SKILL.md（手順と注意点）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/vercel-labs/skills" rel="noopener"><strong>skills CLI</strong><div class="site">GitHub</div></a>
+<a href="https://x.com/JasperDai999/status/2130089979565244608" rel="noopener"><strong>@JasperDai999 の紹介投稿</strong><div class="site">X · 2026-12-08</div></a>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-09（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>
