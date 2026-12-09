@@ -12,3 +12,4 @@
 | [ゼンマイの「ためて離す」](windup-charge-release.md) | 量を選ぶゲージ（タイミング針なし）、凸の力曲線と巻きすぎの罰、力は取り返せず舵は直せる、最後はチョイ巻き | 009 ブリキの配達便 | Hayao Design Codex, Game Design Lab (Polar series), Mixel Atlas |
 | [検証ハーネス（brief→証拠→判定→引き継ぎ）](evidence-qa-harness.md) | ヘッドレス実入力、状態フック、画素チェック、デスクトップ/モバイル、built/missing/broken/未確認、「まだ人は遊んでいません」 | 008 藍摺り夕釣り | 技術記事 vol.3, Claude Code Game Studios, threejs-game-skills, GameBench, playwright-cli |
 | [ルールに知識を埋め込む＋6つの検証](knowledge-in-rules-ga-checks.md) | 分野ルールを knowledge.json に→純粋な核→方針ボット（random/greedy/informed/思い込み）→ablation・dominance・mastery・notext | 010 砂丘物見 | HKUDS Game-Anything (MIT), Werner 1995, smallpond.ca, MDPI Remote Sensing 2023, 堀田 |
+| [1画面の街づくり（ストックとフロー＋セルの層＋季節風）](city-builder-stocks-flows-wind.md) | SimCity Classic を読んで自分の言葉で: 電力・交通・公害（季節風で風下へ）・地価・治安・需要の弁と税、誤解ボット5種で知識の効きを測る、タップでプレビュー→同じ所で建設、録画の見せ場編集とログからのミックス | 011 町から市へ | Micropolis（読むだけ）, Will Wright, Chaim Gingold, 地方自治法第8条, 気象庁, SFC版メッセージ, sakurai-skill |

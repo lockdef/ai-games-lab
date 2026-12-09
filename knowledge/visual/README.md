@@ -32,6 +32,7 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [blender-skills でプロップ自作＋asset-qa ゲート](blender-agent-skills-asset-gate.md) | エージェントがヘッドレス Blender でモデリング→UV→QA（z-fighting・裏返り・浮き）→web GLB。印刷画風は UV アトラスを先に決める | 009 ブリキの配達便 | EL4CTEO/blender-skills (AGENTS.md, asset-qa), 技術記事 vol.4 |
 | [三人称キャラ操作（three.js）](third-person-controller-threejs.md) | 汎用（カメラ追従・入力・ジャンプの手触り） | 005 バズさんぽ | awesome-gamedev-agent-skills, abratabia, Shane Brumback, orangeduck |
 | [Journey の砂シェーディング＋冬の鳥取砂丘パレット](journey-sand-tottori-palette.md) | 拡散コントラスト（N.y×0.3, saturate(4N·L)）、風向きに直角の風紋、リムと海面反射は max、きびしいキラ、写真の k-means から取った11色、野帳風 UI | 010 砂丘物見 | GDC 2013 John Edwards, Alan Zucconi Journey Sand 1-6, Wikimedia Commons 鳥取砂丘, Liu-Wu-Kimura 2023 |
+| [本城直季風ティルトシフトの町](honjo-tilt-shift-miniature-town.md) | 大判カメラの逆あおり: 深度で決めるピント帯（ピント面を地面と逆に傾ける）、高い視点と長めのレンズ、彩度×1.25、模型の材質（瓦の段・昼の暗い窓・接地影）、霧まで続く田んぼと丘と海 | 011 町から市へ | CINRA 本城直季, デジカメ Watch 2006, IMA ONLINE, sakurai-skill, librearts toy plug-in, 夢をみる島 tilt-shift, 国土交通省 用途地域 |
 
 ## 共通の禁止事項（AIスロップの典型）
 紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。
