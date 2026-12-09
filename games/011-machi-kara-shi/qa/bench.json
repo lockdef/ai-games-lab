@@ -1,0 +1,96 @@
+{
+ "generated": "2026-12-09T21:05:11.335Z",
+ "platform": "darwin",
+ "rows": [
+  {
+   "tier": "high",
+   "size": "1280x720@1",
+   "uncapped": false,
+   "frames": 240,
+   "avgMs": 16.67,
+   "p50": 16.7,
+   "p95": 18.1,
+   "calls": 47,
+   "tris": 212874
+  },
+  {
+   "tier": "high",
+   "size": "390x844@2",
+   "uncapped": false,
+   "frames": 240,
+   "avgMs": 16.66,
+   "p50": 16.7,
+   "p95": 18.4,
+   "calls": 47,
+   "tris": 212874
+  },
+  {
+   "tier": "low",
+   "size": "1280x720@1",
+   "uncapped": false,
+   "frames": 240,
+   "avgMs": 16.67,
+   "p50": 16.7,
+   "p95": 18.1,
+   "calls": 46,
+   "tris": 135698
+  },
+  {
+   "tier": "low",
+   "size": "390x844@2",
+   "uncapped": false,
+   "frames": 240,
+   "avgMs": 16.67,
+   "p50": 16.7,
+   "p95": 18.2,
+   "calls": 46,
+   "tris": 135698
+  },
+  {
+   "tier": "high",
+   "size": "1280x720@1",
+   "uncapped": true,
+   "frames": 240,
+   "avgMs": 2.04,
+   "p50": 1.8,
+   "p95": 2.8,
+   "calls": 47,
+   "tris": 212874
+  },
+  {
+   "tier": "high",
+   "size": "390x844@2",
+   "uncapped": true,
+   "frames": 240,
+   "avgMs": 2.23,
+   "p50": 1.9,
+   "p95": 3.4,
+   "calls": 47,
+   "tris": 212874
+  },
+  {
+   "tier": "low",
+   "size": "1280x720@1",
+   "uncapped": true,
+   "frames": 240,
+   "avgMs": 1.97,
+   "p50": 1.8,
+   "p95": 2.7,
+   "calls": 46,
+   "tris": 135698
+  },
+  {
+   "tier": "low",
+   "size": "390x844@2",
+   "uncapped": true,
+   "frames": 240,
+   "avgMs": 1.86,
+   "p50": 1.8,
+   "p95": 2.4,
+   "calls": 46,
+   "tris": 135698
+  }
+ ],
+ "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+ "uncappedDiffers": true
+}

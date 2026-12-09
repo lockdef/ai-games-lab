@@ -1,0 +1,466 @@
+{
+  "generated": "2026-12-09T21:06:14.605Z",
+  "method": "Game-Anything-inspired six checks, re-implemented locally",
+  "rows": [
+    {
+      "id": 4,
+      "name": "一つだけでは勝てない",
+      "status": "PASS",
+      "summary": "mono road/res/ind city 0.0%/0.0%/0.0%, idle 0.0%",
+      "details": {
+        "monoRows": [
+          {
+            "tool": "road",
+            "city": 0,
+            "pop": 0
+          },
+          {
+            "tool": "res",
+            "city": 0,
+            "pop": 0
+          },
+          {
+            "tool": "ind",
+            "city": 0,
+            "pop": 0
+          }
+        ],
+        "idleCity": 0
+      }
+    },
+    {
+      "id": 5,
+      "name": "都市ルールが効く",
+      "status": "PASS",
+      "summary": "mis upwindIndustry:0.55/0.54 mixedZones:0.86/0.50 powerLate:0.38/0.58 highTax:0.00/0.58 onlyHouses:0.03/0.58; wind gap 21721→11797 (45.7%)",
+      "details": {
+        "misRows": [
+          {
+            "name": "upwindIndustry",
+            "city": 0.041666666666666664,
+            "pop": 26312.916666666668,
+            "cityGap": 0.5416666666666667,
+            "popRatio": 0.5478005915979216,
+            "pass": true
+          },
+          {
+            "name": "mixedZones",
+            "city": 0.08333333333333333,
+            "pop": 41247.916666666664,
+            "cityGap": 0.5,
+            "popRatio": 0.8587278042348695,
+            "pass": true
+          },
+          {
+            "name": "powerLate",
+            "city": 0,
+            "pop": 18287.5,
+            "cityGap": 0.5833333333333334,
+            "popRatio": 0.38072188825565356,
+            "pass": true
+          },
+          {
+            "name": "highTax",
+            "city": 0,
+            "pop": 0,
+            "cityGap": 0.5833333333333334,
+            "popRatio": 0,
+            "pass": true
+          },
+          {
+            "name": "onlyHouses",
+            "city": 0,
+            "pop": 1390,
+            "cityGap": 0.5833333333333334,
+            "popRatio": 0.028937986311707915,
+            "pass": true
+          }
+        ],
+        "normalGap": 21720.833333333332,
+        "noWindGap": 11796.666666666664,
+        "windChange": 0.45689622098599664,
+        "knowledgeBad": []
+      }
+    },
+    {
+      "id": 6,
+      "name": "再現できて学習できる",
+      "status": "PASS",
+      "summary": "hash true, saveRestore true, legal=3381; held means 8 < 22052 < 46038, CI u-r [18139,25948] i-u [17103,30869]",
+      "details": {
+        "hashes": [
+          "af6ad721",
+          "af6ad721",
+          "af6ad721"
+        ],
+        "envNode": {
+          "obs": true,
+          "legal": 3381,
+          "step": true,
+          "hash": true,
+          "ok": true
+        },
+        "held": {
+          "random": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            100,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            100,
+            0,
+            0,
+            0
+          ],
+          "upwind": [
+            15490,
+            17110,
+            40040,
+            32670,
+            15650,
+            17660,
+            13920,
+            13300,
+            38580,
+            18480,
+            21520,
+            14310,
+            17020,
+            34430,
+            19410,
+            30440,
+            16910,
+            19570,
+            21360,
+            16800,
+            27090,
+            29260,
+            0,
+            38220
+          ],
+          "informed": [
+            38350,
+            28680,
+            50290,
+            36570,
+            24310,
+            48940,
+            62620,
+            50890,
+            35560,
+            48260,
+            29290,
+            65850,
+            42940,
+            49560,
+            59650,
+            56320,
+            39260,
+            51390,
+            63090,
+            47880,
+            32110,
+            44270,
+            61060,
+            37770
+          ]
+        },
+        "ciUR": [
+          18139.14363094046,
+          25947.523035726204
+        ],
+        "ciIU": [
+          17103.1513710304,
+          30869.3486289696
+        ]
+      }
+    },
+    {
+      "id": 1,
+      "name": "開いて遊べる",
+      "status": "PASS",
+      "summary": "errors=0, captures=22, Enter=true, tap=true, build mouse/touch=true/true, retry 53 ms",
+      "details": {
+        "errors": [],
+        "evidenceRun": "run-2026-12-09T21-04-44-398Z"
+      }
+    },
+    {
+      "id": 2,
+      "name": "文字なしでも分かる",
+      "status": "PASS",
+      "summary": "marks=15, actions overlay-cycle:0.159 paint-road:0.009 build-coal:0.009, resultDiff=0.400",
+      "details": {
+        "marks": [
+          {
+            "mark": "road",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "res",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "com",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "ind",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "coal",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "hydro",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "park",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "police",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "doze",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "map",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "tax-down",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "tax-up",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "pause",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "normal",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "fast",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          }
+        ],
+        "actions": [
+          {
+            "name": "overlay-cycle",
+            "share": 0.159,
+            "ok": true
+          },
+          {
+            "name": "paint-road",
+            "share": 0.009,
+            "ok": true
+          },
+          {
+            "name": "build-coal",
+            "share": 0.0091,
+            "ok": true
+          }
+        ],
+        "resultDiff": 0.3997,
+        "ok": true
+      }
+    },
+    {
+      "id": 3,
+      "name": "画風どおりきれい",
+      "status": "PASS",
+      "summary": "JPEG=22, palette min 95.8%, glow PASS",
+      "details": {
+        "paletteMin": 0.9576,
+        "glow": [
+          {
+            "file": "desktop-city-full.jpg",
+            "pass": true,
+            "neon": 0.0007,
+            "halo": 0
+          },
+          {
+            "file": "desktop-city.jpg",
+            "pass": true,
+            "neon": 0.0099,
+            "halo": 0
+          },
+          {
+            "file": "desktop-closeup.jpg",
+            "pass": true,
+            "neon": 0.0025,
+            "halo": 0
+          },
+          {
+            "file": "desktop-kessan.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "desktop-overlay-landvalue.jpg",
+            "pass": true,
+            "neon": 0.0007,
+            "halo": 0
+          },
+          {
+            "file": "desktop-overlay-pollution.jpg",
+            "pass": true,
+            "neon": 0.0007,
+            "halo": 0
+          },
+          {
+            "file": "desktop-play-early.jpg",
+            "pass": true,
+            "neon": 0.0002,
+            "halo": 0
+          },
+          {
+            "file": "desktop-play-mid.jpg",
+            "pass": true,
+            "neon": 0.0002,
+            "halo": 0
+          },
+          {
+            "file": "desktop-result-loss.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "desktop-result-win.jpg",
+            "pass": true,
+            "neon": 0.0016,
+            "halo": 0
+          },
+          {
+            "file": "desktop-title.jpg",
+            "pass": true,
+            "neon": 0.0006,
+            "halo": 0
+          },
+          {
+            "file": "mobile-city-full.jpg",
+            "pass": true,
+            "neon": 0.0008,
+            "halo": 0
+          },
+          {
+            "file": "mobile-city.jpg",
+            "pass": true,
+            "neon": 0.0083,
+            "halo": 0
+          },
+          {
+            "file": "mobile-closeup.jpg",
+            "pass": true,
+            "neon": 0.0013,
+            "halo": 0
+          },
+          {
+            "file": "mobile-kessan.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-overlay-landvalue.jpg",
+            "pass": true,
+            "neon": 0.0005,
+            "halo": 0
+          },
+          {
+            "file": "mobile-overlay-pollution.jpg",
+            "pass": true,
+            "neon": 0.0005,
+            "halo": 0
+          },
+          {
+            "file": "mobile-play-early.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0.095
+          },
+          {
+            "file": "mobile-play-mid.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "mobile-result-loss.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "mobile-result-win.jpg",
+            "pass": true,
+            "neon": 0.002,
+            "halo": 0
+          },
+          {
+            "file": "mobile-title.jpg",
+            "pass": true,
+            "neon": 0.0006,
+            "halo": 0
+          }
+        ]
+      }
+    }
+  ]
+}

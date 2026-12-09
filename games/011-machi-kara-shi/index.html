@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>町から市へ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1ecdf'/%3E%3Cpath d='M6 25V12l7-5 7 5v13h-5v-7h-4v7zM22 25V9l5 4v12z' fill='%2326231f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "../../shared/vendor/three.module.min.js",
+    "three/addons/": "../../shared/vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c" data-ga-world data-mark="town-board" aria-label="鷺ノ浦町の盤面"></canvas>
+<div id="popLayer" aria-hidden="true"></div>
+
+<section id="titleScreen" class="screen" data-ga-hud>
+  <div class="titleCard paper">
+    <p class="eyebrow">鷺ノ浦町 町長</p>
+    <h1>町から市へ</h1>
+    <p class="titleCopy">人口5万。12年の任期。</p>
+    <div class="titleButtons">
+      <button id="startBtn" class="inkButton big" data-mark="start" data-ga-action="start">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5v22l17-11z" fill="none" stroke="#26231f" stroke-width="3" stroke-linejoin="round"/></svg>
+        はじめる
+      </button>
+      <button id="howBtn" class="inkButton" data-mark="how" data-ga-action="how">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 5h16v22H8z M12 10h8 M12 15h8 M12 20h5" fill="none" stroke="#26231f" stroke-width="2.3"/></svg>
+        遊び方
+      </button>
+      <button id="soundBtn" class="inkButton" data-mark="sound" data-ga-action="sound">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12v8h6l8 7V5l-8 7z" fill="none" stroke="#26231f" stroke-width="2.4" stroke-linejoin="round"/><path id="soundWaves" d="M22 11c2 2 2 8 0 10 M25 8c4 4 4 12 0 16" fill="none" stroke="#26231f" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span id="soundLabel">音 あり</span>
+      </button>
+    </div>
+    <p class="credit">音 Powered by Stability AI</p>
+  </div>
+</section>
+
+<section id="howScreen" class="screen hidden" data-ga-hud>
+  <div class="howCard paper">
+    <h2>遊び方</h2>
+    <ol>
+      <li>道具を選び、タップで確認、同じ敷地をもう一度タップ。</li>
+      <li>道路と用途地域は引きずって連続指定。</li>
+      <li>住宅・商業・工業の需要を見て広げる。</li>
+      <li>発電所を先に。煙は風下へ流れる。</li>
+      <li>12年以内に人口5万。資金不足は財政破綻。</li>
+    </ol>
+    <button id="closeHow" class="inkButton" data-mark="close-how" data-ga-action="closeHow">
+      <svg viewBox="0 0 32 32"><path d="M8 8l16 16M24 8L8 24" stroke="#26231f" stroke-width="3" stroke-linecap="round"/></svg>
+      とじる
+    </button>
+  </div>
+</section>
+
+<header id="hud" class="paper hidden" data-ga-hud>
+  <div class="hudCell dateCell"><div id="dateText" class="dateText">1年4月</div><div id="speedLabel" class="speedLabel">一時停止</div></div>
+  <div class="hudCell fundsCell"><span class="lbl">資金</span><b id="fundsText" class="num">1億5,000万円</b></div>
+  <div class="hudCell popCell">
+    <div class="popLine"><span class="lbl">人口</span><b id="popText" class="num">0人</b><span id="goalText" class="goalText num">市まで あと50,000人</span></div>
+    <div class="goalBar"><div id="goalFill"></div></div>
+  </div>
+  <div class="hudCell rciCell">
+    <div class="rci" aria-label="需要">
+      <div><i id="rciR"></i><span>住</span></div>
+      <div><i id="rciC"></i><span>商</span></div>
+      <div><i id="rciI"></i><span>工</span></div>
+    </div>
+  </div>
+  <div class="hudCell apprCell"><span class="lbl">支持率</span><b id="approvalText" class="num">60%</b></div>
+  <div class="hudCell windCell">
+    <svg id="windArrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v26 M20 32l-7-7 M20 32l7-7" fill="none" stroke="#26231f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span id="windText">北西の風</span>
+  </div>
+</header>
+
+<div id="advisor" class="paper hidden" data-ga-hud><b>助役</b><span id="advisorText">まず道路から。県道につなげましょう</span></div>
+<div id="ticker" class="paper hidden" data-ga-hud><span id="tickerText">住宅地が足りません</span></div>
+<div id="previewPanel" class="paper hidden" data-ga-hud>
+  <b id="previewTool">道路</b><span id="previewCost" class="num">10万円</span><span id="previewEffect">つなぐ</span>
+</div>
+
+<section id="overlayLegend" class="paper hidden" data-ga-hud>
+  <b id="overlayName">公害</b>
+  <div id="legendSteps" class="legendSteps"></div>
+  <div class="legendLabels"><span>低</span><span>高</span></div>
+  <svg id="legendWind" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 7v23 M20 30l-7-7 M20 30l7-7" fill="none" stroke="#26231f" stroke-width="3" stroke-linecap="round"/></svg>
+</section>
+
+<nav id="toolBar" class="paper hidden" data-ga-hud>
+  <div class="toolGrid">
+    <button id="toolRoad" class="tool selected" data-mark="road" data-ga-action="road" data-tool="road" aria-label="道路 1">
+      <svg viewBox="0 0 40 32"><path d="M4 26h32M9 26L14 5M31 26L26 5M20 8v3M20 15v3M20 22v3" fill="none" stroke="#26231f" stroke-width="2.4" stroke-linecap="round"/></svg><span>道路</span>
+    </button>
+    <button id="toolRes" class="tool" data-mark="res" data-ga-action="res" data-tool="res" aria-label="住宅地 2">
+      <svg viewBox="0 0 40 32"><path d="M8 27V14l12-9 12 9v13h-8v-7h-8v7z" fill="#9cc16a" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round"/></svg><span>住宅地</span>
+    </button>
+    <button id="toolCom" class="tool" data-mark="com" data-ga-action="com" data-tool="com" aria-label="商業地 3">
+      <svg viewBox="0 0 40 32"><path d="M7 27V11h26v16zM7 16h26M13 27v-7h6v7M24 20h5v4h-5z" fill="#e39a9a" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span>商業地</span>
+    </button>
+    <button id="toolInd" class="tool" data-mark="ind" data-ga-action="ind" data-tool="ind" aria-label="工業地 4">
+      <svg viewBox="0 0 40 32"><path d="M5 27V14l8 5v-5l8 5v-5l8 5V5h5v22z" fill="#8fb4d6" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span>工業地</span>
+    </button>
+    <button id="toolCoal" class="tool" data-mark="coal" data-ga-action="coal" data-tool="coal" aria-label="火力発電所 5">
+      <svg viewBox="0 0 40 32"><path d="M6 27V15h14v12zM24 27V5h5v22M24 11h5M24 18h5M32 4c2 1 3 3 1 5" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span>火力</span>
+    </button>
+    <button id="toolHydro" class="tool" data-mark="hydro" data-ga-action="hydro" data-tool="hydro" aria-label="水力発電所 6">
+      <svg viewBox="0 0 40 32"><path d="M5 12h30v8H5zM10 12V7M20 12V7M30 12V7M7 25c3-2 5-2 8 0s5 2 8 0 5-2 8 0" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>水力</span>
+    </button>
+    <button id="toolPark" class="tool" data-mark="park" data-ga-action="park" data-tool="park" aria-label="公園 7">
+      <svg viewBox="0 0 40 32"><circle cx="15" cy="12" r="7" fill="#6f8f45" stroke="#26231f" stroke-width="2.2"/><path d="M15 19v8M25 27h9M26 27v-4h7v4M5 27h30" fill="none" stroke="#26231f" stroke-width="2.2" stroke-linecap="round"/></svg><span>公園</span>
+    </button>
+    <button id="toolPolice" class="tool" data-mark="police" data-ga-action="police" data-tool="police" aria-label="警察署 8">
+      <svg viewBox="0 0 40 32"><path d="M8 27V12h24v15zM16 27v-7h8v7M18 12V7h4v5" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round"/><rect x="18" y="4" width="4" height="3" fill="#b8402e"/></svg><span>警察署</span>
+    </button>
+    <button id="toolDoze" class="tool" data-mark="doze" data-ga-action="doze" data-tool="doze" aria-label="撤去 9">
+      <svg viewBox="0 0 40 32"><path d="M5 25h20v-8H9zM25 21h5l4 4M9 17l3-7h8l2 7M30 13l5 12" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span>撤去</span>
+    </button>
+    <button id="mapBtn" class="tool" data-mark="map" data-ga-action="map" aria-label="地図 O">
+      <svg viewBox="0 0 40 32"><path d="M6 8l9-3 10 3 9-3v20l-9 3-10-3-9 3zM15 5v20M25 8v20" fill="none" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span>地図</span>
+    </button>
+  </div>
+  <div class="controlGrid">
+    <button id="taxDown" class="miniBtn" data-mark="tax-down" data-ga-action="taxDown" aria-label="税率を下げる"><svg viewBox="0 0 32 32"><path d="M7 16h18" stroke="#26231f" stroke-width="3" stroke-linecap="round"/></svg><span>税率−</span></button>
+    <div id="taxText" class="taxText num">税率 7%</div>
+    <button id="taxUp" class="miniBtn" data-mark="tax-up" data-ga-action="taxUp" aria-label="税率を上げる"><svg viewBox="0 0 32 32"><path d="M7 16h18M16 7v18" stroke="#26231f" stroke-width="3" stroke-linecap="round"/></svg><span>税率＋</span></button>
+    <button id="pauseBtn" class="miniBtn speed selected" data-mark="pause" data-ga-action="pause"><svg viewBox="0 0 32 32"><path d="M11 7v18M21 7v18" stroke="#26231f" stroke-width="4" stroke-linecap="round"/></svg><span>一時停止</span></button>
+    <button id="normalBtn" class="miniBtn speed" data-mark="normal" data-ga-action="normal"><svg viewBox="0 0 32 32"><path d="M10 7v18l14-9z" fill="none" stroke="#26231f" stroke-width="2.7" stroke-linejoin="round"/></svg><span>普通</span></button>
+    <button id="fastBtn" class="miniBtn speed" data-mark="fast" data-ga-action="fast"><svg viewBox="0 0 32 32"><path d="M5 7l10 9-10 9zM16 7l10 9-10 9z" fill="none" stroke="#26231f" stroke-width="2.5" stroke-linejoin="round"/></svg><span>速い</span></button>
+  </div>
+</nav>
+
+<section id="kessanCard" class="paper kessanCard hidden" data-ga-hud>
+  <h2 id="kessanTitle">決算</h2>
+  <div class="kessanGrid">
+    <span>歳入</span><b id="kessanIncome" class="num">0万円</b>
+    <span>歳出</span><b id="kessanUpkeep" class="num">0万円</b>
+    <span>収支</span><b id="kessanNet" class="num">0万円</b>
+    <span>人口</span><b id="kessanPop" class="num">0人</b>
+  </div>
+  <h3>市民の声</h3>
+  <div id="voiceLines" class="voiceLines"></div>
+  <p id="kessanHint" class="closeHint">タップで閉じる</p>
+</section>
+
+<div id="cityStamp" class="hidden" data-ga-hud><div>市制施行</div></div>
+
+<section id="resultScreen" class="screen hidden" data-ga-hud>
+  <div class="resultCard paper">
+    <div id="rankStamp" class="stamp">優</div>
+    <h2 id="resultTitle">12年の記録</h2>
+    <div class="resultGrid">
+      <span>人口</span><b id="resultPop" class="num">0人</b>
+      <span>支持率</span><b id="resultApproval" class="num">0%</b>
+      <span>市になった年</span><b id="resultCityYear" class="num">—</b>
+      <span>資金</span><b id="resultFunds" class="num">0万円</b>
+    </div>
+    <div id="resultNote" class="resultNote">人口5万は市の第一条件</div>
+    <div class="titleButtons">
+      <button id="againBtn" class="inkButton big" data-mark="retry" data-ga-action="retry">
+        <svg viewBox="0 0 32 32"><path d="M24 8a10 10 0 1 0 1 9 M24 3v6h-6" fill="none" stroke="#26231f" stroke-width="2.5" stroke-linecap="round"/></svg>
+        もう一度<kbd class="keyHint num">R</kbd>
+      </button>
+      <button id="newTownBtn" class="inkButton" data-mark="new-town" data-ga-action="newTown">
+        <svg viewBox="0 0 32 32"><path d="M5 22c5-8 9-8 13-3 3 3 5 3 9 0M6 25h20" fill="none" stroke="#26231f" stroke-width="2.4" stroke-linecap="round"/></svg>
+        別の町
+      </button>
+    </div>
+  </div>
+</section>
+
+<div id="err" class="hidden"></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>

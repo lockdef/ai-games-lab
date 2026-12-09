@@ -1,0 +1,114 @@
+{
+  "generated": "2026-12-09T21:04:44.352Z",
+  "seeds": [
+    1,
+    24
+  ],
+  "suites": {
+    "informed": {
+      "meanPop": 48034,
+      "cities": 14,
+      "meanFunds": 65670,
+      "ranks": "可良良可良可良優優可不可可優優優優良不可可優良可良不可",
+      "bad": []
+    },
+    "random": {
+      "meanPop": 0,
+      "cities": 0,
+      "meanFunds": -1224,
+      "ranks": "不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可",
+      "bad": []
+    },
+    "idle": {
+      "meanPop": 0,
+      "cities": 0,
+      "meanFunds": 13986,
+      "ranks": "不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可",
+      "bad": []
+    },
+    "mis:upwindIndustry": {
+      "meanPop": 26313,
+      "cities": 1,
+      "meanFunds": 34664,
+      "ranks": "可不可可不可可可不可可不可可不可可不可不可可不可不可可可不可不可不可不可良",
+      "bad": []
+    },
+    "mis:mixedZones": {
+      "meanPop": 41248,
+      "cities": 2,
+      "meanFunds": 48196,
+      "ranks": "可可可可可可可可可可可可可可可可良不可可可良可可不可",
+      "bad": []
+    },
+    "mis:powerLate": {
+      "meanPop": 18288,
+      "cities": 0,
+      "meanFunds": 47291,
+      "ranks": "不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可",
+      "bad": []
+    },
+    "mis:highTax": {
+      "meanPop": 0,
+      "cities": 0,
+      "meanFunds": 2773,
+      "ranks": "不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可",
+      "bad": []
+    },
+    "mis:onlyHouses": {
+      "meanPop": 1390,
+      "cities": 0,
+      "meanFunds": -614,
+      "ranks": "不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可",
+      "bad": []
+    },
+    "mono:road": {
+      "meanPop": 0,
+      "cities": 0,
+      "meanFunds": -1402,
+      "ranks": "不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可",
+      "bad": []
+    },
+    "mono:res": {
+      "meanPop": 0,
+      "cities": 0,
+      "meanFunds": -34,
+      "ranks": "不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可",
+      "bad": []
+    },
+    "mono:ind": {
+      "meanPop": 0,
+      "cities": 0,
+      "meanFunds": -34,
+      "ranks": "不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可不可",
+      "bad": []
+    },
+    "abl:noWind": {
+      "meanPop": 43857,
+      "cities": 10,
+      "meanFunds": 48013,
+      "ranks": "可良良可可良良可優可不可可良良優可良不可可可良不可可不可",
+      "bad": []
+    },
+    "abl:noWind+upwind": {
+      "meanPop": 32060,
+      "cities": 3,
+      "meanFunds": 44462,
+      "ranks": "可不可可可可可不可可不可良良可不可不可可不可不可可良不可不可可不可可",
+      "bad": []
+    }
+  },
+  "determinism": {
+    "hashes": [
+      "af6ad721",
+      "af6ad721",
+      "af6ad721"
+    ],
+    "unique": 1,
+    "saveRestore": true
+  },
+  "env": {
+    "legalActions": 3381,
+    "hash": "ea586941"
+  },
+  "failures": []
+}

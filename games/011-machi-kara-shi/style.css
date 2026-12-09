@@ -1,0 +1,162 @@
+@font-face { font-family: 'Murecho-Black'; src: url('fonts/Murecho-Black.woff2') format('woff2'); font-weight: 900; font-display: swap; }
+@font-face { font-family: 'ZenKakuGothicNew-Medium'; src: url('fonts/ZenKakuGothicNew-Medium.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'ZenKakuGothicNew-Bold'; src: url('fonts/ZenKakuGothicNew-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'AzeretMono-SemiBold'; src: url('fonts/AzeretMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+:root {
+  --sumi: #26231f; --kami: #ebe4d4; --wakanae: #a9b85c; --aota: #6f8f45; --sel: #dde4ae;
+  --sora: #c8d6dc; --namari: #6e6f6a; --shu: #c0392b; --beni: #b8402e; --slate: #9a968c;
+  --zoneRes: #9cc16a; --zoneCom: #e39a9a; --zoneInd: #8fb4d6;
+  --safeT: max(8px, env(safe-area-inset-top)); --safeB: max(8px, env(safe-area-inset-bottom));
+  --safeL: max(8px, env(safe-area-inset-left)); --safeR: max(8px, env(safe-area-inset-right));
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--sora); color: var(--sumi); font-family: 'ZenKakuGothicNew-Medium', sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; }
+button { font-family: inherit; color: var(--sumi); }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#popLayer { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+.hidden { display: none !important; }
+/* 町役場の書類: paper, 1.5px ink rule, square corners, a flat offset shadow (no blur) */
+.paper { background: var(--kami); border: 1.5px solid var(--sumi); border-radius: 0; box-shadow: 3px 3px 0 rgba(38,35,31,.22); }
+.num, b.num { font-family: 'AzeretMono-SemiBold', 'ZenKakuGothicNew-Medium', monospace; font-variant-numeric: tabular-nums; }
+.lbl { font-size: 13px; }
+
+/* ---- title / how / result ---- */
+.screen { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.titleCard { width: min(520px, calc(100vw - 32px)); padding: clamp(20px, 4vw, 34px); text-align: center; }
+.eyebrow { margin: 0 0 12px; font-size: 15px; letter-spacing: .16em; font-family: 'ZenKakuGothicNew-Bold', sans-serif; }
+h1 { font-family: 'Murecho-Black', sans-serif; font-size: clamp(56px, 11vw, 92px); line-height: 1.25; margin: 0 0 12px; font-weight: 900; letter-spacing: .02em; white-space: nowrap; }
+.titleCopy { font-size: 17px; line-height: 1.7; margin: 0 0 20px; }
+.titleButtons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.inkButton, .tool, .miniBtn { min-height: 44px; border: 1.5px solid var(--sumi); background: var(--kami); border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 8px 14px; font-size: 15px; box-shadow: 2px 2px 0 rgba(38,35,31,.2); }
+.inkButton:active, .tool:active, .miniBtn:active, .tool.selected, .miniBtn.selected { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(38,35,31,.2); }
+.inkButton.big { background: var(--wakanae); font-family: 'ZenKakuGothicNew-Bold', sans-serif; }
+.inkButton svg { width: 26px; height: 26px; flex: 0 0 auto; }
+.credit { margin: 18px 0 0; font-size: 14px; }
+.howCard { width: min(560px, calc(100vw - 30px)); padding: clamp(18px, 4vw, 28px); }
+.howCard h2, .kessanCard h2, .resultCard h2 { font-family: 'Murecho-Black', sans-serif; margin: 0 0 10px; font-size: 28px; font-weight: 900; }
+.howCard ol { margin: 0 0 18px; padding-left: 24px; }
+.howCard li { margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
+
+/* ---- HUD: one strip of 町の台帳 ---- */
+#hud { position: fixed; z-index: 10; left: var(--safeL); right: var(--safeR); top: var(--safeT); height: 58px; display: flex; align-items: stretch; padding: 0; pointer-events: none; }
+.hudCell { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-left: 1px solid rgba(38,35,31,.35); min-width: 0; }
+.hudCell:first-child { border-left: 0; }
+.dateCell { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 9px; min-width: 158px; padding-top: 2px; }
+.dateCell { align-self: center; }
+.dateText { font-family: 'Murecho-Black', sans-serif; font-size: 22px; line-height: 1.32; white-space: nowrap; }
+.speedLabel { font-size: 13px; line-height: 1.3; }
+.fundsCell b { font-size: 18px; white-space: nowrap; }
+.popCell { flex: 1 1 auto; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; min-width: 250px; }
+.popLine { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+.popLine b { font-size: 18px; }
+.goalText { margin-left: auto; font-size: 16px; }
+.goalBar { height: 7px; border: 1px solid var(--sumi); background: var(--kami); }
+#goalFill { height: 100%; width: 0%; background: var(--zoneRes); border-right: 1px solid var(--sumi); }
+.rciCell { padding: 0 12px; }
+.rci { display: grid; grid-template-columns: repeat(3, 24px); gap: 6px; height: 46px; }
+.rci div { position: relative; height: 46px; display: flex; justify-content: center; align-items: flex-end; }
+.rci div::before { content: ''; position: absolute; left: 3px; right: 3px; top: 15px; height: 1px; background: var(--sumi); }
+.rci i { position: absolute; left: 5px; width: 14px; height: 0; bottom: 31px; border: 1px solid var(--sumi); border-width: 1px; }
+#rciR { background: var(--zoneRes); } #rciC { background: var(--zoneCom); } #rciI { background: var(--zoneInd); }
+.rci span { font-size: 13px; line-height: 14px; font-family: 'ZenKakuGothicNew-Bold', sans-serif; }
+.apprCell b { font-size: 18px; }
+.windCell { font-family: 'ZenKakuGothicNew-Bold', sans-serif; font-size: 15px; white-space: nowrap; }
+#windArrow { width: 30px; height: 30px; }
+
+#advisor { position: fixed; z-index: 11; left: var(--safeL); top: calc(var(--hudB, 72px) + 4px); max-width: min(470px, calc(100vw - 16px)); padding: 7px 12px; font-size: 15px; display: flex; gap: 10px; pointer-events: none; }
+#advisor b { font-family: 'ZenKakuGothicNew-Bold', sans-serif; white-space: nowrap; }
+#ticker { position: fixed; z-index: 9; left: 50%; bottom: calc(var(--safeB) + 78px); transform: translateX(-50%); max-width: calc(100vw - 20px); padding: 5px 12px; font-size: 14px; white-space: nowrap; pointer-events: none; }
+#previewPanel { position: fixed; z-index: 11; left: 50%; bottom: calc(var(--safeB) + 114px); transform: translateX(-50%); max-width: calc(100vw - 20px); padding: 6px 12px; display: flex; gap: 10px; align-items: baseline; font-size: 15px; white-space: nowrap; pointer-events: none; }
+#previewPanel b { font-family: 'ZenKakuGothicNew-Bold', sans-serif; }
+
+#overlayLegend { position: fixed; z-index: 10; right: var(--safeR); top: calc(var(--hudB, 72px) + 4px); width: 188px; padding: 8px 10px; font-size: 14px; }
+#overlayName { font-family: 'ZenKakuGothicNew-Bold', sans-serif; display: block; margin-bottom: 6px; font-size: 15px; }
+.legendSteps { display: grid; grid-template-columns: repeat(5, 1fr); height: 16px; border: 1px solid var(--sumi); }
+.legendSteps i { display: block; border-left: 1px solid rgba(38,35,31,.25); }
+.legendSteps i:first-child { border-left: 0; }
+.legendLabels { display: flex; justify-content: space-between; font-size: 14px; margin-top: 3px; }
+#legendWind { width: 30px; height: 30px; position: absolute; right: 8px; top: 4px; display: none; }
+#overlayLegend.pollution #legendWind { display: block; }
+
+/* ---- tool bar: one row on desktop ---- */
+#toolBar { position: fixed; z-index: 10; left: 50%; bottom: var(--safeB); transform: translateX(-50%); width: min(1120px, calc(100vw - 16px)); padding: 5px; display: flex; gap: 8px; align-items: stretch; }
+.toolGrid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.tool { flex-direction: column; min-width: 0; padding: 3px 2px; gap: 0; font-size: 13px; line-height: 1.15; height: 56px; }
+.tool svg { width: 30px; height: 25px; }
+.tool.selected { background: var(--sel); outline: 2.5px solid var(--aota); outline-offset: -4px; }
+#mapBtn { border-left-width: 1.5px; }
+.controlGrid { display: grid; grid-template-columns: 50px 70px 50px 72px 52px 52px; gap: 4px; }
+.miniBtn span { white-space: nowrap; }
+.miniBtn { flex-direction: column; padding: 2px; gap: 0; font-size: 13px; line-height: 1.15; height: 56px; min-width: 0; }
+.miniBtn svg { width: 22px; height: 20px; }
+.miniBtn.selected { background: var(--sel); outline: 2.5px solid var(--aota); outline-offset: -4px; }
+.taxText { border: 1.5px solid var(--sumi); display: flex; align-items: center; justify-content: center; font-size: 14px; background: var(--kami); white-space: nowrap; }
+#pauseBtn { margin-left: 10px; }
+
+/* ---- 決算, 市制施行, result ---- */
+.kessanCard { position: fixed; z-index: 18; right: var(--safeR); top: calc(var(--hudB, 72px) + 4px); width: min(330px, calc(100vw - 16px)); padding: 13px 16px; cursor: pointer; }
+.kessanCard h2 { font-size: 27px; }
+.kessanGrid { display: grid; grid-template-columns: 1fr auto; gap: 5px 15px; font-size: 15px; }
+.kessanGrid b, .resultGrid b { text-align: right; }
+.kessanCard h3 { margin: 10px 0 4px; font-size: 15px; border-top: 1px solid rgba(38,35,31,.4); padding-top: 8px; font-family: 'ZenKakuGothicNew-Bold', sans-serif; }
+.voiceLines { font-size: 15px; line-height: 1.5; }
+.closeHint { margin: 8px 0 0; text-align: right; font-size: 14px; }
+#cityStamp { position: fixed; z-index: 19; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#cityStamp div { color: var(--shu); border: 6px solid var(--shu); padding: 12px 18px; font-family: 'Murecho-Black', sans-serif; font-size: clamp(44px, 9vw, 84px); line-height: 1; letter-spacing: .08em; transform: rotate(-7deg); background: var(--kami); box-shadow: 4px 4px 0 rgba(38,35,31,.22); }
+.resultCard { width: min(520px, calc(100vw - 30px)); padding: clamp(18px, 4vw, 28px); position: relative; text-align: center; }
+.stamp { width: fit-content; margin: 0 auto 8px; min-width: 82px; height: 82px; padding: 0 14px; border: 5px solid var(--shu); color: var(--shu); display: flex; align-items: center; justify-content: center; font-family: 'Murecho-Black', sans-serif; font-size: 50px; line-height: 1; transform: rotate(7deg); white-space: nowrap; }
+.stamp.loss { color: var(--sumi); border-color: var(--sumi); font-size: 46px; }
+.stamp.long { font-size: 32px; }
+@media (min-width: 761px) { #titleScreen, #resultScreen { justify-content: flex-start; padding-left: max(28px, 4vw); } }
+.resultGrid { display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; width: min(360px, 100%); margin: 12px auto; text-align: left; font-size: 16px; }
+.resultGrid b { font-size: 18px; }
+.resultNote { font-size: 14px; margin: 5px 0 16px; }
+.keyHint { font-size: 14px; line-height: 1; border: 1.5px solid var(--sumi); padding: 2px 5px; background: var(--kami); margin-left: 2px; }
+@media (pointer: coarse) { .keyHint { display: none; } }
+.floatPop { position: absolute; transform: translate(-50%, 0); background: var(--kami); border: 1.5px solid var(--sumi); padding: 3px 7px; font-family: 'AzeretMono-SemiBold', monospace; font-variant-numeric: tabular-nums; font-size: 15px; white-space: nowrap; }
+#err { position: fixed; z-index: 99; left: 10px; bottom: 10px; max-width: calc(100vw - 20px); padding: 10px; background: var(--kami); border: 2px solid var(--shu); font-size: 14px; white-space: pre-wrap; }
+
+/* ---- narrow screens (phones, portrait) ---- */
+@media (max-width: 760px) {
+  .screen { padding: 12px; }
+  h1 { font-size: clamp(50px, 14vw, 64px); }
+  #hud { height: auto; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'date funds appr' 'pop pop pop' 'rci wind wind'; padding: 4px 0 5px; row-gap: 4px; }
+  .hudCell { padding: 0 10px; border-left: 0; }
+  .dateCell { grid-area: date; min-width: 0; }
+  .dateText { font-size: 20px; line-height: 1.4; }
+  .rciCell { padding-bottom: 3px; }
+  .rci span { line-height: 1.35; }
+  .speedLabel { display: none; }
+  .fundsCell, .apprCell { white-space: nowrap; gap: 6px; }
+  .fundsCell { grid-area: funds; justify-content: flex-end; }
+  .fundsCell b { font-size: 16px; }
+  .apprCell { grid-area: appr; }
+  .apprCell b { font-size: 16px; }
+  .lbl { font-size: 14px; }
+  .popCell { grid-area: pop; min-width: 0; border-top: 1px solid rgba(38,35,31,.3); padding-top: 4px; }
+  .popLine b { font-size: 16px; }
+  .goalText { font-size: 14px; }
+  .rciCell { grid-area: rci; }
+  .rci { grid-template-columns: repeat(3, 26px); height: 46px; }
+  .rci span { font-size: 14px; }
+  .windCell { grid-area: wind; justify-content: flex-end; font-size: 14px; }
+  #windArrow { width: 26px; height: 26px; }
+  #advisor { font-size: 14px; padding: 6px 9px; }
+  #overlayLegend { width: 160px; font-size: 14px; padding: 6px 8px; }
+  #advisor:not(.hidden) ~ #overlayLegend { top: calc(var(--hudB, 130px) + 48px); }
+  #toolBar { flex-direction: column; width: calc(100vw - 10px); gap: 4px; padding: 4px; bottom: max(5px, env(safe-area-inset-bottom)); }
+  .toolGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .tool { height: 50px; font-size: 14px; }
+  .tool svg { width: 26px; height: 22px; }
+  .controlGrid { grid-template-columns: 50px 1fr 50px 74px 54px 54px; }
+  .miniBtn { height: 48px; font-size: 14px; }
+  .miniBtn svg { width: 20px; height: 17px; }
+  #pauseBtn { margin-left: 4px; }
+  #ticker { bottom: calc(max(5px, env(safe-area-inset-bottom)) + 168px); font-size: 14px; }
+  #previewPanel { bottom: calc(max(5px, env(safe-area-inset-bottom)) + 204px); font-size: 14px; gap: 7px; padding: 5px 9px; }
+  .kessanCard { left: 8px; right: 8px; width: auto; padding: 11px 13px; }
+  .stamp { min-width: 66px; height: 66px; font-size: 40px; }
+  .stamp.loss { font-size: 36px; }
+  .stamp.long { font-size: 26px; }
+  #titleScreen, #resultScreen { align-items: flex-end; padding-bottom: calc(var(--safeB) + 12px); }
+}

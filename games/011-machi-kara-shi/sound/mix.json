@@ -1,0 +1,37 @@
+{
+  "master": 0.8,
+  "musicBus": 0.398,
+  "uiBus": 0.72,
+  "retriggerMs": 45,
+  "crossfadeSeconds": 1.2,
+  "driveTimeConstant": 0.2,
+  "duckScale": 0.35,
+  "duckAttack": 0.04,
+  "duckHoldSeconds": 1.2,
+  "duckRelease": 0.35,
+  "cues": {
+    "place_road": { "gain": 0.62, "rate": 1.0, "jitterRate": 0.025 },
+    "place_zone": { "gain": 0.66, "rate": 1.0, "jitterRate": 0.025 },
+    "place_plant": { "gain": 0.72, "rate": 1.0 },
+    "bulldoze": { "gain": 0.7, "rate": 1.0 },
+    "build_up": { "gain": 0.56, "rate": 1.0, "gateMs": 250 },
+    "ui_tick": { "gain": 0.34, "rate": 1.0, "bus": "ui" },
+    "month_tick": { "gain": 0.18, "rate": 1.0, "bus": "ui", "gateMs": 160 },
+    "kessan": { "gain": 0.76, "rate": 1.0, "duck": true },
+    "city_fanfare": { "gain": 0.9, "rate": 1.0, "duck": true },
+    "alert": { "gain": 0.54, "rate": 1.0, "gateMs": 4000, "bus": "ui" },
+    "result_good": { "gain": 0.82, "rate": 1.0, "duck": true },
+    "result_bad": { "gain": 0.82, "rate": 1.0, "duck": true }
+  },
+  "loops": {
+    "amb_town": { "baseGain": 0.15, "minGain": 0.15, "maxGain": 0.5, "baseRate": 1.0 },
+    "bgm_town": { "music": true, "gain": 1.0, "baseGain": 1.0, "baseRate": 1.0 },
+    "bgm_result": { "music": true, "gain": 1.0, "baseGain": 1.0, "baseRate": 1.0 }
+  },
+  "scenes": {
+    "title": {},
+    "play": { "music": "bgm_town" },
+    "kessan": { "music": "bgm_town", "duck": true },
+    "result": { "music": "bgm_result", "duck": true }
+  }
+}
