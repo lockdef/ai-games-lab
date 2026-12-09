@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.8｜イラスト1枚からVRMアバターへ：エージェントで回す「きゃらくる」</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-10/">レポート 12/10</a>
+      <a href="../../articles/2026-12-10-charakuru-vrm-agent-pipeline/">技術記事 vol.8</a>
+      <a href="../../reports/2026-12-09/">レポート 12/09</a>
+      <a href="../../articles/2026-12-09-sprite-stacking-agent-skill/">技術記事 vol.7</a>
+      <a href="../../reports/2026-12-08/">レポート 12/08</a>
+      <a href="../../articles/2026-12-08-game-anything-learning-games/">技術記事 vol.6</a>
+      <a href="../../reports/2026-12-07/">レポート 12/07</a>
+      <a href="../../articles/2026-12-07-forma-agent-3d-modeling/">技術記事 vol.5</a>
+      <a href="../../reports/2026-12-06/">レポート 12/06</a>
+      <a href="../../articles/2026-12-06-blender-agent-skills/">技術記事 vol.4</a>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 vol.8 · 2026-12-10（日本時間）</p>
+    <h1>技術記事 vol.8｜イラスト1枚からVRMアバターへ：エージェントで回す「きゃらくる」</h1>
+    <p class="lede">全身イラスト1枚から、ボーン・揺れもの・表情入りの VRM 1.0 を作るキット「きゃらくる（Charakuru）」。Claude Code／Codex が7ステップを進め、人は各段階をアプリで確かめる。しくみ・入れ方・VRChat までの道のり。</p>
+<nav><ul class="toc"><li><a href="#s0">3行でいうと</a></li><li><a href="#s1">しくみ：アプリ＋スキル＋エージェント</a></li><li><a href="#s2">7ステップ</a></li><li><a href="#s3">入れ方</a></li><li><a href="#s4">ほかの作り方と比べる</a></li><li><a href="#s5">ライセンスと費用</a></li><li><a href="#s6">VRChat で使うまで</a></li><li><a href="#s7">今日試せること</a></li><li><a href="#s8">出典</a></li></ul></nav>
+<section id="s0"><h2>3行でいうと</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/nanocle/Charakuru/main/docs/images/readme-hero.png" alt="Charakuru の README ヒーロー画像。イラストから3Dアバターへの変換" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1920/1080;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>README のヒーロー画像（Tripo のスポンサー表記入り）</figcaption>
+</figure>
+<ul><li>全身イラスト1枚 → VRM 1.0 アバター（ボーン・揺れもの・表情込み）。</li><li>作業はエージェント（Claude Code か Codex）。人はブラウザのアプリで結果を見て直しを頼む。</li><li>Blender はエージェントが動かす。人が Blender を開く場面はない。</li></ul>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>リポジトリ</td><td><a href="https://github.com/nanocle/Charakuru" rel="noopener">https://github.com/nanocle/Charakuru</a></td></tr><tr><td>最新版</td><td>v2.0.0（2026-12-06 公開）</td></tr><tr><td>スター</td><td>2,647（12/10 朝の取得時点）</td></tr><tr><td>ライセンス</td><td>source-available（OSS ではない。条件付き無料）</td></tr><tr><td>動く環境</td><td>Windows か macOS</td></tr><tr><td>スポンサー</td><td>Tripo（3D生成に Tripo クレジットを使う）</td></tr></tbody></table></div>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2129579772644921344/img/is0k4bjxiCYvXxF8.jpg" alt="Charakuru v2.0 を紹介する X 投稿の動画サムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1200/675;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>きっかけ：@qihang_zeng6688 の v2.0 紹介投稿（12/9）</figcaption>
+</figure>
+</section><section id="s1"><h2>しくみ：アプリ＋スキル＋エージェント</h2>
+<div class="pipeline">
+<div class="step"><strong>人</strong><span>アプリで確認・直し指示</span></div>
+<div class="arrow" aria-hidden="true">→<br><small>依頼文をコピー</small></div>
+<div class="step"><strong>制作アプリ</strong><span>127.0.0.1:8766/app/</span></div>
+<div class="arrow" aria-hidden="true">→<br><small>チャットに貼る</small></div>
+<div class="step"><strong>エージェント</strong><span>Claude Code / Codex</span></div>
+<div class="arrow" aria-hidden="true">→<br><small>skills/ を読んで操作</small></div>
+<div class="step"><strong>道具</strong><span>Tripo MCP・Blender＋VRM Add-on</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>VRM 1.0</strong><span>約10万ポリゴン</span></div>
+</div>
+<p>アプリの各ステップ右下に依頼ボタン。「依頼文をコピー」してエージェントのチャットに貼るだけ。</p>
+<p>手順書はキット内の <code>skills/</code> と <code>AGENTS.md</code>。Claude Code にスキルを入れる必要はなく、毎回そこを直接読む。</p>
+<div class="callout"><p class="lead">ポイント</p><p>「全部おまかせ」ではなく、1段ずつ人が見て OK を出す設計。だから崩れた所だけ作り直せる。</p></div>
+</section><section id="s2"><h2>7ステップ</h2>
+<ol class="steps-list"><li><strong>Source</strong>：画像を読み込み、残したい特徴を書く。</li><li><strong>Images</strong>：頭と体を4方向ずつ、計8枚描く。印を付けて描き直しも。</li><li><strong>Mesh check</strong>：Tripo で頭・体を3D化。回して確認、片方だけ作り直し可。</li><li><strong>Proportions</strong>：パーツ分割・UV・テクスチャ・組み立て。頭と体の大きさを人が調整。</li><li><strong>Rigging</strong>：ボーン・ウェイト・髪やスカートの揺れもの。スライダーで関節確認。</li><li><strong>Expressions</strong>：笑顔・怒り・まばたき・ウインク、口の形 A/I/U/E/O。</li><li><strong>Test</strong>：歩き・待機モーションで確認（自前の VRMA も可）。モデル情報を入れて完成。</li></ol>
+<figure>
+  <img src="https://raw.githubusercontent.com/nanocle/Charakuru/main/docs/images/readme/en/2-images.jpg" alt="Step 2 の画面。頭と体を4方向ずつ描いた8枚の画像" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:2400/1350;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Step 2：8方向の画像を確認する画面（README より）</figcaption>
+</figure>
+<figure>
+  <img src="https://raw.githubusercontent.com/nanocle/Charakuru/main/docs/images/readme/model-luna-layout.jpg" alt="完成モデルとワイヤーフレームの比較" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1920/1080;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>完成モデルとワイヤーフレーム。Tripo Smart Mesh のクアッド主体メッシュ（README より）</figcaption>
+</figure>
+<p>1度に作業できるキャラは1体。データは自分のPCに保存される。</p>
+</section><section id="s3"><h2>入れ方</h2>
+<div class="table-wrap"><table><thead><tr><th>必要なもの</th><th>メモ</th></tr></thead><tbody><tr><td>Windows か macOS</td><td></td></tr><tr><td>Claude Code か Codex</td><td>自分のアカウントで使う</td></tr><tr><td>Tripo Studio アカウント</td><td>3D生成でクレジットを消費</td></tr><tr><td>使用権のある全身画像</td><td>PNG・JPEG・WebP</td></tr><tr><td>Node.js 22 以降／Blender 5.2 以降＋VRM Add-on</td><td>エージェントが確認・準備してくれる</td></tr></tbody></table></div>
+<ol class="steps-list"><li><strong>Tripo Studio MCP をつなぐ</strong>：下の1行をターミナルで。</li><li><strong>サインイン</strong>：Claude Code はターミナルで <code>claude</code> → <code>/mcp</code> → tripo → Authenticate。Codex は <code>codex mcp login tripo</code>。</li><li><strong>接続を確かめる</strong>：新しい会話で &quot;Use Tripo Studio MCP to list my recent models&quot;。一覧（新規なら空）が返れば OK。</li><li><strong>キットを準備してもらう</strong>：エージェントに1文で頼む。アプリが開いたら「新規」から画像を読み込む。</li></ol>
+<p>Claude Code（docs/setup-claude.md より）</p>
+<pre><code>claude mcp add --transport http --scope user tripo https://msapi.tripo3d.ai/mcp</code></pre>
+<p>Codex（docs/setup-codex.md より）</p>
+<pre><code>codex mcp add tripo --url https://msapi.tripo3d.ai/mcp</code></pre>
+<p>エージェントへの最初のひとこと（README.ja.md より）</p>
+<pre><code>https://github.com/nanocle/Charakuru のキットを準備して、アプリを起動してください。</code></pre>
+<div class="callout warn"><p class="lead">注意</p><p>キットは Releases の <code>charakuru-&lt;version&gt;-….zip</code>。GitHub が自動で付ける “Source code” ZIP にはキットが入っていない。</p></div>
+<ul><li>展開先は同期フォルダの外の短いパス（例 <code>C:\charakuru</code>、<code>~/charakuru</code>）。</li><li>手で起動するなら <code>start-windows.cmd</code>／<code>start-mac.command</code>、またはキットフォルダで <code>npm start</code>。</li><li>Claude Code の <code>/mcp</code> はデスクトップアプリからだと失敗することがある。失敗を繰り返すと約30分のレート制限。</li></ul>
+</section><section id="s4"><h2>ほかの作り方と比べる</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>きゃらくる</th><th>VRoid Studio</th><th>charakuru-claude-code</th></tr></thead><tbody><tr><td>作り方</td><td>イラスト1枚→エージェントが自動制作、人は各段階で確認</td><td>人がアプリで髪・服・顔を手作業</td><td>きゃらくるを動かす非公式 Claude Code スキル</td></tr><tr><td>出力</td><td>VRM 1.0（ボーン・揺れもの・表情込み）</td><td>VRM</td><td>—（キット本体は含まない）</td></tr><tr><td>3D生成</td><td>Tripo Studio MCP</td><td>なし（手作業）</td><td>—</td></tr><tr><td>費用</td><td>キット無料（条件あり）＋Tripo クレジット＋エージェント利用料</td><td>無料</td><td>MIT</td></tr></tbody></table></div>
+</section><section id="s5"><h2>ライセンスと費用</h2>
+<div class="procon"><div class="pro"><h3>できる</h3><ul><li>個人でも仕事でも無料で使える</li><li>作ったモデルは自分のもの。BOOTH・ELYTH で販売・配布も可</li><li>私的な改変・複製</li></ul></div><div class="con"><h3>できない／条件あり</h3><ul><li>年商または調達総額1億円以上の事業者は、仕事での利用に別契約</li><li>キットの再配布、他の製品・サービスへの組み込み</li><li>同梱アセット単体の抜き出し・再配布</li><li>PR は受け付けず、Issue のみ</li></ul></div></div>
+<p>お金がかかるのは Tripo のクレジットとエージェントの利用料。始める前にプランと残高を確認。</p>
+</section><section id="s6"><h2>VRChat で使うまで</h2>
+<div class="pipeline">
+<div class="step"><strong>きゃらくる</strong><span>VRM 1.0 を書き出す</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Unity</strong><span>UniVRM で読み込む</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>VRChat SDK</strong><span>アバター設定・軽量化</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>VRChat</strong><span>アップロード</span></div>
+</div>
+<p>VRChat は .vrm をそのまま上げられない。Unity での変換は、きゃらくるの守備範囲の外。</p><p>約10万ポリゴンなので、VRChat ではパフォーマンスランク次第で減らす必要が出るかもしれない（閾値は VRChat 公式で確認）。</p>
+<div class="callout"><p class="lead">素材づくりの目線で</p><p>BOOTH 販売可と明記されているので、オリジナルキャラの「たたき台」作りや、自作シェーダー・テクスチャの試着用ボディに使える。</p></div>
+</section><section id="s7"><h2>今日試せること</h2>
+<ul class="checklist"><li>☐ Node.js 22+、Blender 5.2+、VRM Add-on が入っているか見る（無ければエージェントに任せる）</li><li>☐ Tripo Studio のアカウントとクレジットを確認</li><li>☐ <code>claude mcp add ... tripo</code> か <code>codex mcp add tripo ...</code> を実行してサインイン</li><li>☐ &quot;Use Tripo Studio MCP to list my recent models&quot; で接続確認</li><li>☐ 「キットを準備して、アプリを起動してください」と頼む</li><li>☐ 自分で描いた全身イラストで Step 2 の8枚まで進めてみる</li><li>☐ 完成したら VRM を書き出し、Unity＋UniVRM で読み込む</li></ul>
+</section><section id="s8"><h2>出典</h2>
+<div class="links">
+<a href="https://github.com/nanocle/Charakuru" rel="noopener"><strong>nanocle/Charakuru</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/nanocle/Charakuru/blob/main/README.ja.md" rel="noopener"><strong>README（日本語）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/nanocle/Charakuru/blob/main/docs/setup-claude.md" rel="noopener"><strong>Claude Code のセットアップ</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/nanocle/Charakuru/blob/main/docs/setup-codex.md" rel="noopener"><strong>Codex のセットアップ</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/nanocle/Charakuru/blob/main/LICENSE" rel="noopener"><strong>LICENSE</strong><div class="site">GitHub</div></a>
+<a href="https://x.com/qihang_zeng6688/status/2130593293725577448" rel="noopener"><strong>@qihang_zeng6688 の紹介投稿</strong><div class="site">X · 2026-12-09</div></a>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-10（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>
