@@ -1,0 +1,21 @@
+# 木組みの柱段 (timber frame storey) - 2.4 wide, 1.0 tall, origin bottom centre
+w = 2.4
+h = 1.0
+p = 0.22
+_ring = box(w, w, 0.16) | cut(box(w - 0.44, w - 0.44, 0.5))
+_posts = box(p, p, h, z0=0) | array(2, (w - p, 0, 0)) | move(-(w - p) / 2, 0, 0) | array(2, (0, w - p, 0)) | move(0, -(w - p) / 2, 0)
+ba = atan2(h - 0.32, w - 0.44) * 180 / pi
+bl = sqrt((h - 0.32) * (h - 0.32) + (w - 0.44) * (w - 0.44)) + 0.1
+_brace = box(bl, 0.08, 0.1) | rot(0, -ba, 0) | add(box(bl, 0.08, 0.1) | rot(0, ba, 0))
+frame__wood = _posts
+  | add(_ring, at=[(0, 0, 0.08), (0, 0, h - 0.08)])
+  | add(_brace, at=[(0, -(w / 2 - 0.05), h / 2), (0, w / 2 - 0.05, h / 2)])
+  | add(_brace | rot(0, 0, 90), at=[(-(w / 2 - 0.05), 0, h / 2), (w / 2 - 0.05, 0, h / 2)])
+  | mat("wood", color=(0.55, 0.36, 0.22), roughness=0.8)
+frame__plank = box(w - 0.3, w - 0.3, 0.07, z0=0.03)
+  | cut(box(0.03, w, 0.2), at=[(-0.6 + 0.4 * i, 0, 0.06) for i in range(4)])
+  | mat("plank", color=(0.78, 0.58, 0.36), roughness=0.85)
+frame__pegs = cyl(0.045, 0.06, segs=8, axis=y) | move(0, -(w / 2 + 0.01), 0)
+  | array(2, (w - p, 0, 0)) | move(-(w - p) / 2, 0, 0)
+  | array(2, (0, 0, h - 0.16)) | move(0, 0, 0.08)
+  | mat("iron", color=(0.20, 0.17, 0.15), roughness=0.6, metallic=0.6)

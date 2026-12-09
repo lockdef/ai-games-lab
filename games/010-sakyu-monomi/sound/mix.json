@@ -1,0 +1,39 @@
+{
+  "master": 0.8,
+  "sfxBus": 1.0,
+  "uiBus": 0.72,
+  "musicBus": 0.398,
+  "retriggerMs": 45,
+  "crossfadeSeconds": 1.5,
+  "driveTimeConstant": 0.15,
+  "duckScale": 0.35,
+  "duckAttack": 0.04,
+  "duckRelease": 0.35,
+  "duckHoldSeconds": 1.2,
+  "cues": {
+    "fence": { "gain": 0.78, "rate": 1.0 },
+    "rotate": { "gain": 0.62, "rate": 1.0 },
+    "plant": { "gain": 0.72, "rate": 1.0 },
+    "pencil": { "gain": 0.5, "rate": 1.04, "bus": "ui" },
+    "clapper": { "gain": 0.82, "rate": 1.0 },
+    "gust": { "gain": 0.68, "rate": 1.0, "delay": 0.32 },
+    "slump": { "gain": 0.58, "rate": 0.96, "gateMs": 400 },
+    "shovel": { "gain": 0.72, "rate": 1.0, "jitterRate": 0.06 },
+    "result_good": { "gain": 0.78, "rate": 1.0, "duck": true },
+    "result_bad": { "gain": 0.78, "rate": 1.0, "duck": true }
+  },
+  "loops": {
+    "wind_loop": { "baseGain": 0.12, "fluxGain": 0.34, "baseRate": 0.92, "fluxRate": 0.18 },
+    "sand_hiss": { "baseGain": 0.04, "fluxGain": 0.42, "baseRate": 0.96, "fluxRate": 0.22 },
+    "bgm_plan": { "gain": 1.0, "music": true },
+    "bgm_wind": { "gain": 1.0, "music": true }
+  },
+  "scenes": {
+    "title": { "music": "bgm_plan" },
+    "plan": { "music": "bgm_plan" },
+    "season": { "music": "bgm_wind" },
+    "tally": { "music": "bgm_plan", "duck": true },
+    "result": { "music": "bgm_plan", "duck": true },
+    "notebook": { "music": "bgm_plan" }
+  }
+}

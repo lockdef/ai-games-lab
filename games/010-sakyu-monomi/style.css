@@ -1,0 +1,102 @@
+@font-face { font-family: 'KaiseiTokumin-ExtraBold'; src: url('fonts/KaiseiTokumin-ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'KleeOne-SemiBold'; src: url('fonts/KleeOne-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Fraunces'; src: url('fonts/Fraunces.woff2') format('woff2'); font-display: swap; }
+:root {
+  --ink: #2a241e; --paper: #efe6d2; --sand: #d6ad6e; --red: #b23a2a;
+  --sky: #a7bbcb; --bamboo: #b9a172; --pine: #3b4a33;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: var(--sky); color: var(--ink); font-family: 'KleeOne-SemiBold', sans-serif; touch-action: none; }
+button { font-family: inherit; color: var(--ink); }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#popLayer { position: fixed; inset: 0; pointer-events: none; z-index: 12; }
+.hidden { display: none !important; }
+.paper { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 2px; box-shadow: 3px 3px 0 rgba(42,36,30,.22); }
+.num, b.num, .tallyTotal b, .resultGrid b { font-family: 'Fraunces', 'KleeOne-SemiBold', serif; font-variant-numeric: tabular-nums; }
+.screen { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; pointer-events: auto; }
+.titleCard { width: min(480px, calc(100vw - 32px)); padding: clamp(18px, 4vw, 34px); text-align: center; }
+.eyebrow { margin: 0 0 4px; font-size: 15px; letter-spacing: .12em; }
+h1 { font-family: 'KaiseiTokumin-ExtraBold', serif; font-size: clamp(52px, 12vw, 88px); line-height: 1; margin: 0 0 12px; font-weight: 800; }
+.titleCopy { font-size: 17px; line-height: 1.8; margin: 0 0 20px; }
+.titleButtons { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.inkButton, .goButton, .tool, .roundButton { min-height: 44px; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 2px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 13px; font-size: 16px; box-shadow: 2px 2px 0 rgba(42,36,30,.2); }
+.inkButton:active, .goButton:active, .tool:active, .roundButton:active, .tool.selected { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(42,36,30,.2); }
+.inkButton.big, .goButton { background: var(--sand); font-weight: 700; }
+.inkButton svg, .goButton svg, .tool svg, .roundButton svg { width: 28px; height: 28px; flex: 0 0 auto; }
+.credit { margin: 18px 0 0; font-size: 12px; opacity: .82; }
+#forecast { position: fixed; left: max(10px, env(safe-area-inset-left)); top: max(10px, env(safe-area-inset-top)); z-index: 10; width: min(350px, calc(100vw - 20px)); padding: 10px 12px; font-size: 15px; }
+.seasonLine { display: flex; justify-content: space-between; gap: 10px; font-family: 'KaiseiTokumin-ExtraBold', serif; font-size: 19px; border-bottom: 1px solid rgba(42,36,30,.45); padding-bottom: 5px; }
+#windName { font-family: 'KleeOne-SemiBold', sans-serif; font-size: 14px; align-self: end; }
+.forecastRow { display: grid; grid-template-columns: 54px 36px 1fr; gap: 9px; align-items: center; padding-top: 8px; }
+#windArrow { width: 48px; height: 48px; transition: transform .25s ease; }
+.pips { display: flex; flex-direction: row; align-items: flex-end; gap: 3px; }
+.pips svg { width: 8px; height: 20px; }
+.pips svg.off { opacity: .18; }
+.oneLine { font-size: 13px; line-height: 1.55; }
+.targetLine { border-top: 1px solid rgba(42,36,30,.45); margin-top: 7px; padding-top: 6px; font-size: 14px; }
+.cue { position: fixed; z-index: 9; left: 50%; bottom: 104px; transform: translateX(-50%); padding: 5px 10px; background: var(--paper); border: 1.5px solid var(--ink); font-size: 14px; pointer-events: none; }
+#toolTray { position: fixed; z-index: 10; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 7px; align-items: stretch; padding: 7px; max-width: calc(100vw - 14px); }
+.tool { flex-direction: column; min-width: 70px; padding: 5px 7px; gap: 1px; font-size: 13px; line-height: 1.15; }
+.tool b { font-size: 12px; font-weight: 600; }
+.tool.selected { outline: 3px solid var(--bamboo); background: #e4d4ad; }
+.smallTool { min-width: 52px; }
+.goButton { min-width: 106px; font-size: 17px; padding: 6px 12px; }
+#seasonControls { position: fixed; z-index: 10; right: max(10px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); padding: 7px; display: flex; gap: 7px; }
+.roundButton { font-size: 13px; min-width: 78px; padding: 7px 9px; }
+.roundButton.on { background: var(--sand); }
+#tallyPanel { position: fixed; z-index: 11; right: max(10px, env(safe-area-inset-right)); top: max(86px, 29vh); width: min(300px, calc(100vw - 20px)); padding: 12px; font-size: 15px; }
+#tallyPanel h2, .resultCard h2, .notebook h2 { font-family: 'KaiseiTokumin-ExtraBold', serif; margin: 0 0 9px; font-size: 25px; }
+.tallyRow { display: grid; grid-template-columns: 1fr auto; padding: 4px 0; border-bottom: 1px solid rgba(42,36,30,.2); }
+.tallyTotal { display: flex; justify-content: space-between; font-size: 19px; padding-top: 8px; }
+.reflect { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(42,36,30,.45); font-size: 14px; line-height: 1.45; }
+.resultCard { width: min(510px, calc(100vw - 30px)); padding: clamp(16px, 4vw, 28px); position: relative; text-align: center; }
+.stamp { position: static; margin: 0 auto 8px; width: 78px; height: 78px; border: 4px solid var(--red); color: var(--red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'KaiseiTokumin-ExtraBold', serif; font-size: 48px; transform: rotate(9deg); }
+.resultGrid { display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; width: min(360px, 100%); margin: 12px auto; text-align: left; font-size: 17px; }
+.resultGrid b { text-align: right; font-size: 19px; }
+.ruleLines { text-align: left; font-size: 14px; line-height: 1.55; margin: 10px auto 16px; width: min(420px, 100%); }
+.ruleLines div { padding: 3px 0 3px 18px; position: relative; }
+.ruleLines div::before { content: ''; position: absolute; width: 7px; height: 7px; left: 2px; top: 9px; border: 1.5px solid var(--ink); }
+.ruleLines div.used::before { background: var(--ink); }
+.notebook { width: min(650px, calc(100vw - 28px)); max-height: calc(100vh - 34px); overflow: auto; padding: clamp(16px, 4vw, 28px); }
+.notebook ol { margin: 0 0 16px; padding-left: 24px; }
+.notebook li { margin: 0 0 12px; line-height: 1.55; font-size: 15px; }
+.notebook small { display: block; font-size: 12px; opacity: .78; margin-top: 2px; }
+.tallyPop { position: absolute; transform: translate(-50%, 0); background: var(--paper); border: 1.5px solid var(--ink); padding: 3px 7px; font-family: 'Fraunces', 'KleeOne-SemiBold', serif; font-variant-numeric: tabular-nums; font-size: 17px; white-space: nowrap; }
+.tallyPop.big { color: var(--ink); font-size: 23px; border-width: 2px; }
+#err { position: fixed; z-index: 99; left: 10px; bottom: 10px; max-width: calc(100vw - 20px); padding: 10px; background: var(--paper); border: 2px solid var(--red); font-size: 13px; white-space: pre-wrap; }
+@media (max-width: 620px) {
+  .screen { padding: 10px; align-items: flex-start; padding-top: max(46px, env(safe-area-inset-top)); }
+  .titleCard { margin-top: 7vh; }
+  h1 { font-size: clamp(48px, 15vw, 64px); }
+  #forecast { font-size: 14px; padding: 8px; width: calc(100vw - 16px); left: 8px; top: 8px; }
+  .seasonLine { font-size: 17px; }
+  .forecastRow { grid-template-columns: 44px 32px 1fr; gap: 6px; }
+  #windArrow { width: 40px; height: 40px; }
+  .oneLine { font-size: 12px; }
+  #toolTray { gap: 4px; padding: 5px; width: calc(100vw - 10px); justify-content: center; }
+  .tool { min-width: 53px; min-height: 48px; padding: 4px 3px; font-size: 11px; }
+  .tool svg { width: 24px; height: 22px; }
+  .smallTool span { display: none; }
+  .smallTool { min-width: 44px; }
+  .goButton { min-width: 92px; font-size: 14px; padding: 4px 6px; gap: 4px; white-space: nowrap; }
+  .goButton svg { width: 20px; height: 20px; }
+  .cue { bottom: 88px; font-size: 13px; }
+  #seasonControls { top: auto; bottom: 86px; right: 8px; padding: 4px; }
+  .roundButton { min-width: 58px; font-size: 11px; padding: 5px; }
+  #tallyPanel { left: 8px; right: 8px; top: auto; bottom: 92px; width: auto; padding: 9px; }
+  .resultCard { margin-top: 4vh; }
+  .stamp { width: 62px; height: 62px; font-size: 38px; }
+}
+
+.stamp.two { font-size: 30px; letter-spacing: -2px; }
+.stamp.loss { border-radius: 2px; color: var(--ink); border-color: var(--ink); }
+/* Opus r1 M1: 不可 must stay on one line inside the 62 px mobile stamp */
+.stamp { white-space: nowrap; line-height: 1; }
+@media (max-width: 620px) { .stamp.two { font-size: 24px; letter-spacing: -1px; } }
+
+/* Opus r0 fixes: title card in the left third over the vista; bold terms in the display face; no orphan wraps */
+#titleScreen { justify-content: flex-start; padding-left: 6vw; }
+.goButton span, .cue { white-space: nowrap; }
+.notebook li b, .oneLine b, .titleCopy b { font-family: 'KaiseiTokumin-ExtraBold', serif; font-weight: 400; }
+.ruleHead { font-family: 'KaiseiTokumin-ExtraBold', serif; font-weight: 400; font-size: 15px; margin: 12px auto 0; width: min(420px, 100%); text-align: left; border-bottom: 1.5px solid var(--ink); padding-bottom: 2px; }
+@media (max-width: 620px) { #titleScreen { justify-content: center; padding-left: 10px; } }

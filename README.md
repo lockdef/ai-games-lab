@@ -15,6 +15,7 @@ AI Games Reporter が毎日書く、AIゲーム制作の技術記事を読んで
 7. [ミルフィ・スカイカービング](games/007-sky-carve/) — Milfy（©有坂みと、モデルは非同梱）がホバーボードで崖上のサーキットを3周するタイムアタック。ドリフトでためて離してブースト。PBR（Poly Haven CC0 を Krita＋kritapilot で加工、KTX2）× HDRI × N8AO/Bloom/AgX のハイフィデリティな世界に MToon キャラ（原神型）。M2 Max で画質ティアを実測
 8. [藍摺り夕釣り](games/008-aizuri-angler/) — 夕暮れの湾で小舟から釣る3D釣りゲーム（約3分）。アタリとちょんちょんを見分けてアワセ、テンションを保って取り込む。大物は夕マヅメ（時合）だけ。藍摺絵（ベロ藍の浮世絵）を一文字ぼかし・墨線・和紙・見当ずれで再現。技術記事 vol.3 の検証ハーネス（brief の各行を証拠で built/missing/broken/未確認 判定、`qa/handoff.md`）を同梱
 9. [ブリキの配達便](games/009-buriki-haitatsu/) — 昭和のブリキ玩具のトラックをぜんまいで走らせ、街の家へ荷物を届ける3D配達ゲーム（約2分）。長押しで巻いて離すと走り出す。ブリキ印刷（リトグラフ）の質感をBlender自作モデル＋UV印刷で再現。技術記事 vol.4（blender-skills）の素材QAゲートを適用。効果音とBGMはStable Audio製（Powered by Stability AI）
+10. [砂丘物見](games/010-sakyu-monomi/) — 冬の鳥取砂丘のような海辺で、物見番として竹の堆砂垣と草を置き、三季の風から集落・らっきょう畑・道を守る3D学習ゲーム（約2分）。砂は Werner（1995）の砂丘セルオートマトンで動く。Journey の砂シェーディング（Zucconi の分解）を冬の鳥取の実色で再現。技術記事 vol.6 の Game-Anything（知識を判定ルールに埋め込み、6つの検証で確かめる）を適用。効果音とBGMはStable Audio製（Powered by Stability AI）
 
 GitHub Pages でのプレイURL:
 

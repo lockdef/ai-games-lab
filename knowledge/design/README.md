@@ -11,3 +11,4 @@
 | [釣り: アタリ→アワセ→テンションのやり取り](fishing-bite-hookset-tension.md) | 前アタリと本アタリ、多重の合図、反応窓、3ゾーンのテンション、糸切れ／バラシ、実在の釣り用語 | 008 藍摺り夕釣り | Davide Aversa, gridwright, np_docs, DiGRA, AAU, DAIWA, ツリアイ, トオヤ |
 | [ゼンマイの「ためて離す」](windup-charge-release.md) | 量を選ぶゲージ（タイミング針なし）、凸の力曲線と巻きすぎの罰、力は取り返せず舵は直せる、最後はチョイ巻き | 009 ブリキの配達便 | Hayao Design Codex, Game Design Lab (Polar series), Mixel Atlas |
 | [検証ハーネス（brief→証拠→判定→引き継ぎ）](evidence-qa-harness.md) | ヘッドレス実入力、状態フック、画素チェック、デスクトップ/モバイル、built/missing/broken/未確認、「まだ人は遊んでいません」 | 008 藍摺り夕釣り | 技術記事 vol.3, Claude Code Game Studios, threejs-game-skills, GameBench, playwright-cli |
+| [ルールに知識を埋め込む＋6つの検証](knowledge-in-rules-ga-checks.md) | 分野ルールを knowledge.json に→純粋な核→方針ボット（random/greedy/informed/思い込み）→ablation・dominance・mastery・notext | 010 砂丘物見 | HKUDS Game-Anything (MIT), Werner 1995, smallpond.ca, MDPI Remote Sensing 2023, 堀田 |

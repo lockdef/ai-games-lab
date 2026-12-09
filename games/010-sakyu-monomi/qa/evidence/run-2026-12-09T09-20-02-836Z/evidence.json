@@ -1,0 +1,1204 @@
+{
+  "runId": "run-2026-12-09T09-20-02-836Z",
+  "created": "2026-12-09T09:21:50.755Z",
+  "captures": [
+    {
+      "mode": "desktop",
+      "state": "title",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 145.2604076471455,
+          "stddev": 30.597013112177812,
+          "colored": 0.9990104316991713,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "title",
+          "corePhase": "plan",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 37,
+          "triangles": 64834,
+          "quality": "high",
+          "hash": "8d4a8937e0e16539",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9645182291666666,
+          "good": 8889,
+          "pixels": 9216
+        },
+        "size": 83312
+      },
+      "image": "desktop-title.jpg"
+    },
+    {
+      "mode": "desktop",
+      "state": "plan",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 127.85359886749617,
+          "stddev": 23.728254002397534,
+          "colored": 0.9984744155362223,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 15,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "plan",
+          "corePhase": "plan",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 64886,
+          "quality": "high",
+          "hash": "8d4a8937e0e16539",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9370659722222222,
+          "good": 8636,
+          "pixels": 9216
+        },
+        "size": 113050
+      },
+      "image": "desktop-plan.jpg"
+    },
+    {
+      "mode": "desktop",
+      "state": "plan-ghost",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 126.92237386440381,
+          "stddev": 24.613851972830133,
+          "colored": 0.9976085432729972,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 15,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "plan",
+          "corePhase": "plan",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": {
+            "x": 2,
+            "y": 12
+          },
+          "calls": 46,
+          "triangles": 66070,
+          "quality": "high",
+          "hash": "8d4a8937e0e16539",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9369574652777778,
+          "good": 8635,
+          "pixels": 9216
+        },
+        "size": 119555
+      },
+      "image": "desktop-plan-ghost.jpg"
+    },
+    {
+      "mode": "desktop",
+      "state": "season",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 128.26219436770862,
+          "stddev": 23.33575248190838,
+          "colored": 0.9983094874860842,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 5,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "season",
+          "corePhase": "season",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 72,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 64886,
+          "quality": "high",
+          "hash": "d0d439eed9e32af1",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9377170138888888,
+          "good": 8642,
+          "pixels": 9216
+        },
+        "size": 114716
+      },
+      "image": "desktop-season.jpg"
+    },
+    {
+      "mode": "desktop",
+      "state": "tally",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 128.11177998598313,
+          "stddev": 23.450273480372015,
+          "colored": 0.9982682554735497,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 14,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "tally",
+          "corePhase": "plan",
+          "season": 1,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [
+            31
+          ],
+          "total": 31,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 1,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 64886,
+          "quality": "high",
+          "hash": "d819e6979787afd8",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9389105902777778,
+          "good": 8653,
+          "pixels": 9216
+        },
+        "size": 112176
+      },
+      "image": "desktop-tally.jpg"
+    },
+    {
+      "mode": "desktop",
+      "state": "result-win",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 143.15768495993564,
+          "stddev": 42.44967417618958,
+          "colored": 0.8159402960458499,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "result",
+          "corePhase": "done",
+          "season": 3,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 12
+          },
+          "damage": [
+            26,
+            10,
+            3
+          ],
+          "total": 39,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 48,
+          "triangles": 78302,
+          "quality": "high",
+          "hash": "24a73a19c0255a92",
+          "result": {
+            "player": 39,
+            "idle": 128,
+            "rating": "優",
+            "ratio": 7,
+            "win": true
+          }
+        },
+        "palette": {
+          "share": 0.9231770833333334,
+          "good": 8508,
+          "pixels": 9216
+        },
+        "size": 96083
+      },
+      "image": "desktop-result-win.jpg"
+    },
+    {
+      "mode": "desktop",
+      "state": "result-loss",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 143.5482895586807,
+          "stddev": 41.90704319833812,
+          "colored": 0.8109512225291716,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "result",
+          "corePhase": "done",
+          "season": 3,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [
+            31,
+            58,
+            39
+          ],
+          "total": 128,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 64886,
+          "quality": "high",
+          "hash": "b322e17a43d1ee49",
+          "result": {
+            "player": 128,
+            "idle": 128,
+            "rating": "不可",
+            "ratio": 0,
+            "win": false
+          }
+        },
+        "palette": {
+          "share": 0.9184027777777778,
+          "good": 8464,
+          "pixels": 9216
+        },
+        "size": 96814
+      },
+      "image": "desktop-result-loss.jpg"
+    },
+    {
+      "mode": "desktop",
+      "state": "notebook",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 127.84378564851254,
+          "stddev": 23.735686402796386,
+          "colored": 0.9983919515111532,
+          "width": 1280,
+          "height": 720
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            1280,
+            720
+          ]
+        },
+        "snap": {
+          "phase": "notebook",
+          "corePhase": "plan",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 64886,
+          "quality": "high",
+          "hash": "8d4a8937e0e16539",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9381510416666666,
+          "good": 8646,
+          "pixels": 9216
+        },
+        "size": 99465
+      },
+      "image": "desktop-notebook.jpg"
+    },
+    {
+      "mode": "mobile",
+      "state": "title",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 146.55872827802625,
+          "stddev": 32.202518855567135,
+          "colored": 0.9993680884676145,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 6,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "title",
+          "corePhase": "plan",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 32,
+          "triangles": 36398,
+          "quality": "low",
+          "hash": "8d4a8937e0e16539",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9722473604826546,
+          "good": 3223,
+          "pixels": 3315
+        },
+        "size": 35274
+      },
+      "image": "mobile-title.jpg"
+    },
+    {
+      "mode": "mobile",
+      "state": "plan",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 114.80416008429687,
+          "stddev": 28.66325800336384,
+          "colored": 0.9992496050552923,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "plan",
+          "corePhase": "plan",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 36646,
+          "quality": "low",
+          "hash": "8d4a8937e0e16539",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9966817496229261,
+          "good": 3304,
+          "pixels": 3315
+        },
+        "size": 43189
+      },
+      "image": "mobile-plan.jpg"
+    },
+    {
+      "mode": "mobile",
+      "state": "plan-ghost",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 114.27714586628746,
+          "stddev": 28.88071520544439,
+          "colored": 0.9985387045813586,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "plan",
+          "corePhase": "plan",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": {
+            "x": 2,
+            "y": 12
+          },
+          "calls": 46,
+          "triangles": 37830,
+          "quality": "low",
+          "hash": "8d4a8937e0e16539",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9951734539969834,
+          "good": 3299,
+          "pixels": 3315
+        },
+        "size": 45047
+      },
+      "image": "mobile-plan-ghost.jpg"
+    },
+    {
+      "mode": "mobile",
+      "state": "season",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 115.36271721963107,
+          "stddev": 28.415594368996572,
+          "colored": 0.9992101105845181,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 5,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "season",
+          "corePhase": "season",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 32,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 36646,
+          "quality": "low",
+          "hash": "d0d439eed9e32af1",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9969834087481146,
+          "good": 3305,
+          "pixels": 3315
+        },
+        "size": 39287
+      },
+      "image": "mobile-season.jpg"
+    },
+    {
+      "mode": "mobile",
+      "state": "tally",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 115.1991574513319,
+          "stddev": 28.310282683965013,
+          "colored": 0.9992101105845181,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 14,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "tally",
+          "corePhase": "plan",
+          "season": 1,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [
+            31
+          ],
+          "total": 31,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 1,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 36646,
+          "quality": "low",
+          "hash": "d819e6979787afd8",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9966817496229261,
+          "good": 3304,
+          "pixels": 3315
+        },
+        "size": 36571
+      },
+      "image": "mobile-tally.jpg"
+    },
+    {
+      "mode": "mobile",
+      "state": "result-win",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 112.0660610847658,
+          "stddev": 39.493658240747244,
+          "colored": 0.9266587677725119,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "result",
+          "corePhase": "done",
+          "season": 3,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 12
+          },
+          "damage": [
+            26,
+            10,
+            3
+          ],
+          "total": 39,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 48,
+          "triangles": 49414,
+          "quality": "low",
+          "hash": "24a73a19c0255a92",
+          "result": {
+            "player": 39,
+            "idle": 128,
+            "rating": "優",
+            "ratio": 7,
+            "win": true
+          }
+        },
+        "palette": {
+          "share": 0.930316742081448,
+          "good": 3084,
+          "pixels": 3315
+        },
+        "size": 40960
+      },
+      "image": "mobile-result-win.jpg"
+    },
+    {
+      "mode": "mobile",
+      "state": "result-loss",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 113.07503949445591,
+          "stddev": 40.0799775765036,
+          "colored": 0.9186413902053713,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "result",
+          "corePhase": "done",
+          "season": 3,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [
+            31,
+            58,
+            39
+          ],
+          "total": 128,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 36646,
+          "quality": "low",
+          "hash": "b322e17a43d1ee49",
+          "result": {
+            "player": 128,
+            "idle": 128,
+            "rating": "不可",
+            "ratio": 0,
+            "win": false
+          }
+        },
+        "palette": {
+          "share": 0.9282051282051282,
+          "good": 3077,
+          "pixels": 3315
+        },
+        "size": 40625
+      },
+      "image": "mobile-result-loss.jpg"
+    },
+    {
+      "mode": "mobile",
+      "state": "notebook",
+      "report": {
+        "pixelOk": true,
+        "layoutOk": true,
+        "pixels": {
+          "mean": 114.79377303848315,
+          "stddev": 28.647440599582065,
+          "colored": 0.9993680884676145,
+          "width": 390,
+          "height": 844
+        },
+        "layout": {
+          "outside": [],
+          "overlap": [],
+          "count": 13,
+          "viewport": [
+            390,
+            844
+          ]
+        },
+        "snap": {
+          "phase": "notebook",
+          "corePhase": "plan",
+          "season": 0,
+          "counts": {
+            "fence": 2,
+            "plant": 2,
+            "placed": 0
+          },
+          "damage": [],
+          "total": 0,
+          "baseline": 128,
+          "muted": false,
+          "transientCount": 0,
+          "selectedTool": "fenceH",
+          "hoverCell": null,
+          "calls": 42,
+          "triangles": 36646,
+          "quality": "low",
+          "hash": "8d4a8937e0e16539",
+          "result": null
+        },
+        "palette": {
+          "share": 0.9969834087481146,
+          "good": 3305,
+          "pixels": 3315
+        },
+        "size": 47993
+      },
+      "image": "mobile-notebook.jpg"
+    }
+  ],
+  "perf": {
+    "calls": 42,
+    "triangles": 64886,
+    "quality": "high",
+    "dpr": 1,
+    "budget": {
+      "calls": 90,
+      "triangles": 300000
+    },
+    "ok": true
+  },
+  "perfMobile": {
+    "calls": 42,
+    "triangles": 36646,
+    "quality": "low",
+    "dpr": 1,
+    "budget": {
+      "calls": 60,
+      "triangles": 150000
+    },
+    "ok": true
+  },
+  "recTest": {
+    "has": true,
+    "keys": [
+      "seams",
+      "seamInfo",
+      "audioLog",
+      "done",
+      "begin",
+      "start",
+      "step",
+      "_restoreSetTimeout"
+    ],
+    "last": {
+      "film": true,
+      "filmed": 374,
+      "t": 12.4667,
+      "simT": 14,
+      "phase": "tally",
+      "state": "tally",
+      "done": false,
+      "transientCount": 1,
+      "calls": 48,
+      "triangles": 40374
+    },
+    "rows": 420,
+    "seams": [
+      239,
+      239
+    ],
+    "seamRows": [
+      {
+        "kind": "out",
+        "at": 239,
+        "simT": 8,
+        "stale": 0,
+        "live": 0
+      },
+      {
+        "kind": "in",
+        "at": 239,
+        "simT": 9.5333,
+        "stale": 0,
+        "live": 30
+      }
+    ],
+    "names": [
+      "scene:plan",
+      "loop:wind_loop",
+      "loop:sand_hiss",
+      "play:plant",
+      "play:fence",
+      "play:pencil",
+      "scene:season",
+      "play:clapper",
+      "play:gust",
+      "drive:",
+      "play:slump",
+      "scene:tally",
+      "play:shovel"
+    ],
+    "log": 31,
+    "phase": "tally",
+    "music": [
+      "bgm_plan",
+      "bgm_wind",
+      "bgm_plan"
+    ],
+    "ok": true
+  },
+  "audioDecode": [
+    {
+      "file": "fence.ogg",
+      "ok": true,
+      "duration": 0.8970833333333333
+    },
+    {
+      "file": "rotate.ogg",
+      "ok": true,
+      "duration": 0.2970833333333333
+    },
+    {
+      "file": "plant.ogg",
+      "ok": true,
+      "duration": 1.1
+    },
+    {
+      "file": "gust.ogg",
+      "ok": true,
+      "duration": 3.8
+    },
+    {
+      "file": "wind_loop.ogg",
+      "ok": true,
+      "duration": 10.6
+    },
+    {
+      "file": "sand_hiss.ogg",
+      "ok": true,
+      "duration": 8.999958333333334
+    },
+    {
+      "file": "slump.ogg",
+      "ok": true,
+      "duration": 1.3999583333333334
+    },
+    {
+      "file": "shovel.ogg",
+      "ok": true,
+      "duration": 0.7970833333333334
+    },
+    {
+      "file": "clapper.ogg",
+      "ok": true,
+      "duration": 1.6
+    },
+    {
+      "file": "pencil.ogg",
+      "ok": true,
+      "duration": 0.3470625
+    },
+    {
+      "file": "result_good.ogg",
+      "ok": true,
+      "duration": 3.8
+    },
+    {
+      "file": "result_bad.ogg",
+      "ok": true,
+      "duration": 3.6
+    },
+    {
+      "file": "bgm_plan.ogg",
+      "ok": true,
+      "duration": 53.18297916666667
+    },
+    {
+      "file": "bgm_wind.ogg",
+      "ok": true,
+      "duration": 49.85
+    },
+    {
+      "file": "fence.m4a",
+      "ok": true,
+      "duration": 0.9
+    },
+    {
+      "file": "rotate.m4a",
+      "ok": true,
+      "duration": 0.3
+    },
+    {
+      "file": "plant.m4a",
+      "ok": true,
+      "duration": 1.1
+    },
+    {
+      "file": "gust.m4a",
+      "ok": true,
+      "duration": 3.8
+    },
+    {
+      "file": "wind_loop.m4a",
+      "ok": true,
+      "duration": 10.6
+    },
+    {
+      "file": "sand_hiss.m4a",
+      "ok": true,
+      "duration": 8.999958333333334
+    },
+    {
+      "file": "slump.m4a",
+      "ok": true,
+      "duration": 1.3999583333333334
+    },
+    {
+      "file": "shovel.m4a",
+      "ok": true,
+      "duration": 0.8
+    },
+    {
+      "file": "clapper.m4a",
+      "ok": true,
+      "duration": 1.6
+    },
+    {
+      "file": "pencil.m4a",
+      "ok": true,
+      "duration": 0.3499583333333333
+    },
+    {
+      "file": "result_good.m4a",
+      "ok": true,
+      "duration": 3.8
+    },
+    {
+      "file": "result_bad.m4a",
+      "ok": true,
+      "duration": 3.6
+    },
+    {
+      "file": "bgm_plan.m4a",
+      "ok": true,
+      "duration": 53.18297916666667
+    },
+    {
+      "file": "bgm_wind.m4a",
+      "ok": true,
+      "duration": 49.85
+    }
+  ],
+  "notext": {
+    "marks": [
+      {
+        "id": "closeNotebook",
+        "mark": "close-notebook",
+        "visible": true,
+        "stroke": "#2a241e"
+      }
+    ],
+    "actions": [
+      {
+        "name": "rotate",
+        "share": 0.024305555555555556,
+        "changed": 350,
+        "pixels": 14400,
+        "ok": true
+      },
+      {
+        "name": "place-fence",
+        "share": 0.026458333333333334,
+        "changed": 381,
+        "pixels": 14400,
+        "ok": true
+      },
+      {
+        "name": "plant",
+        "share": 0.007916666666666667,
+        "changed": 114,
+        "pixels": 14400,
+        "ok": true
+      },
+      {
+        "name": "wait-wind",
+        "share": 0.058611111111111114,
+        "changed": 844,
+        "pixels": 14400,
+        "ok": true
+      }
+    ],
+    "resultDiff": 0.148325,
+    "ok": true
+  },
+  "envApi": {
+    "reset": true,
+    "legal": true,
+    "step": true,
+    "status": true,
+    "hash": true,
+    "ok": true
+  },
+  "errors": [],
+  "input": {
+    "desktop": {
+      "ok": true,
+      "started": true,
+      "season": true,
+      "restart": true,
+      "muted": true
+    },
+    "mobile": {
+      "ok": true,
+      "started": true,
+      "placed": true,
+      "previewFirstTap": true
+    }
+  },
+  "resultDiff": 0.148325
+}

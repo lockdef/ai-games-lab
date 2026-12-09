@@ -31,6 +31,7 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [昭和のブリキ玩具（印刷ブリキ）](showa-tin-toy-litho.md) | 平刷りリソの canvas シート＋地金 metalnessMap＋クリアコート、RoomEnvironment IBL、トイフォトの3層構図、Blender 自作モデル | 009 ブリキの配達便 | 大阪ブリキ玩具資料室, Sally Antiques, CJ3B, Te Manawa, 昭和のおもちゃミュージアム, three.js car example |
 | [blender-skills でプロップ自作＋asset-qa ゲート](blender-agent-skills-asset-gate.md) | エージェントがヘッドレス Blender でモデリング→UV→QA（z-fighting・裏返り・浮き）→web GLB。印刷画風は UV アトラスを先に決める | 009 ブリキの配達便 | EL4CTEO/blender-skills (AGENTS.md, asset-qa), 技術記事 vol.4 |
 | [三人称キャラ操作（three.js）](third-person-controller-threejs.md) | 汎用（カメラ追従・入力・ジャンプの手触り） | 005 バズさんぽ | awesome-gamedev-agent-skills, abratabia, Shane Brumback, orangeduck |
+| [Journey の砂シェーディング＋冬の鳥取砂丘パレット](journey-sand-tottori-palette.md) | 拡散コントラスト（N.y×0.3, saturate(4N·L)）、風向きに直角の風紋、リムと海面反射は max、きびしいキラ、写真の k-means から取った11色、野帳風 UI | 010 砂丘物見 | GDC 2013 John Edwards, Alan Zucconi Journey Sand 1-6, Wikimedia Commons 鳥取砂丘, Liu-Wu-Kimura 2023 |
 
 ## 共通の禁止事項（AIスロップの典型）
 紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。

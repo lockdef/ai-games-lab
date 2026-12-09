@@ -1,0 +1,10 @@
+# 石の土台 (stone plinth) - origin bottom centre, Z-up, top at z=0.9
+_g = box(3.62, 3.62, 0.05) | cut(box(3.5, 3.5, 0.3))
+base__stone = box(3.6, 3.6, 0.5, z0=0)
+  | bevel(vertical, 0.18, segs=2)
+  | add(box(3.1, 3.1, 0.42, z0=0.46) | bevel(vertical, 0.12, segs=2))
+  | cut(_g, at=(0, 0, 0.25))
+  | cut(box(0.7, 0.5, 0.36, z0=-0.05), at=[(0, -1.62, 0)])
+  | mat("stone", color=(0.80, 0.66, 0.48), roughness=0.9)
+base__cap = box(2.9, 2.9, 0.06, z0=0.86) | bevel(vertical, 0.08)
+  | mat("plaster", color=(0.95, 0.90, 0.80), roughness=0.85)

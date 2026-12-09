@@ -1,0 +1,614 @@
+{
+  "generated": "2026-12-09T09:22:00.544Z",
+  "method": "Game-Anything-inspired six checks, re-implemented locally",
+  "rows": [
+    {
+      "id": 4,
+      "name": "楽しくて公平",
+      "status": "PASS",
+      "summary": "informed 75.0%, random 1.7%, mono H/V/P 0.12/0.00/0.07; random mono 0.00/0.00/0.02",
+      "details": {
+        "informed": {
+          "win": 0.75,
+          "vals": [
+            27,
+            23,
+            26,
+            36,
+            57,
+            32,
+            25,
+            9,
+            12,
+            23,
+            46,
+            38,
+            45,
+            47,
+            14,
+            25,
+            16,
+            31,
+            53,
+            27,
+            9,
+            30,
+            25,
+            19,
+            14,
+            24,
+            55,
+            28,
+            44,
+            30,
+            27,
+            33,
+            24,
+            32,
+            56,
+            12,
+            10,
+            32,
+            29,
+            10,
+            30,
+            36,
+            40,
+            34,
+            19,
+            32,
+            46,
+            54,
+            33,
+            26,
+            31,
+            7,
+            24,
+            7,
+            17,
+            26,
+            43,
+            30,
+            61,
+            12
+          ],
+          "mean": 29.383333333333333
+        },
+        "random": {
+          "win": 0.016666666666666666,
+          "vals": [
+            76,
+            53,
+            66,
+            69,
+            56,
+            53,
+            61,
+            33,
+            88,
+            75,
+            111,
+            62,
+            47,
+            108,
+            43,
+            82,
+            51,
+            46,
+            56,
+            78,
+            24,
+            150,
+            63,
+            38,
+            104,
+            82,
+            102,
+            72,
+            65,
+            132,
+            70,
+            63,
+            45,
+            58,
+            87,
+            72,
+            29,
+            42,
+            50,
+            38,
+            80,
+            45,
+            86,
+            45,
+            47,
+            92,
+            92,
+            89,
+            33,
+            31,
+            69,
+            55,
+            68,
+            61,
+            65,
+            98,
+            71,
+            77,
+            97,
+            42
+          ],
+          "mean": 67.38333333333334
+        },
+        "monoRows": [
+          {
+            "type": "fenceH",
+            "informedMono": 0.11666666666666667,
+            "randomMono": 0
+          },
+          {
+            "type": "fenceV",
+            "informedMono": 0,
+            "randomMono": 0
+          },
+          {
+            "type": "plant",
+            "informedMono": 0.06666666666666667,
+            "randomMono": 0.016666666666666666
+          }
+        ],
+        "fenceOnly": {
+          "win": 0.15,
+          "vals": [
+            68,
+            32,
+            53,
+            85,
+            59,
+            58,
+            44,
+            13,
+            33,
+            51,
+            80,
+            54,
+            39,
+            107,
+            36,
+            67,
+            37,
+            45,
+            66,
+            58,
+            23,
+            71,
+            53,
+            27,
+            45,
+            50,
+            65,
+            75,
+            58,
+            41,
+            49,
+            49,
+            30,
+            45,
+            99,
+            49,
+            28,
+            20,
+            59,
+            32,
+            75,
+            33,
+            54,
+            34,
+            33,
+            69,
+            65,
+            72,
+            57,
+            22,
+            47,
+            47,
+            36,
+            41,
+            42,
+            68,
+            70,
+            48,
+            67,
+            23
+          ],
+          "mean": 50.93333333333333
+        },
+        "plantOnly": {
+          "win": 0.06666666666666667,
+          "vals": [
+            56,
+            57,
+            72,
+            63,
+            60,
+            66,
+            39,
+            52,
+            63,
+            52,
+            59,
+            65,
+            58,
+            106,
+            29,
+            64,
+            44,
+            49,
+            71,
+            78,
+            41,
+            52,
+            58,
+            47,
+            33,
+            42,
+            65,
+            39,
+            72,
+            55,
+            41,
+            49,
+            47,
+            85,
+            80,
+            41,
+            25,
+            46,
+            66,
+            43,
+            60,
+            67,
+            74,
+            37,
+            62,
+            59,
+            61,
+            88,
+            31,
+            42,
+            75,
+            53,
+            71,
+            55,
+            37,
+            48,
+            73,
+            59,
+            72,
+            61
+          ],
+          "mean": 56.916666666666664
+        },
+        "idleWin": {
+          "win": 0,
+          "vals": [
+            90,
+            55,
+            66,
+            82,
+            79,
+            97,
+            78,
+            48,
+            79,
+            73,
+            73,
+            59,
+            45,
+            144,
+            70,
+            68,
+            73,
+            81,
+            109,
+            121,
+            72,
+            80,
+            83,
+            49,
+            92,
+            84,
+            77,
+            61,
+            77,
+            50,
+            66,
+            72,
+            51,
+            58,
+            120,
+            66,
+            33,
+            60,
+            86,
+            43,
+            88,
+            51,
+            82,
+            61,
+            67,
+            86,
+            91,
+            104,
+            50,
+            56,
+            65,
+            79,
+            52,
+            71,
+            54,
+            82,
+            111,
+            69,
+            99,
+            53
+          ],
+          "mean": 74.01666666666667
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "分野のルールで決まる",
+      "status": "PASS",
+      "summary": "gaps downwind/lee/parallel/noplant 0.75/0.75/0.62/0.60; shadow change 0.98 move 0.60; repose change 0.97 move 0.18",
+      "details": {
+        "gaps": {
+          "mis:downwind": 0.75,
+          "mis:lee": 0.75,
+          "mis:parallel": 0.6166666666666667,
+          "mis:noplant": 0.6
+        },
+        "ablations": {
+          "shadow": {
+            "changed": 0.9833333333333333,
+            "informedWin": 0.75,
+            "ablatedWin": 0.15,
+            "move": 0.6
+          },
+          "repose": {
+            "changed": 0.9666666666666667,
+            "informedWin": 0.75,
+            "ablatedWin": 0.9333333333333333,
+            "move": 0.18333333333333332
+          }
+        },
+        "applicable": {
+          "K1": 1,
+          "K2": 1,
+          "K4": 1,
+          "K5": 1
+        },
+        "knowledgeBad": []
+      }
+    },
+    {
+      "id": 6,
+      "name": "再現できて学習できる",
+      "status": "PASS",
+      "summary": "determinism true; env Node legal=true; mastery random -0.011 < greedy 0.315 < informed 0.625, CI gaps [0.218,0.433], [0.267,0.353]",
+      "details": {
+        "hashes": [
+          "c01249938bdf6dee",
+          "c01249938bdf6dee",
+          "c01249938bdf6dee"
+        ],
+        "determinism": true,
+        "envApiNode": {
+          "legal": true,
+          "step": true,
+          "status": true
+        },
+        "mastery": {
+          "means": {
+            "random": -0.01053715133064494,
+            "greedy": 0.3152765965418342,
+            "informed": 0.6254652160784719
+          },
+          "ciGR": [
+            0.218192530899146,
+            0.43343496484581234
+          ],
+          "ciIG": [
+            0.26746355417201323,
+            0.3529136849012621
+          ],
+          "seeds": [
+            5000,
+            5063
+          ]
+        }
+      }
+    },
+    {
+      "id": 1,
+      "name": "開いて遊べる",
+      "status": "PASS",
+      "summary": "launch errors=0, captures=16, key=true, touch=true, restart=true",
+      "details": {
+        "errors": [],
+        "input": {
+          "desktop": {
+            "ok": true,
+            "started": true,
+            "season": true,
+            "restart": true,
+            "muted": true
+          },
+          "mobile": {
+            "ok": true,
+            "started": true,
+            "placed": true,
+            "previewFirstTap": true
+          }
+        },
+        "evidenceRun": "run-2026-12-09T09-20-02-836Z"
+      }
+    },
+    {
+      "id": 2,
+      "name": "初見でわかる",
+      "status": "PASS",
+      "summary": "marks=1, actions rotate:0.024 place-fence:0.026 plant:0.008 wait-wind:0.059, resultDiff=0.148",
+      "details": {
+        "marks": [
+          {
+            "id": "closeNotebook",
+            "mark": "close-notebook",
+            "visible": true,
+            "stroke": "#2a241e"
+          }
+        ],
+        "actions": [
+          {
+            "name": "rotate",
+            "share": 0.024305555555555556,
+            "changed": 350,
+            "pixels": 14400,
+            "ok": true
+          },
+          {
+            "name": "place-fence",
+            "share": 0.026458333333333334,
+            "changed": 381,
+            "pixels": 14400,
+            "ok": true
+          },
+          {
+            "name": "plant",
+            "share": 0.007916666666666667,
+            "changed": 114,
+            "pixels": 14400,
+            "ok": true
+          },
+          {
+            "name": "wait-wind",
+            "share": 0.058611111111111114,
+            "changed": 844,
+            "pixels": 14400,
+            "ok": true
+          }
+        ],
+        "resultDiff": 0.148325,
+        "ok": true
+      }
+    },
+    {
+      "id": 3,
+      "name": "スタイルどおりきれい",
+      "status": "PASS",
+      "summary": "evidence JPEG=16, palette min 91.8%, glow PASS",
+      "details": {
+        "paletteMin": 0.9184027777777778,
+        "glow": [
+          {
+            "file": "desktop-notebook.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-plan-ghost.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-plan.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-result-loss.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-result-win.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-season.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-tally.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-title.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-notebook.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-plan-ghost.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-plan.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-result-loss.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-result-win.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-season.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-tally.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-title.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          }
+        ]
+      }
+    }
+  ]
+}
