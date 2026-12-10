@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T21:06:14.605Z",
+  "generated": "2026-12-10T14:01:17.821Z",
   "method": "Game-Anything-inspired six checks, re-implemented locally",
   "rows": [
     {
@@ -194,19 +194,49 @@
       "id": 1,
       "name": "開いて遊べる",
       "status": "PASS",
-      "summary": "errors=0, captures=22, Enter=true, tap=true, build mouse/touch=true/true, retry 53 ms",
+      "summary": "errors=0, captures=28, Enter=true, tap=true, build mouse/touch=true/true, retry 66 ms",
       "details": {
         "errors": [],
-        "evidenceRun": "run-2026-12-09T21-04-44-398Z"
+        "evidenceRun": "run-2026-12-10T13-59-42-913Z"
       }
     },
     {
       "id": 2,
       "name": "文字なしでも分かる",
       "status": "PASS",
-      "summary": "marks=15, actions overlay-cycle:0.159 paint-road:0.009 build-coal:0.009, resultDiff=0.400",
+      "summary": "marks=15, actions overlay-cycle:0.282 paint-road:0.011 build-coal:0.010, resultDiff=0.446",
       "details": {
         "marks": [
+          {
+            "mark": "pause",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "normal",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "fast",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "tax-down",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
+          {
+            "mark": "tax-up",
+            "svg": true,
+            "drawn": true,
+            "visible": true
+          },
           {
             "mark": "road",
             "svg": true,
@@ -266,56 +296,26 @@
             "svg": true,
             "drawn": true,
             "visible": true
-          },
-          {
-            "mark": "tax-down",
-            "svg": true,
-            "drawn": true,
-            "visible": true
-          },
-          {
-            "mark": "tax-up",
-            "svg": true,
-            "drawn": true,
-            "visible": true
-          },
-          {
-            "mark": "pause",
-            "svg": true,
-            "drawn": true,
-            "visible": true
-          },
-          {
-            "mark": "normal",
-            "svg": true,
-            "drawn": true,
-            "visible": true
-          },
-          {
-            "mark": "fast",
-            "svg": true,
-            "drawn": true,
-            "visible": true
           }
         ],
         "actions": [
           {
             "name": "overlay-cycle",
-            "share": 0.159,
+            "share": 0.2819,
             "ok": true
           },
           {
             "name": "paint-road",
-            "share": 0.009,
+            "share": 0.0107,
             "ok": true
           },
           {
             "name": "build-coal",
-            "share": 0.0091,
+            "share": 0.0097,
             "ok": true
           }
         ],
-        "resultDiff": 0.3997,
+        "resultDiff": 0.4463,
         "ok": true
       }
     },
@@ -323,92 +323,92 @@
       "id": 3,
       "name": "画風どおりきれい",
       "status": "PASS",
-      "summary": "JPEG=22, palette min 95.8%, glow PASS",
+      "summary": "JPEG=28, palette min 94.0%, glow PASS",
       "details": {
-        "paletteMin": 0.9576,
+        "paletteMin": 0.9404,
         "glow": [
           {
             "file": "desktop-city-full.jpg",
             "pass": true,
-            "neon": 0.0007,
+            "neon": 0.0002,
             "halo": 0
           },
           {
             "file": "desktop-city.jpg",
             "pass": true,
-            "neon": 0.0099,
+            "neon": 0.0096,
             "halo": 0
           },
           {
             "file": "desktop-closeup.jpg",
             "pass": true,
-            "neon": 0.0025,
+            "neon": 0.0009,
             "halo": 0
           },
           {
             "file": "desktop-kessan.jpg",
             "pass": true,
-            "neon": 0.0001,
+            "neon": 0,
             "halo": 0
           },
           {
             "file": "desktop-overlay-landvalue.jpg",
             "pass": true,
-            "neon": 0.0007,
+            "neon": 0.0001,
             "halo": 0
           },
           {
             "file": "desktop-overlay-pollution.jpg",
             "pass": true,
-            "neon": 0.0007,
+            "neon": 0.0001,
             "halo": 0
           },
           {
             "file": "desktop-play-early.jpg",
             "pass": true,
-            "neon": 0.0002,
+            "neon": 0,
             "halo": 0
           },
           {
             "file": "desktop-play-mid.jpg",
             "pass": true,
-            "neon": 0.0002,
+            "neon": 0.0001,
             "halo": 0
           },
           {
             "file": "desktop-result-loss.jpg",
             "pass": true,
-            "neon": 0.0001,
+            "neon": 0,
             "halo": 0
           },
           {
             "file": "desktop-result-win.jpg",
             "pass": true,
-            "neon": 0.0016,
+            "neon": 0.0009,
             "halo": 0
           },
           {
             "file": "desktop-title.jpg",
             "pass": true,
-            "neon": 0.0006,
+            "neon": 0.0001,
             "halo": 0
           },
           {
             "file": "mobile-city-full.jpg",
             "pass": true,
-            "neon": 0.0008,
+            "neon": 0.0001,
             "halo": 0
           },
           {
             "file": "mobile-city.jpg",
             "pass": true,
-            "neon": 0.0083,
-            "halo": 0
+            "neon": 0.0077,
+            "halo": 0.055
           },
           {
             "file": "mobile-closeup.jpg",
             "pass": true,
-            "neon": 0.0013,
+            "neon": 0,
             "halo": 0
           },
           {
@@ -420,43 +420,79 @@
           {
             "file": "mobile-overlay-landvalue.jpg",
             "pass": true,
-            "neon": 0.0005,
+            "neon": 0.0001,
             "halo": 0
           },
           {
             "file": "mobile-overlay-pollution.jpg",
             "pass": true,
-            "neon": 0.0005,
+            "neon": 0,
             "halo": 0
           },
           {
             "file": "mobile-play-early.jpg",
             "pass": true,
             "neon": 0,
-            "halo": 0.095
+            "halo": 0.009
           },
           {
             "file": "mobile-play-mid.jpg",
             "pass": true,
-            "neon": 0.0001,
+            "neon": 0,
             "halo": 0
           },
           {
             "file": "mobile-result-loss.jpg",
             "pass": true,
-            "neon": 0.0001,
+            "neon": 0,
             "halo": 0
           },
           {
             "file": "mobile-result-win.jpg",
             "pass": true,
-            "neon": 0.002,
+            "neon": 0.0015,
             "halo": 0
           },
           {
             "file": "mobile-title.jpg",
             "pass": true,
-            "neon": 0.0006,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "tablet-kessan.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "tablet-play-mid.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "tablet-result-win.jpg",
+            "pass": true,
+            "neon": 0.0013,
+            "halo": 0
+          },
+          {
+            "file": "tablet-title.jpg",
+            "pass": true,
+            "neon": 0.0003,
+            "halo": 0
+          },
+          {
+            "file": "tabletL-result-win.jpg",
+            "pass": true,
+            "neon": 0.001,
+            "halo": 0
+          },
+          {
+            "file": "tabletL-title.jpg",
+            "pass": true,
+            "neon": 0.0001,
             "halo": 0
           }
         ]

@@ -21,10 +21,10 @@ function lab([r, g, b]) {
   const f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
   return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
 }
-// The declared grade (tilt-shift pass: saturation x1.25, contrast x1.08) and the lit/shade band of a painted model.
+// The declared grade (tilt-shift pass: saturation x1.12, contrast x1.06; visual2) and the lit/shade band of a painted model.
 function graded(hex, f) {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255), l = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  return c.map((v) => l + (v - l) * 1.25).map((v) => Math.max(0, Math.min(255, Math.round(((v * f - 0.5) * 1.08 + 0.5) * 255))));
+  return c.map((v) => l + (v - l) * 1.12).map((v) => Math.max(0, Math.min(255, Math.round(((v * f - 0.5) * 1.06 + 0.5) * 255))));
 }
 const PAL = PALETTE_LIST.flatMap((h) => [0.6, 0.72, 0.86, 1, 1.12].map((f) => lab(graded(h, f)))); // sunlit to the shaded side of a model on a sunny day
 function paletteShare(det) {
@@ -87,8 +87,10 @@ try {
   const desk = await openPage(br, base + '?seed=7&q=high', { width: 1280, height: 720, errors });
   const phone = await openPage(br, base + '?seed=7&q=low', { width: 390, height: 844, mobile: true, dpr: 2, errors });
   E.gl = await desk.ev(`(()=>{const gl=window.__three.renderer.getContext();const e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()`);
-  for (const [tag, pg] of [['desktop', desk], ['mobile', phone]]) {
-    for (const st of STATES) {
+  const tab = await openPage(br, base + '?seed=7&q=low', { width: 768, height: 1024, mobile: false, errors }); // tablet portrait (visual2)
+  const tabL = await openPage(br, base + '?seed=7&q=low', { width: 1024, height: 768, mobile: false, errors }); // tablet landscape (visual2)
+  for (const [tag, pg] of [['desktop', desk], ['mobile', phone], ['tablet', tab], ['tabletL', tabL]]) {
+    for (const st of tag === 'tablet' ? ['title', 'play-mid', 'kessan', 'result-win'] : tag === 'tabletL' ? ['title', 'result-win'] : STATES) {
       log(tag, st);
       await pg.ev(`window.__qa.setState(${JSON.stringify(st)}).then(()=>1)`);
       await pg.frames(4);
@@ -110,7 +112,7 @@ try {
   };
   const lowDesk = await openPage(br, base + '?seed=7&q=low', { width: 1280, height: 720, errors });
   E.perf = { high: await perfOf(desk), low: await perfOf(lowDesk), lowPhone: await perfOf(phone) };
-  await desk.close(); await lowDesk.close(); await phone.close();
+  await desk.close(); await lowDesk.close(); await phone.close(); await tab.close(); await tabL.close();
   log('---------- 3.');
   // ---------- 3. real input: keys and mouse on desktop ----------
   const inp = await openPage(br, base + '?seed=7&q=low', { width: 1280, height: 720, errors });
@@ -139,7 +141,7 @@ try {
   await inp.key('KeyF', 'f'); I.fast = (await inp.ev('window.__qa.snapshot()')).speed === 'fast';
   // 決算 must appear when month 12 closes (1年4月 + 12 months = 2年4月), using the real clock at 速い
   let kessan = null; const tK = Date.now();
-  while (Date.now() - tK < 20000) { const sn = await inp.ev('window.__qa.snapshot()'); const vis = await inp.ev(`!document.getElementById('kessanCard').classList.contains('hidden')`); if (vis) { kessan = { month: sn.month, date: sn.date, ms: Date.now() - tK }; break; } await sleep(40); }
+  while (Date.now() - tK < 20000) { const { sn, vis } = await inp.ev(`(()=>({ sn: window.__qa.snapshot(), vis: !document.getElementById('kessanCard').classList.contains('hidden') }))()`); if (vis) { kessan = { month: sn.month, date: sn.date, ms: Date.now() - tK }; break; } await sleep(40); } // month and card read in one evaluation (no race)
   I.kessan = kessan; I.kessanAt12 = !!kessan && kessan.month === 12;
   if (kessan) { await inp.ev(`document.getElementById('kessanCard').click()`); await inp.frames(2); I.kessanTapClose = await inp.ev(`document.getElementById('kessanCard').classList.contains('hidden')`); }
   await inp.ev('window.__qa.setState("result-loss").then(()=>1)');
@@ -168,7 +170,7 @@ try {
   // ---------- 5. no-text readability (Game-Anything check 2) ----------
   const nt = await openPage(br, base + '?seed=7&q=low', { width: 1280, height: 720, errors });
   await nt.ev('window.__qa.setState("play-mid").then(()=>1)'); await nt.ev('window.__qa.hideTextCss()');
-  const marks = await nt.ev(`[...document.querySelectorAll('#toolBar [data-mark]')].map(b=>{const s=b.querySelector('svg');const r=b.getBoundingClientRect();const p=s&&[...s.querySelectorAll('path,circle,rect')].some(e=>{const cs=getComputedStyle(e);return (cs.stroke!=='none'&&cs.stroke!=='')||(cs.fill!=='none'&&cs.fill!=='')});return {mark:b.dataset.mark,svg:!!s,drawn:!!p,visible:r.width>20&&r.height>20}})`);
+  const marks = await nt.ev(`[...document.querySelectorAll('#toolBar [data-mark], #hud [data-mark]')].map(b=>{const s=b.querySelector('svg');const r=b.getBoundingClientRect();const p=s&&[...s.querySelectorAll('path,circle,rect')].some(e=>{const cs=getComputedStyle(e);return (cs.stroke!=='none'&&cs.stroke!=='')||(cs.fill!=='none'&&cs.fill!=='')});return {mark:b.dataset.mark,svg:!!s,drawn:!!p,visible:r.width>20&&r.height>20}})`);
   const det = () => nt.ev('window.__qa.captureDetailed(8)');
   const action = async (name, setup, act) => { await nt.ev(setup); await nt.frames(3); const a = await det(); await nt.ev(act); await nt.frames(40); const b = await det(); const share = diffShare(a, b); return { name, share: +share.toFixed(4), ok: share >= 0.001 }; };
   const actions = [
@@ -218,7 +220,7 @@ add('R06', v(I.kessanAt12 && I.kessanTapClose && pair('kessan')), 'evidence.json
 add('R07', v(pair('city') && cap('desktop', 'city')?.phase === 'city'), 'desktop-city.jpg / mobile-city.jpg', why('city'), 'ヒットストップの手応えは未確認');
 add('R08', v(pair('result-win') && pair('result-loss') && (E.notext?.resultDiff ?? 0) >= 0.01 && I.retry), 'desktop-result-*.jpg + retry', `勝ち/負けの画面差 ${E.notext?.resultDiff}; R でもう一度 ${I.retryMs} ms`, '');
 const layoutAll = (E.captures || []).every((c) => c.layout.ok);
-add('R09', v(layoutAll), 'evidence.json captures[].layout', layoutAll ? `11状態×2サイズで画面外・重なり・はみ出し 0、スマホ文字14px以上・ボタン44px以上` : (E.captures || []).filter((c) => !c.layout.ok).map((c) => c.tag + '-' + c.state).join(', '), '');
+add('R09', v(layoutAll), 'evidence.json captures[].layout', layoutAll ? `11状態×2サイズ＋タブレット 768x1024 の4状態と 1024x768 の2状態で画面外・重なり・はみ出し 0、スマホ文字14px以上・ボタン44px以上` : (E.captures || []).filter((c) => !c.layout.ok).map((c) => c.tag + '-' + c.state).join(', '), '');
 add('R10', v(errors.length === 0 && !E.fatal), 'evidence.json errors', errors.length ? errors.slice(0, 3).join(' | ') : 'error / exception 0', '');
 const perfOk = P.high && P.low && P.high.calls < 120 && P.high.triangles < 300000 && P.low.calls < 80 && P.low.triangles < 150000 && P.lowPhone?.calls < 80 && P.lowPhone?.triangles < 150000 && (P.low.triangles !== P.high.triangles);
 add('R11', v(perfOk), 'evidence.json perf', `HIGH ${P.high?.calls} calls/${P.high?.triangles} tris; LOW ${P.low?.calls}/${P.low?.triangles}; phone LOW ${P.lowPhone?.calls}/${P.lowPhone?.triangles}`, 'フレーム時間は qa/bench.json（vsync 解除）');
