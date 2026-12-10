@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.9｜「作る→確かめる→出す」を1本で：ゲーム制作エージェント OpenGame</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-11/">レポート 12/11</a>
+      <a href="../../articles/2026-12-11-opengame-remix-playtest-agent/">技術記事 vol.9</a>
+      <a href="../../reports/2026-12-10/">レポート 12/10</a>
+      <a href="../../articles/2026-12-10-charakuru-vrm-agent-pipeline/">技術記事 vol.8</a>
+      <a href="../../reports/2026-12-09/">レポート 12/09</a>
+      <a href="../../articles/2026-12-09-sprite-stacking-agent-skill/">技術記事 vol.7</a>
+      <a href="../../reports/2026-12-08/">レポート 12/08</a>
+      <a href="../../articles/2026-12-08-game-anything-learning-games/">技術記事 vol.6</a>
+      <a href="../../reports/2026-12-07/">レポート 12/07</a>
+      <a href="../../articles/2026-12-07-forma-agent-3d-modeling/">技術記事 vol.5</a>
+      <a href="../../reports/2026-12-06/">レポート 12/06</a>
+      <a href="../../articles/2026-12-06-blender-agent-skills/">技術記事 vol.4</a>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 vol.9 · 2026-12-11（日本時間）</p>
+    <h1>技術記事 vol.9｜「作る→確かめる→出す」を1本で：ゲーム制作エージェント OpenGame</h1>
+    <p class="lede">Claude Code や Codex を「ゲームスタジオ」にする OSS、OpenGame。テンプレを Remix し、AI に検証・試遊・カバー撮影・トレーラーまでやらせて出す。しくみ・入れ方・公式入口との比較。</p>
+<nav><ul class="toc"><li><a href="#s0">3行でいうと</a></li><li><a href="#s1">しくみ：Studio＋MCP＋Skills</a></li><li><a href="#s2">Remix → 検証 → 試遊 → 公開</a></li><li><a href="#s3">MCP ツール一覧</a></li><li><a href="#s4">入れ方</a></li><li><a href="#s5">最初のお題</a></li><li><a href="#s6">公式の「エージェント入口」と比べる</a></li><li><a href="#s7">注意点</a></li><li><a href="#s8">VRChat・Unity の目線で</a></li><li><a href="#s9">今日試せること</a></li><li><a href="#s10">出典</a></li></ul></nav>
+<section id="s0"><h2>3行でいうと</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/nexu-io/opengame/main/docs/readme/opengame-hero.webp" alt="OpenGame の README ヒーロー画像。ロゴとゲーム群" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:2048/1152;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>README のヒーロー画像（OpenGame ロゴとゲーム群）</figcaption>
+</figure>
+<ul><li>手元のエージェント（Claude Code・Codex など22種）を、ゲーム制作用の MCP とスキルにつなぐ。</li><li>白紙から作らず、遊べるテンプレの骨格（物理・勝敗）を残して見た目だけ差し替える＝Remix。</li><li>AI が自動でチェック・シミュレーション・ヘッドレス試遊・カバー撮影・トレーラーまでやる。</li></ul>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><td>リポジトリ</td><td><a href="https://github.com/nexu-io/opengame" rel="noopener">https://github.com/nexu-io/opengame</a></td></tr><tr><td>スター</td><td>6,601★（12/11朝の取得時点）</td></tr><tr><td>ライセンス</td><td>Apache-2.0</td></tr><tr><td>版</td><td>v0.0.1・Releasesなし・毎日更新</td></tr><tr><td>出力</td><td>HTML5／Canvas／Three.js の Web ゲーム</td></tr><tr><td>費用の考え方</td><td>BYOA（自分のエージェント）＋BYOK（自分の API キー）</td></tr></tbody></table></div>
+</section><section id="s1"><h2>しくみ：Studio＋MCP＋Skills</h2>
+<figure>
+  <img src="https://raw.githubusercontent.com/nexu-io/opengame/main/docs/readme/agents/local-agents.png" alt="OpenGame が対応する22種のローカルエージェントのロゴ一覧" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:1360/390;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>対応する22種のローカルエージェント（README より）</figcaption>
+</figure>
+<div class="pipeline">
+<div class="step"><strong>人</strong><span>アイデア・確認</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>エージェント</strong><span>Claude Code・Codex・Cursor・Gemini CLI など</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Skills／stdio MCP</strong><span>opengame・openmotion-game／mcp.ts</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>OpenGame Studio</strong><span>ローカル Web UI：ギャラリー・Remix・公開</span></div>
+</div>
+<ul><li><strong>Studio</strong>：ローカルで動く Web UI。テンプレのギャラリー、Remix、公開パネル。</li><li><strong>stdio MCP サーバー</strong>（<code>mcp.ts</code>）：作成・検証・試遊・カバー撮影・トレーラー。</li><li><strong>Skills</strong>：入口の <code>opengame</code> と、作業手順の <code>openmotion-game</code>＋参照ハンドブック。</li></ul>
+<p>中身は「Game-as-Code」。1ゲーム＝<code>index.html</code>＋決定的な <code>logic.js</code>（3D なら同梱 Three.js）＋設計メモ <code>design/plan.md</code>・<code>design/style.md</code>・<code>design/assets.csv</code>・<code>design/verification.md</code>。</p>
+<p>ファイルなので、エージェントが読んで・書いて・検証できる。</p>
+</section><section id="s2"><h2>Remix → 検証 → 試遊 → 公開</h2>
+<div class="grid cols-3">
+<figure>
+  <img src="https://raw.githubusercontent.com/nexu-io/opengame/main/templates/games/tidebreaker/cover.webp" alt="Tidebreaker のカバー。嵐の群島を走る3Dボートレース" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Tidebreaker：3D 嵐の群島ボートレース（オフラインで遊べる）</figcaption>
+</figure>
+<figure>
+  <img src="https://raw.githubusercontent.com/nexu-io/opengame/main/templates/games/lantern-hop/cover.webp" alt="Lantern Hop のカバー。月夜の屋根を跳ぶ狐と提灯" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Lantern Hop：狐と提灯の2段ジャンプ（Remix 例のもと）</figcaption>
+</figure>
+<figure>
+  <img src="https://raw.githubusercontent.com/nexu-io/opengame/main/templates/games/neon-drift/cover.webp" alt="Neon Drift のカバー。ネオンのレース" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>Neon Drift：ネオンのレース</figcaption>
+</figure>
+</div>
+<ol class="steps-list"><li><strong>create（または Remix）</strong>：下書きを作る。2D／Three.js 3D／9:16 playableAd。テンプレから Remix も可。</li><li><strong>validate</strong>：静的チェック＋50tick スモーク（1tick 5ms 未満）。</li><li><strong>simulate</strong>：3段階の決定的シミュレーション：上手い reference ルートが勝つ／弱いルートが苦戦／idle は負ける（2500tick 未満）。</li><li><strong>playtest</strong>：ヘッドレス Chrome で1〜4クライアント。キー・マウス・タッチ、390×844 のモバイル表示、コンソール／ネットワークエラー0。</li><li><strong>capture_cover</strong>：1280×720 の PNG カバーを撮る。</li><li><strong>trailer</strong>：5秒×3本の実プレイをつないで約19秒の MP4。</li><li><strong>publish</strong>：再検証してローカル市場へ。クラウド Web や各プラットフォームにも。</li></ol>
+<div class="callout"><p class="lead">ポイント</p><p>simulate は「放置でも勝てる」「上手くても勝てない」といったバランス崩れを、人が遊ぶ前に見つける仕掛け。</p></div>
+</section><section id="s3"><h2>MCP ツール一覧</h2>
+<div class="table-wrap"><table><thead><tr><th>ツール</th><th>役目</th></tr></thead><tbody><tr><td>openmotion_game_create</td><td>下書き作成（2D／Three.js 3D／9:16 playableAd）</td></tr><tr><td>openmotion_game_get</td><td>状態とファイル一覧</td></tr><tr><td>openmotion_game_read_file</td><td>ファイルを読む</td></tr><tr><td>openmotion_game_write_files</td><td>まとめて書く（1ゲーム最大100ファイル／8MiB）</td></tr><tr><td>openmotion_game_update_meta</td><td>タイトル・操作説明・多言語メタ</td></tr><tr><td>openmotion_game_validate</td><td>静的チェック＋50tickスモーク</td></tr><tr><td>openmotion_game_simulate</td><td>3段階の決定的シミュレーション</td></tr><tr><td>openmotion_game_playtest</td><td>ヘッドレスChromeで試遊</td></tr><tr><td>openmotion_game_capture_cover</td><td>1280×720 カバー撮影</td></tr><tr><td>openmotion_game_trailer</td><td>約19秒トレーラーMP4</td></tr><tr><td>openmotion_game_set_status</td><td>building / ready / failed</td></tr><tr><td>openmotion_game_publish</td><td>再検証してローカルカタログへ</td></tr></tbody></table></div>
+<p>README の「12 Dedicated Game MCP Tools」より。なお、ソースから動かすと既定は 15 ツールの OpenDesign Kernel v2（<code>opendesign_*</code>）。上の <code>openmotion_*</code> もサーバー側で受け付ける。古い名前を一覧に出したいときだけ env に <code>&quot;OPENDESIGN_MCP_KERNEL&quot;: &quot;legacy&quot;</code>。</p>
+</section><section id="s4"><h2>入れ方</h2>
+<div class="table-wrap"><table><thead><tr><th>必要なもの</th><th>メモ</th></tr></thead><tbody><tr><td>Git・Git LFS・npm</td><td></td></tr><tr><td>Node.js 22.18 以上</td><td>CI は 26.11.1</td></tr><tr><td>stdio MCP 対応のローカルエージェント</td><td>遊ぶだけなら不要</td></tr><tr><td>Chrome／Chromium</td><td>自動スクショ・試遊</td></tr><tr><td>FFmpeg／ffprobe</td><td>トレーラー</td></tr><tr><td>画像・音楽・音声生成の鍵</td><td>使うときだけ。無ければ Canvas/SVG と Web Audio の手続き生成</td></tr></tbody></table></div>
+<ol class="steps-list"><li><strong>いちばん簡単</strong>：エージェントに1文渡す（README Quick Start 1）。</li><li><strong>Skill を入れる</strong>：<code>npx skills add</code> で <code>opengame</code> スキル（Quick Start 2）。</li><li><strong>ソースから起動</strong>：clone → <code>npm ci</code> → <code>npm run build:studio</code> → <code>npm start</code>（Quick Start 3）。</li><li><strong>MCP をつなぐ</strong>：必要なら手動で設定（セットアップ文書）。</li></ol>
+<p>① エージェントに渡す1文（README Quick Start 1）</p>
+<pre><code>Follow https://github.com/nexu-io/opengame/blob/main/docs/opengame-setup.md to connect OpenGame to this agent and open the Game Studio template gallery.</code></pre>
+<p>② Skill を入れる（README Quick Start 2）</p>
+<pre><code>npx skills add https://github.com/nexu-io/opengame/tree/skills --skill opengame</code></pre>
+<p>セットアップ文書の版（バージョン固定・対象指定）。<code>AGENT</code> は Codex なら <code>codex</code>、Claude Code なら <code>claude-code</code>、専用ターゲットが無いホストは <code>universal</code>。</p>
+<pre><code>npx --yes skills@1.9.0 add https://github.com/nexu-io/opengame/tree/skills --skill opengame --global --agent AGENT --copy --yes</code></pre>
+<p>③ ソースから起動（README Quick Start 3）</p>
+<pre><code>git -c filter.lfs.process= -c filter.lfs.smudge= -c filter.lfs.required=false clone --depth 1 --single-branch --branch main https://github.com/nexu-io/opengame.git
+cd opengame
+git lfs install --local --skip-smudge
+npm ci
+npm run build:studio
+npm start</code></pre>
+<p>セットアップ文書では <code>npm ci --include=optional</code>。作業データはチェックアウトの外に置く：</p>
+<pre><code>export MOTION_DATA_DIR=&quot;$HOME/.opengame/workspace&quot;
+npm run prepare:account
+npm start</code></pre>
+<p>Windows PowerShell：</p>
+<pre><code>$env:MOTION_DATA_DIR = Join-Path $env:USERPROFILE &#x27;.opengame\workspace&#x27;
+npm run prepare:account
+npm start</code></pre>
+<p>起動時に返る <code>previewUrl</code> に <code>/game</code> を付けて開く（ポートは固定ではない）。</p>
+<p>④ MCP 手動設定（セットアップ文書の版）</p>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;opengame&quot;: {
+      &quot;command&quot;: &quot;/absolute/path/to/node&quot;,
+      &quot;args&quot;: [
+        &quot;--experimental-strip-types&quot;,
+        &quot;/absolute/path/to/opengame/mcp.ts&quot;
+      ],
+      &quot;env&quot;: {
+        &quot;MOTION_DATA_DIR&quot;: &quot;/absolute/path/to/.opengame/workspace&quot;
+      }
+    }
+  }
+}</code></pre>
+<ul><li>Claude Code：上の stdio MCP を追加 → <code>openmotion-game</code> skill を入れる → <code>/mcp</code> で確認。</li><li>Codex CLI：チェックアウトで <code>bash scripts/install-motion.command</code>。</li><li>つながったかは <code>opendesign_discover</code>（<code>{&quot;target&quot;: &quot;workspace&quot;}</code>）で確かめる。設定を保存しただけでは接続の証拠にならない。</li><li>更新は <code>npm run update</code>（<code>--check</code> で確認のみ）。</li></ul>
+<div class="callout"><p class="lead">確かめたこと（12/11 朝）</p><p>上の <code>git ... clone --depth 1 ...</code> は成功（LFS 無しで約617MB）。<code>package.json</code> に <code>start</code>／<code>build:studio</code>／<code>prepare:account</code>／<code>update</code> があり、<code>skills@1.9.0</code> も npm に存在。<code>npm ci</code> 以降と、実際の Remix・試遊はまだ試していない（README の手順として掲載）。</p></div>
+</section><section id="s5"><h2>最初のお題</h2>
+<p>README にある最初の例（原文そのまま）：</p>
+<pre><code>Use openmotion-game to remix the &quot;Lantern Hop&quot; template into a cyberpunk rain-city cat runner. Keep the double-jump physics and endless scoring loop, replace the fox and lanterns with a neon cyber-cat and holo-batteries, generate new key art and synthwave BGM, then validate, playtest, and capture a fresh cover.</code></pre>
+<p>ざっくり：Lantern Hop を「雨のサイバーパンク都市を走る猫」に Remix。2段ジャンプの物理とエンドレスの得点ループは残し、狐と提灯をネオンの猫とホロ電池に。キーアートとシンセウェーブ BGM を作り直し、最後に validate・playtest・カバー撮影。</p>
+</section><section id="s6"><h2>公式の「エージェント入口」と比べる</h2>
+<div class="table-wrap"><table><thead><tr><th></th><th>OpenGame</th><th>UE5.9 Unreal Assistant＋Unreal MCP</th><th>Unity 6.7 LTS＋Unity CLI</th></tr></thead><tbody><tr><td>出力</td><td>HTML5/Canvas/Three.js の Web ゲーム</td><td>Unreal プロジェクト</td><td>Unity プロジェクト</td></tr><tr><td>エージェント</td><td>22種のローカルエージェント（MCP＋Skills）</td><td>Claude Code・Codex・Cursor・OpenCode・ACP（パネル）、任意の MCP クライアント（ターミナル）</td><td>コーディングエージェントが CLI で操作（動画説明より）</td></tr><tr><td>検証</td><td>validate／simulate／ヘッドレス試遊／カバー／トレーラー</td><td>自動テスト実行ツールあり（Unreal MCP 文書）</td><td>（未調査）</td></tr><tr><td>公開先</td><td>ローカル市場、クラウド Web、TapTap・CrazyGames・WeChat/抖音/QQ・小紅書・Telegram・itch.io、広告9網</td><td>—</td><td>—</td></tr><tr><td>状態</td><td>v0.0.1、Releases なし、毎日更新</td><td>Experimental（Epic 文書）</td><td>LTS</td></tr><tr><td>料金</td><td>ソフトは無料（Apache-2.0）。生成は各自の鍵</td><td>エンジン無料枠＋各エージェント</td><td>同</td></tr></tbody></table></div>
+<p>※ Unity CLI の話は YouTube 動画（<a href="https://www.youtube.com/watch?v=Z8L8r32t01U" rel="noopener">Marvin Builds</a>）の説明欄だけが出典。Unity 公式文書では未確認。</p>
+</section><section id="s7"><h2>注意点</h2>
+<div class="procon"><div class="pro"><h3>いいところ</h3><ul><li>Apache-2.0 で無料。手元のエージェントと鍵をそのまま使える</li><li>Remix で「遊べる骨格」から始められる</li><li>validate／simulate／playtest まで AI に任せられる</li><li>キー無しでも手続き生成の絵と音にフォールバック</li></ul></div><div class="con"><h3>気をつけたいところ</h3><ul><li>クリーンな main チェックアウトだと、24時間ごとに <code>origin/main</code> の新コミットを黙って自動適用（失敗時はロールバック）。止めるなら MCP の env に <code>OPENMOTION_AUTO_UPDATE=0</code></li><li>新規作成はシングルプレイのみ（既存のルーム型はローカルサーバーが必要）</li><li>自動試遊は「面白いか・音質・実機性能」を保証しない（セットアップ文書に明記）</li><li>README は宣伝色が強い。「Unity &amp; Unreal」とあるが具体的な手順は無い</li><li>有料の画像・音楽・音声生成は選んだプロバイダーの残高を使う</li></ul></div></div>
+<p>README は「25 本の内蔵テンプレート」だが、シャロークローンの <code>templates/games/</code> には475フォルダあった（多くは初回プレイ時にダウンロードする構成、とセットアップ文書）。</p>
+</section><section id="s8"><h2>VRChat・Unity の目線で</h2>
+<div class="pipeline">
+<div class="step"><strong>ギミック案</strong><span>ワールドのミニゲーム</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>OpenGame</strong><span>Remix＋simulate で詰める</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>仕様が固まる</strong><span>ルール・難易度</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>Unity／UdonSharp</strong><span>自分で実装</span></div>
+</div>
+<p>これは提案。OpenGame は Unity を出力しない。ブラウザで「ルールの試作台」に使い、固まった仕様だけを VRChat 側に持っていく使い方。</p>
+<p>Unity 側では、Unity 6.7 LTS の Unity CLI でエージェントがプロジェクトを直接操作できる、という話も出ている（上の注記のとおり動画説明ベース）。</p>
+</section><section id="s9"><h2>今日試せること</h2>
+<ul class="checklist"><li>☐ Node.js 22.18+ と Git LFS を用意</li><li>☐ Claude Code か Codex に Quick Start の1文を渡す</li><li>☐ Studio で Tidebreaker（オフラインで遊べる）を遊ぶ</li><li>☐ Lantern Hop を Remix して、見た目だけ自分のテーマに</li><li>☐ validate → playtest の結果を見て、AI に直させる</li><li>☐ 自動更新を止めたいなら <code>OPENMOTION_AUTO_UPDATE=0</code></li></ul>
+</section><section id="s10"><h2>出典</h2>
+<div class="links">
+<a href="https://github.com/nexu-io/opengame" rel="noopener"><strong>nexu-io/opengame</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/nexu-io/opengame/blob/main/README.ja.md" rel="noopener"><strong>README（日本語）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/nexu-io/opengame/blob/main/docs/opengame-setup.md" rel="noopener"><strong>セットアップ（docs/opengame-setup.md）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/vercel-labs/skills" rel="noopener"><strong>vercel-labs/skills（Skills CLI）</strong><div class="site">GitHub</div></a>
+<a href="https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor?lang=en-US" rel="noopener"><strong>Unreal MCP in Unreal Editor</strong><div class="site">Epic Games 公式文書</div></a>
+<a href="https://www.youtube.com/watch?v=Z8L8r32t01U" rel="noopener"><strong>Coding Agents Can Now Drive Unity</strong><div class="site">YouTube · Marvin Builds</div></a>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-11（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>
