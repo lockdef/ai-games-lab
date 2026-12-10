@@ -35,7 +35,7 @@ export const PALETTE = Object.freeze({
   garasu: '#56666d', // 窓ガラス（昼の空を映す暗い青灰）
   ibushi: '#4c5055', // 燻し瓦
   suna: '#d8c9a0', // 砂浜
-  aze: '#b9bd7f', // 畦
+  aze: '#9fa36b', // 畦（田の色に近づけて、格子が表に見えないように）
   hatake: '#8f7d55', // 畑の土
   konkuri: '#b9b4a8', // コンクリート
   kinari: '#e3d6bd', // 生成り（壁）
@@ -44,6 +44,15 @@ export const PALETTE = Object.freeze({
   sakuranezu: '#dccbc3', // 桜鼠（壁）
   rokusho: '#486a5c', // 緑青（銅板屋根・看板）
   oitake: '#6a8372', // 老竹色（屋上防水）
+  // visual2: 田畑は町より一段暗く落ち着かせ（明暗の構造は町が主役）、麦・刈田・畑の区画を混ぜる
+  tanbo: '#6a8548', // 青田（田の主調）
+  sanae: '#8a9c5c', // 早苗（明るい田）
+  mugi: '#b5a774', // 麦秋（彩度を抑えて、地価の黄土色や町と競わない）
+  karita: '#a99a6c', // 刈田
+  asase: '#7aa29e', // 浅瀬（海岸沿いの明るい帯）
+  sarachi: '#b8ad92', // 造成地（用途地域を指定した空き区画）
+  jari: '#a7a28c', // 宅地の砂利と庭
+  kojo: '#8f8f88', // 工場の構内
 });
 // wall colours picked per building (instance position hash in the model shader)
 export const KABE = Object.freeze(['#ece4d2', '#e3d6bd', '#d2d0c9', '#cbb79b', '#dccbc3']);

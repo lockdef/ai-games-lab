@@ -132,6 +132,24 @@ const MODELS = {
   BRIDGE: () => [box(1.0, 0.05, 0.035, KO, 0, 0.1, -0.43), box(1.0, 0.05, 0.035, KO, 0, 0.1, 0.43), box(1.0, 0.08, 0.06, KO, 0, 0.03, -0.46), box(1.0, 0.08, 0.06, KO, 0, 0.03, 0.46),
     box(0.06, 0.1, 0.9, KO, 0, -0.05, 0)],
 };
+// visual2: lot props baked into the HIGH-tier models (Town to City dresses every lot; Honjo's towns are full of parked cars).
+// No extra draw calls: the HIGH geometry of an archetype is base + props; LOW keeps the base (setQuality swaps them).
+// Cars take the instance colour (the lot's roof/sign tint), so a street gets grey, dark, red and teal cars.
+const carZ = (x, z) => [box(0.12, 0.062, 0.23, SH, x, 0.043, z, 0.97), box(0.108, 0.05, 0.11, G, x, 0.095, z - 0.012)]; // parked nose-in, along z
+const carX = (x, z) => [box(0.23, 0.062, 0.12, SH, x, 0.043, z, 0.97), box(0.11, 0.05, 0.108, G, x - 0.012, 0.095, z)]; // parked along the road
+const nobori = (x, z) => [box(0.012, 0.22, 0.012, SU, x, 0.11, z), box(0.006, 0.13, 0.05, PALETTE.beni, x, 0.15, z + 0.028, 0.95)];
+const PROPS = {
+  R1: () => [...carZ(0.34, 0.24), box(0.08, 0.06, 0.05, SL, -0.33, 0.03, -0.05), box(0.05, 0.05, 0.05, PALETTE.sabishu, -0.06, 0.025, 0.22), box(0.05, 0.05, 0.05, PALETTE.sabishu, 0.04, 0.025, 0.22),
+    box(0.42, 0.06, 0.025, PALETTE.haijiro, -0.2, 0.03, 0.46), box(0.025, 0.06, 0.5, PALETTE.haijiro, -0.46, 0.03, 0.2), blob(0.07, mixHex(PALETTE.aota, PALETTE.sugimori, 0.35), -0.36, 0.09, 0.37)], // ブロック塀 + 植木
+  R2: () => [...carZ(0.34, 0.27), box(0.08, 0.06, 0.05, SL, -0.31, 0.03, -0.06), box(0.07, 0.05, 0.04, SL, 0.18, 0.3, 0.2),
+    box(0.42, 0.06, 0.025, PALETTE.konkuri, -0.2, 0.03, 0.46), box(0.025, 0.06, 0.5, PALETTE.konkuri, -0.46, 0.03, 0.2), blob(0.06, mixHex(PALETTE.aota, PALETTE.sugimori, 0.35), -0.4, 0.08, 0.3), blob(0.06, PALETTE.aota, -0.4, 0.08, 0.1)],
+  R3: () => [...carX(-0.2, 0.41), ...carX(0.16, 0.41)],
+  R4: () => [...carX(-0.22, 0.42), ...carX(0.14, 0.42), box(0.3, 0.04, 0.08, SL, 0.25, 0.02, 0.33)],
+  C1: () => [...carX(-0.2, 0.43), ...carX(0.1, 0.43), box(0.07, 0.13, 0.05, SH, 0.3, 0.065, 0.25, 0.95), ...nobori(-0.38, 0.3)],
+  C2: () => [...nobori(-0.34, 0.31), ...nobori(0.34, 0.31), box(0.07, 0.13, 0.05, SH, 0.22, 0.065, 0.3, 0.95)],
+  C3: () => [...carX(-0.18, 0.41), ...carX(0.14, 0.41)],
+  I1: () => [box(0.1, 0.05, 0.1, PALETTE.sabishu, -0.3, 0.025, 0.4), box(0.1, 0.05, 0.1, PALETTE.sabishu, -0.3, 0.075, 0.4), box(0.1, 0.05, 0.1, PALETTE.sabishu, -0.18, 0.025, 0.41)],
+};
 const CEDAR = () => merged([cyl(0.028, 0.038, 0.2, 5, PALETTE.sabishu, 0, 0.1, 0), cone(0.2, 0.4, 7, PALETTE.sugimori, 0, 0.36, 0, 0.97), cone(0.15, 0.3, 7, PALETTE.sugimori, 0, 0.56, 0, 0.97)]);
 const BROAD = () => merged([cyl(0.028, 0.038, 0.22, 5, PALETTE.sabishu, 0, 0.11, 0), blob(0.21, PALETTE.aota, 0, 0.38, 0, 0.85, 0.97), blob(0.13, PALETTE.aota, 0.1, 0.5, 0.05, 0.85, 0.97)]);
 const CAR = () => merged([box(0.26, 0.07, 0.13, SH, 0, 0.055, 0, 0.97), box(0.14, 0.06, 0.12, G, -0.02, 0.115, 0), box(0.27, 0.025, 0.14, SU, 0, 0.0125, 0)]);
@@ -169,59 +187,98 @@ else vColor.xyz = color.xyz * mix(vec3(1.0), instanceColor.xyz, tint);
 export function coastZ(x, seed) { return 9.0 + Math.sin((x + 11.5) * 0.45 + seed) * 0.8; }
 const TERRAIN_GLSL = `
 uniform float uSeed, uRiverX, uRoadZ;
-uniform vec3 cWakanae, cAota, cSugi, cKawa, cUmi, cOki, cSuna, cAze, cHatake, cNamari, cLine, cSumi;
+uniform vec3 cWakanae, cAota, cSugi, cKawa, cUmi, cOki, cSuna, cAze, cHatake, cNamari, cLine, cSumi, cTanbo, cSanae, cMugi, cKarita, cAsase;
 uniform vec2 uHam[8];
+uniform float uCoast[24];
 varying vec3 vTW;
 float th21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(th21(i), th21(i + vec2(1.0, 0.0)), f.x), mix(th21(i + vec2(0.0, 1.0)), th21(i + vec2(1.0, 1.0)), f.x), f.y); }
 float tCoast(float x){ return 9.0 + sin((x + 11.5) * 0.45 + uSeed) * 0.8; }
 float tRiver(float z){ float k = clamp((-12.0 - z) / 6.0, 0.0, 1.0); return uRiverX + sin((z + 12.0) * 0.23) * 1.6 * k; }
+// 浅瀬: a pale band along the shore, then the bay, then the open sea (ISLANDERS-style shore readability, natural colours)
+vec3 seaCol(float d){
+  if (d < 2.4) return mix(cAsase, cUmi, smoothstep(0.1, 2.4, d));
+  return mix(cUmi, cOki, smoothstep(6.0, 16.0, d));
+}
+// distance from a point on the board's water to the board's stepped shore (tile columns, uCoast = world z of the first sea row)
+float boardShore(vec2 p){
+  int c = int(clamp(floor(p.x + 12.0), 0.0, 23.0));
+  float d = 99.0;
+  for (int k = -1; k <= 1; k++) {
+    int j = c + k; if (j < 0 || j > 23) continue;
+    float x0 = float(j) - 12.0, dx = max(max(x0 - p.x, p.x - (x0 + 1.0)), 0.0);
+    d = min(d, length(vec2(dx, max(0.0, p.y - uCoast[j]))));
+  }
+  return d;
+}
+// past the board edge the land loses half its saturation and lifts toward 空 over 8 units (Sakurai #030; Dorfromantik's value check)
+vec3 haze(vec3 c, float ob){ float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); return mix(c, mix(vec3(l), c, 0.5) * 0.85 + vec3(0.118, 0.126, 0.129), ob * 0.7); }
 vec3 terrainCol(vec3 w){
   vec2 p = w.xz;
+  if (abs(p.x) < 12.0 && abs(p.y) < 12.0) return seaCol(boardShore(p)); // only the board's sea tiles leave this visible
   float cz = tCoast(p.x);
-  if (p.y > cz + 0.3) return (p.y - cz) < 9.0 ? cUmi : cOki;
+  if (p.y > cz + 0.3) return seaCol(p.y - cz - 0.3);
   if (p.y > cz - 0.5) return cSuna;
   if (p.y < -11.9) { float dr = abs(p.x - tRiver(p.y)); if (dr < 0.5) return cKawa; if (dr < 0.62) return cAze; }
   if (p.x < -11.9 && abs(p.y - uRoadZ) < 0.42) { float e = abs(p.y - uRoadZ); return (e > 0.33 && e < 0.37) ? cLine : cNamari; }
   if (w.y > 0.22 + 0.14 * (vn(p * 0.6) - 0.5)) { // wooded hill: a canopy of round crowns, cedar stands and broadleaf patches
-    vec2 q = p * 1.5, c0 = floor(q), bc = c0, bd = vec2(0.0); float best = 0.0;
+    vec2 q = p * 1.5 + 0.5 * (vec2(vn(p * 0.8), vn(p * 0.8 + 4.1)) - 0.5), c0 = floor(q), bc = c0, bd = vec2(0.0); float best = 0.0; // warped so the crowns do not line up in rows
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { // overlapping crowns of varied size (no lattice)
       vec2 c = c0 + vec2(float(i), float(j));
-      vec2 d = q - (c + 0.5 + (vec2(th21(c + 1.7), th21(c + 5.3)) - 0.5) * 0.8);
-      float r = 0.42 + 0.26 * th21(c + 3.3);
+      vec2 d = q - (c + 0.5 + (vec2(th21(c + 1.7), th21(c + 5.3)) - 0.5) * 1.0);
+      float r = 0.34 + 0.44 * th21(c + 3.3); // centres anywhere in the cell, radius 0.34-0.78 (< 1.0, so the 3x3 search still sees every crown)
       float k = 1.0 - smoothstep(r * 0.35, r, length(d));
       if (k > best) { best = k; bc = c; bd = d / r * 0.5; }
     }
-    float crown = best, side = clamp(0.5 + 1.3 * dot(bd, vec2(-0.94, 0.35)), 0.0, 1.0); // lit on the WSW sun side
+    float crown = best, side = clamp(0.5 + 0.8 * dot(bd, vec2(-0.94, 0.35)), 0.0, 1.0); // lit on the WSW sun side
     float fade = smoothstep(140.0, 220.0, distance(w, cameraPosition));
     crown = mix(crown, 0.6, fade); side = mix(side, 0.5, fade);
     float stand = smoothstep(0.35, 0.75, vn(p * 0.3 + uSeed));
-    vec3 lit = mix(cSugi, cAota, 0.12 + 0.7 * stand), gap = mix(cSugi, cSumi, 0.45);
+    vec3 lit = mix(cSugi, cAota, 0.12 + 0.7 * stand), gap = mix(cSugi, cSumi, 0.25); // softer rims: no scale pattern
     return mix(gap, lit, crown * (0.45 + 0.55 * side)) * (0.84 + 0.32 * th21(bc + 9.0));
   }
+  float ob = smoothstep(0.5, 8.0, max(abs(p.x), abs(p.y)) - 12.0);
   for (int k = 0; k < 8; k++) { // 屋敷地: each hamlet stands on its own dry yard and kitchen garden, not on the paddy grid
     vec2 d = abs(p - uHam[k] + vec2(0.0, 0.25)) - vec2(2.2, 0.95);
-    if (length(max(d, 0.0)) < 0.35) return th21(floor(p * 2.5) + 3.1) > 0.62 ? cHatake : cAze;
+    if (length(max(d, 0.0)) < 0.35) return haze(th21(floor(p * 2.5) + 3.1) > 0.62 ? cHatake : cAze, ob);
   }
   vec2 sz = vec2(2.6, 1.7);
-  vec2 cell = floor(p / sz), f = fract(p / sz);
+  float row = floor(p.y / sz.y), sh = mod(row, 2.0) * 1.3; // plots in offset rows, not a chequerboard
+  vec2 cell = vec2(floor((p.x + sh) / sz.x), row), f = vec2(fract((p.x + sh) / sz.x), fract(p.y / sz.y));
   vec2 ed = min(f, 1.0 - f) * sz;
-  if (min(ed.x, ed.y) < 0.055) return cAze;
-  if (mod(cell.x, 5.0) < 1.0 && f.x < 0.16) return cHatake;
-  float n = th21(cell + uSeed * 1.37);
-  return n > 0.88 ? cHatake : mix(cAota, cWakanae, 0.12 + 0.38 * th21(cell + 7.1));
+  float lev = 1.0 - smoothstep(90.0, 150.0, distance(w, cameraPosition)); // far levees fade instead of aliasing into a grid
+  vec3 fc = (min(ed.x, ed.y) < 0.04 && lev > 0.5) ? cAze : fieldCol(vn(cell * 0.3 + uSeed * 0.7), th21(cell + uSeed * 1.37), th21(cell + 7.1));
+  return haze(fc, ob); // the board is the highest-contrast area sideways as well as in depth
 }`;
+// One field colour rule for the board's farmland (JS) and the plain outside (GLSL): crops come in clusters (low-frequency
+// noise c), the rest is 青田 and 早苗 with a rare 畑 (Dorfromantik: patches of a few colours, not a confetti of them).
+const FIELD_GLSL = `
+vec3 fieldCol(float c, float n, float m){
+  if (c > 0.68) return n < 0.4 ? cMugi : n < 0.75 ? cKarita : cHatake;
+  if (n < 0.05) return cHatake;
+  return mix(cTanbo, cSanae, m * 0.6);
+}`;
+function fieldColor(c, n, m) {
+  if (c > 0.68) return n < 0.4 ? PALETTE.mugi : n < 0.75 ? PALETTE.karita : PALETTE.hatake;
+  if (n < 0.05) return PALETTE.hatake;
+  return mixHex(PALETTE.tanbo, PALETTE.sanae, m * 0.6);
+}
+function valueNoise(x, y, s) { // the same smooth value noise as vn() in the shader, on integer-hash corners
+  const ix = Math.floor(x), iy = Math.floor(y); let fx = x - ix, fy = y - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+  const a = hash01(ix, iy, s), b = hash01(ix + 1, iy, s), c = hash01(ix, iy + 1, s), d = hash01(ix + 1, iy + 1, s);
+  return (a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy;
+}
 function terrainMaterial(uniforms) {
   const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTW;')
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvTW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + TERRAIN_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + TERRAIN_GLSL.replace('vec3 terrainCol(', FIELD_GLSL + '\nvec3 terrainCol('))
       .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = terrainCol(vTW);');
   };
-  m.customProgramCacheKey = () => 'machi-terrain-v6';
+  m.customProgramCacheKey = () => 'machi-terrain-v10';
   return m;
 }
 
@@ -280,6 +337,7 @@ export class CityRenderer {
       cWakanae: { value: c(PALETTE.wakanae) }, cAota: { value: c(PALETTE.aota) }, cSugi: { value: c(PALETTE.sugimori) }, cKawa: { value: c(PALETTE.kawa) },
       cUmi: { value: c(PALETTE.umi) }, cOki: { value: c(PALETTE.oki) }, cSuna: { value: c(PALETTE.suna) }, cAze: { value: c(PALETTE.aze) },
       cHatake: { value: c(PALETTE.hatake) }, cNamari: { value: c(PALETTE.namari) }, cLine: { value: c(PALETTE.whiteLine) }, cSumi: { value: c(PALETTE.sumi) }, uHam: { value: Array.from({ length: 8 }, () => new THREE.Vector2(999, 999)) },
+      cTanbo: { value: c(PALETTE.tanbo) }, cSanae: { value: c(PALETTE.sanae) }, cMugi: { value: c(PALETTE.mugi) }, cKarita: { value: c(PALETTE.karita) }, cAsase: { value: c(PALETTE.asase) }, uCoast: { value: new Array(W).fill(99) },
     };
     this.terrain = new THREE.Mesh(this.terrainGeometry(), terrainMaterial(this.terrainUniforms));
     this.terrain.receiveShadow = true;
@@ -313,6 +371,7 @@ export class CityRenderer {
     let rx = W / 2; for (let x = 0; x < W; x++) if (g.base[idx(x, 0)] === B.RIVER) { rx = x; break; }
     this.world = { seed: g.seed, riverX: this.tileX(rx), roadZ: this.tileZ((g.edgeRoad / W) | 0) };
     const u = this.terrainUniforms; u.uSeed.value = g.seed; u.uRiverX.value = this.world.riverX; u.uRoadZ.value = this.world.roadZ;
+    for (let x = 0; x < W; x++) { let z = 99; for (let y = 0; y < H; y++) if (g.base[idx(x, y)] === B.SEA) { z = y - H / 2; break; } u.uCoast.value[x] = z; }
     this.applyTerrainHeights();
     // Trees on the hills; a few lone trees and shrine groves (鎮守の森) in the paddies.
     const r = xorshift(g.seed * 977 + 5); this.farTrees = [];
@@ -405,18 +464,22 @@ void main(){
   tileBaseColor(g, x, y) {
     const i = idx(x, y), t = g.t[i], b = g.base[i], h = hash01(x, y, 2);
     if (t === T.ROAD) return b === B.RIVER ? PALETTE.kawa : PALETTE.namari;
-    if (t === T.RES) return g.lvl[i] ? mixHex(PALETTE.zoneRes, PALETTE.konkuri, 0.58) : PALETTE.zoneRes;
-    if (t === T.COM) return g.lvl[i] ? mixHex(PALETTE.zoneCom, PALETTE.konkuri, 0.72) : PALETTE.zoneCom;
-    if (t === T.IND) return g.lvl[i] ? mixHex(PALETTE.zoneInd, PALETTE.konkuri, 0.55) : PALETTE.zoneInd;
+    // lots: a built lot shows its ground (garden gravel, shop paving, factory yard) with a light wash of the zone colour;
+    // a zoned empty lot is graded earth (造成地) washed 55% with the zone colour and roped in a darker zone colour (rebuildBoard),
+    // so R/C/I read on an empty lot at play distance and never match 刈田 or 麦
+    if (t === T.RES) return g.lvl[i] ? mixHex(PALETTE.jari, PALETTE.zoneRes, 0.2) : mixHex(PALETTE.sarachi, PALETTE.zoneRes, 0.55);
+    if (t === T.COM) return g.lvl[i] ? mixHex(PALETTE.konkuri, PALETTE.zoneCom, 0.18) : mixHex(PALETTE.sarachi, PALETTE.zoneCom, 0.55);
+    if (t === T.IND) return g.lvl[i] ? mixHex(PALETTE.kojo, PALETTE.zoneInd, 0.18) : mixHex(PALETTE.sarachi, PALETTE.zoneInd, 0.55);
     if (t === T.COAL || t === T.POLICE) return PALETTE.konkuri;
     if (t === T.HYDRO || b === B.RIVER) return PALETTE.kawa;
     if (t === T.PARK) return PALETTE.aota;
-    if (b === B.SEA) return y >= H - 2 ? PALETTE.oki : PALETTE.umi;
+    if (b === B.SEA) return PALETTE.umi;
     if (b === B.FOREST) return mixHex(PALETTE.sugimori, PALETTE.aota, 0.3 + h * 0.2);
-    // undeveloped land is farmland, one paddy or field per tile (the town grows over it, as river-mouth towns in Japan do)
-    const f = hash01(x >> 1, y, 5); // 2x1-tile paddies, long side east-west like the fields outside the board
-    return f > 0.88 ? PALETTE.hatake : mixHex(PALETTE.aota, PALETTE.wakanae, 0.12 + 0.38 * hash01(x >> 1, y, 6));
+    // undeveloped land is farmland in plots of 3x2 tiles, rows offset like real paddies (the town grows over it)
+    const [px, py] = this.plotOf(x, y);
+    return fieldColor(valueNoise(px * 0.45, py * 0.45, 21 + (g.seed % 97)), hash01(px, py, 5), hash01(px, py, 6));
   }
+  plotOf(x, y) { const py = y >> 1; return [Math.floor((x + (py & 1) * 2) / 3), py]; }
   rebuildBoard(g) {
     const pos = [], col = [], nor = [];
     const c = new THREE.Color();
@@ -434,7 +497,7 @@ void main(){
       const i = idx(x, y), t = g.t[i], b = g.base[i], cx = this.tileX(x), cz = this.tileZ(y);
       const water = b === B.RIVER || b === B.SEA;
       const top = water ? WY : t === T.ROAD ? 0.012 : 0.0;
-      quad(cx - 0.5, cz - 0.5, cx + 0.5, cz + 0.5, top, this.tileBaseColor(g, x, y));
+      if (b !== B.SEA) quad(cx - 0.5, cz - 0.5, cx + 0.5, cz + 0.5, top, this.tileBaseColor(g, x, y)); // the sea is the terrain's shore shader
       if (water) { // stone revetment (護岸) where water meets land
         const bank = PALETTE.slate;
         if (inB(x - 1, y) && !isWater(x - 1, y)) wall(cx - 0.5, cz + 0.5, cx - 0.5, cz - 0.5, WY, 0.0, bank, 1, 0);
@@ -455,11 +518,12 @@ void main(){
         if (sea(x - 1, y)) quad(cx - 0.5, cz - 0.5, cx - 0.16, cz + 0.5, sy, S);
         if (sea(x + 1, y)) quad(cx + 0.16, cz - 0.5, cx + 0.5, cz + 0.5, sy, S);
       }
-      if (!water && !t && b === B.LAND) { // 畦: levees between farmland plots (every row, every other column)
-        const e = 0.05, ly = 0.003, A = PALETTE.aze;
+      if (!water && !t && b === B.LAND) { // 畦: levees only between plots (3x2 tiles), so the board reads as fields, not a grid
+        const e = 0.04, ly = 0.003, A = PALETTE.aze;
         const farm = (xx, yy) => inB(xx, yy) && !g.t[idx(xx, yy)] && g.base[idx(xx, yy)] === B.LAND;
-        if (x % 2 === 0 && farm(x - 1, y)) quad(cx - 0.5, cz - 0.5, cx - 0.5 + e, cz + 0.5, ly, A);
-        if (farm(x, y - 1)) quad(cx - 0.5, cz - 0.5, cx + 0.5, cz - 0.5 + e, ly, A);
+        const [px, py] = this.plotOf(x, y), other = (xx, yy) => { const [qx, qy] = this.plotOf(xx, yy); return qx !== px || qy !== py; };
+        if (farm(x - 1, y) && other(x - 1, y)) quad(cx - 0.5, cz - 0.5, cx - 0.5 + e, cz + 0.5, ly, A);
+        if (farm(x, y - 1) && other(x, y - 1)) quad(cx - 0.5, cz - 0.5, cx + 0.5, cz - 0.5 + e, ly, A);
         const rim = (xx, yy) => inB(xx, yy) && !farm(xx, yy) && g.base[idx(xx, yy)] !== B.SEA; // a levee rim against roads, lots, woods, river
         if (rim(x - 1, y)) quad(cx - 0.5, cz - 0.5, cx - 0.5 + e, cz + 0.5, ly, A);
         if (rim(x + 1, y)) quad(cx + 0.5 - e, cz - 0.5, cx + 0.5, cz + 0.5, ly, A);
@@ -478,10 +542,10 @@ void main(){
         if (nW && nE && !nN && !nS) { quad(cx - 0.34, cz - 0.012, cx - 0.12, cz + 0.012, ly, LINE); quad(cx + 0.12, cz - 0.012, cx + 0.34, cz + 0.012, ly, LINE); }
         if (nN && nS && !nW && !nE) { quad(cx - 0.012, cz - 0.34, cx + 0.012, cz - 0.12, ly, LINE); quad(cx - 0.012, cz + 0.12, cx + 0.012, cz + 0.34, ly, LINE); }
       }
-      if ((t === T.RES || t === T.COM || t === T.IND) && g.lvl[i] === 0) { // surveyed plot: chalk line
-        const e = 0.07, w2 = 0.025, ly = 0.004;
-        quad(cx - 0.5 + e, cz - 0.5 + e, cx + 0.5 - e, cz - 0.5 + e + w2, ly, LINE); quad(cx - 0.5 + e, cz + 0.5 - e - w2, cx + 0.5 - e, cz + 0.5 - e, ly, LINE);
-        quad(cx - 0.5 + e, cz - 0.5 + e, cx - 0.5 + e + w2, cz + 0.5 - e, ly, LINE); quad(cx + 0.5 - e - w2, cz - 0.5 + e, cx + 0.5 - e, cz + 0.5 - e, ly, LINE);
+      if ((t === T.RES || t === T.COM || t === T.IND) && g.lvl[i] === 0) { // surveyed plot: a rope in the zone colour between the stakes
+        const e = 0.07, w2 = 0.10, ly = 0.004, R = mixHex(ZONE_COLOR[t], PALETTE.sumi, 0.25);
+        quad(cx - 0.5 + e, cz - 0.5 + e, cx + 0.5 - e, cz - 0.5 + e + w2, ly, R); quad(cx - 0.5 + e, cz + 0.5 - e - w2, cx + 0.5 - e, cz + 0.5 - e, ly, R);
+        quad(cx - 0.5 + e, cz - 0.5 + e, cx - 0.5 + e + w2, cz + 0.5 - e, ly, R); quad(cx + 0.5 - e - w2, cz - 0.5 + e, cx + 0.5 - e, cz + 0.5 - e, ly, R);
       }
     }
     const geo = new THREE.BufferGeometry();
@@ -508,14 +572,14 @@ void main(){
   makeInstancedMeshes() {
     this.arch = new Map();
     for (const [k, mk] of Object.entries(MODELS)) {
-      const cap = k === 'COAL' ? 100 : N;
-      this.arch.set(k, { mesh: this.instanced(merged(mk()), this.modelMat, cap), items: [] });
+      const cap = k === 'COAL' ? 100 : N, base = merged(mk()), detail = PROPS[k] ? merged([...mk(), ...PROPS[k]()]) : base;
+      this.arch.set(k, { mesh: this.instanced(this.low ? base : detail, this.modelMat, cap), items: [], base, detail });
     }
     const shadowGeo = new THREE.PlaneGeometry(1, 1); shadowGeo.rotateX(-Math.PI / 2);
     this.shadowMesh = new THREE.InstancedMesh(shadowGeo, new THREE.MeshBasicMaterial({ map: softShadowTexture(), transparent: true, opacity: 0.5, depthWrite: false }), N + 200);
     this.shadowMesh.count = 0; this.shadowMesh.frustumCulled = false; this.shadowMesh.renderOrder = 0;
     this.scene.add(this.shadowMesh);
-    this.pegMesh = this.instanced(merged([box(0.035, 0.12, 0.035, SH, 0, 0.06, 0), box(0.04, 0.02, 0.04, PALETTE.beni, 0, 0.12, 0)]), this.modelMat, N * 4, false);
+    this.pegMesh = this.instanced(merged([box(0.035, 0.12, 0.035, SH, 0, 0.06, 0), box(0.05, 0.03, 0.05, PALETTE.beni, 0, 0.125, 0, 0.97)]), this.modelMat, N * 4, false); // stake head in the zone colour
     this.treeNear = { cedar: this.instanced(CEDAR(), this.modelMat, 1400), broad: this.instanced(BROAD(), this.modelMat, 1400) };
     this.treeFar = { cedar: this.instanced(CEDAR(), this.modelMat, 1400, false), broad: this.instanced(BROAD(), this.modelMat, 1400, false) };
     this.scaffoldMesh = this.instanced(merged((() => {
@@ -581,9 +645,9 @@ void main(){
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = idx(x, y), o = ((H - 1 - y) * W + x) * 4, hex = this.overlayColor(this.overlay, g, i);
       if (!hex) { this.overlayData[o + 3] = 0; continue; }
-      // printed-map ink: the tilt-shift grade adds 25% saturation, so the ramp is laid down 20% calmer to land on its hue
-      const r = parseInt(hex.slice(1, 3), 16), gg = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16), l = 0.2126 * r + 0.7152 * gg + 0.0722 * b;
-      this.overlayData[o] = Math.round(l + (r - l) * 0.8); this.overlayData[o + 1] = Math.round(l + (gg - l) * 0.8); this.overlayData[o + 2] = Math.round(l + (b - l) * 0.8);
+      // printed-map ink: the tilt-shift grade adds 12% saturation, so the ramp is laid down 11% calmer to land on its hue
+      const r = parseInt(hex.slice(1, 3), 16), gg = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16), l = 0.2126 * r + 0.7152 * gg + 0.0722 * b, k = 1 / 1.12;
+      this.overlayData[o] = Math.round(l + (r - l) * k); this.overlayData[o + 1] = Math.round(l + (gg - l) * k); this.overlayData[o + 2] = Math.round(l + (b - l) * k);
       this.overlayData[o + 3] = OVERLAY_RAMPS[this.overlay]?.[0] === hex ? 96 : 255; // the lowest step is a thin wash, so clean land still reads as land
     }
     this.overlayTex.needsUpdate = true; this.overlayMesh.visible = true;
@@ -690,7 +754,7 @@ void main(){
         }
       }
       if ((t === T.RES || t === T.COM || t === T.IND) && g.lvl[i] === 0) {
-        for (const [dx, dz] of [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]]) this.setInstance(this.pegMesh, pegCount++, this.tileX(x) + dx, 0, this.tileZ(y) + dz);
+        for (const [dx, dz] of [[-0.42, -0.42], [0.42, -0.42], [-0.42, 0.42], [0.42, 0.42]]) { this.pegMesh.setColorAt(pegCount, tint.set(mixHex(ZONE_COLOR[t], PALETTE.sumi, 0.12))); this.setInstance(this.pegMesh, pegCount++, this.tileX(x) + dx, 0, this.tileZ(y) + dz); }
       }
       if (g.base[i] === B.FOREST && !t) {
         const n = 2 + (h < 0.5 ? 1 : 0);
@@ -718,7 +782,7 @@ void main(){
     }
     for (const a of this.arch.values()) { a.mesh.count = a.items.length; a.mesh.instanceMatrix.needsUpdate = true; if (a.mesh.instanceColor) a.mesh.instanceColor.needsUpdate = true; }
     this.shadowMesh.count = shadowCount; this.shadowMesh.instanceMatrix.needsUpdate = true;
-    this.pegMesh.count = pegCount; this.pegMesh.instanceMatrix.needsUpdate = true;
+    this.pegMesh.count = pegCount; this.pegMesh.instanceMatrix.needsUpdate = true; if (this.pegMesh.instanceColor) this.pegMesh.instanceColor.needsUpdate = true;
     for (const w of ['cedar', 'broad']) { const m = this.treeNear[w]; m.count = nearCount[w]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
     this.windowMesh.count = winCount; this.windowMesh.instanceMatrix.needsUpdate = true;
     this.syncPoles(g);
@@ -873,6 +937,7 @@ void main(){
     this.low = !!low;
     if (changed) { this.terrain.geometry.dispose(); this.terrain.geometry = this.terrainGeometry(); if (this.world) this.applyTerrainHeights(); }
     this.carMesh.castShadow = !this.low;
+    for (const a of this.arch.values()) a.mesh.geometry = this.low ? a.base : a.detail;
     this.farDirty = true;
     if (this.g) { this.syncFarTrees(); this.syncCars(this.g); this.syncSmoke(this.g); }
   }

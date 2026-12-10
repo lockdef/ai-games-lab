@@ -18,7 +18,7 @@ const BOT = qs.get('bot') === '1' || REC > 0;
 const canvas = document.getElementById('c');
 const errBox = document.getElementById('err');
 const dom = Object.fromEntries([
-  'popLayer','titleScreen','howScreen','startBtn','howBtn','closeHow','soundBtn','soundLabel','hud','dateText','fundsText','approvalText','popText','goalText','goalFill','rciR','rciC','rciI','windArrow','windText','speedLabel','advisor','advisorText','ticker','tickerText','previewPanel','previewTool','previewCost','previewEffect','overlayLegend','overlayName','legendSteps','legendWind','toolBar','taxDown','taxUp','taxText','pauseBtn','normalBtn','fastBtn','mapBtn','kessanCard','kessanTitle','kessanHint','kessanIncome','kessanUpkeep','kessanNet','kessanPop','voiceLines','cityStamp','resultScreen','rankStamp','resultTitle','resultPop','resultApproval','resultCityYear','resultFunds','resultNote','againBtn','newTownBtn',
+  'popLayer','titleScreen','howScreen','startBtn','howBtn','closeHow','soundBtn','soundLabel','hud','dateText','fundsText','approvalText','popText','goalText','goalFill','rciR','rciC','rciI','windArrow','windText','townCard','timeCard','moneyCard','townName','rankChip','flowLabel','flowText','mapState','advisor','advisorText','ticker','tickerText','previewPanel','previewTool','previewCost','previewEffect','overlayLegend','overlayName','legendSteps','legendWind','toolBar','taxDown','taxUp','taxText','pauseBtn','normalBtn','fastBtn','mapBtn','kessanCard','kessanTitle','kessanHint','kessanIncome','kessanUpkeep','kessanNet','kessanPop','voiceLines','cityStamp','resultScreen','rankStamp','resultTitle','resultPop','resultApproval','resultCityYear','resultFunds','resultNote','againBtn','newTownBtn',
 ].map((id) => [id, document.getElementById(id)]));
 const toolButtons = Object.fromEntries([...document.querySelectorAll('[data-tool]')].map((el) => [el.dataset.tool, el]));
 function fail(e) { console.error(e); errBox.textContent = '読み込みエラー: ' + (e?.message || e); errBox.classList.remove('hidden'); }
@@ -95,10 +95,12 @@ async function boot() {
   scene.add(camera);
 
   // Key light = the sun from the west-south-west in the afternoon (physical units since r155); sky fill from 空.
-  const hemi = new THREE.HemisphereLight(new THREE.Color(PALETTE.sora), new THREE.Color(PALETTE.konkuri), 1.2); // grey ground bounce: shaded walls stay plaster, not olive
+  // visual2: a lower, warmer afternoon sun (elevation ~31 deg, longer shadows) and a cooler sky fill, so lit and shaded faces
+  // differ in hue as well as value (Town to City / Dorfromantik; Sakurai #010: paint the light, not the material).
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#b8cad6'), new THREE.Color(PALETTE.konkuri), 1.05); // cool sky, grey ground bounce
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff0d6, 3.3);
-  sun.position.set(-31, 30, 11.5);
+  const sun = new THREE.DirectionalLight(0xffe3bd, 3.7);
+  sun.position.set(-31, 20, 11.5);
   sun.castShadow = true;
   sun.shadow.camera.left = -26; sun.shadow.camera.right = 26; sun.shadow.camera.top = 26; sun.shadow.camera.bottom = -26;
   sun.shadow.camera.near = 5; sun.shadow.camera.far = 95; sun.shadow.normalBias = 0.03; sun.shadow.bias = -0.0004; sun.shadow.radius = 2.5;
@@ -116,39 +118,64 @@ async function boot() {
   const cam = { target: new THREE.Vector3(0, 0, 0), dist: 70, fitDist: 70, zoom: 1, pitch: PITCH, closeDist: 19 };
   const camDir = (pitch) => new THREE.Vector3(-Math.sin(AZ) * Math.cos(pitch), Math.sin(pitch), Math.cos(AZ) * Math.cos(pitch));
   const _p = new THREE.Vector3();
-  function safeRect() {
-    const w = innerWidth, h = innerHeight;
-    let top = 6, bottom = h - 6, left = 6;
-    // title / result: frame the town beside the card (wide) or above it (phones), never behind it
-    const card = uiPhase === 'title' ? dom.titleScreen.querySelector('.titleCard') : uiPhase === 'result' ? dom.resultScreen.querySelector('.resultCard') : null;
-    if (card && card.offsetParent) { const r = card.getBoundingClientRect(); if (w > 760) left = r.right + 10; else bottom = r.top - 6; }
-    if (!dom.hud.classList.contains('hidden')) { top = dom.hud.getBoundingClientRect().bottom + 6; document.documentElement.style.setProperty('--hudB', Math.round(top) + 'px'); }
-    if (!dom.toolBar.classList.contains('hidden')) bottom = dom.toolBar.getBoundingClientRect().top - 6;
-    return { left, right: w - 6, top, bottom: Math.max(top + 80, bottom) };
+  // UI rects the board must not sit under (corner clusters, tool bar, title/result card), CSS px with a 6 px margin.
+  const shown = (el) => el && !el.closest('.hidden') && el.getClientRects().length > 0; // offsetParent is null for position:fixed elements
+  function blockers() {
+    const out = [], root = document.documentElement.style, card = uiPhase === 'title' ? dom.titleScreen.querySelector('.titleCard') : uiPhase === 'result' ? dom.resultScreen.querySelector('.resultCard') : null;
+    for (const el of [dom.townCard, dom.timeCard, dom.moneyCard, dom.toolBar, card]) if (shown(el)) { const r = el.getBoundingClientRect(); out.push({ l: r.left - 6, t: r.top - 6, r: r.right + 6, b: r.bottom + 6 }); }
+    // --hudB / --hudBR: the lowest card edge on the left / right half (the advisor hangs under the left, legend and 決算 under the right)
+    const cards = [dom.townCard, dom.timeCard, dom.moneyCard].filter(shown).map((el) => el.getBoundingClientRect()), w2 = innerWidth / 2;
+    if (cards.length) {
+      root.setProperty('--hudB', Math.round(Math.max(...cards.filter((r) => r.left < w2).map((r) => r.bottom)) + 2) + 'px');
+      root.setProperty('--hudBR', Math.round(Math.max(...cards.filter((r) => r.right > w2).map((r) => r.bottom)) + 2) + 'px');
+    }
+    if (shown(dom.toolBar)) root.setProperty('--toolH', Math.round(dom.toolBar.getBoundingClientRect().height) + 'px');
+    return out;
   }
   function placeCamera(target, dist, pitch) {
     camera.position.copy(target).addScaledVector(camDir(pitch), dist);
     camera.lookAt(target); camera.updateMatrixWorld();
   }
-  // Fit the whole 24x24 board into the free area between the HUD and the tool bar (view offset keeps it centred there).
+  // Fit the board's land (the sea rows may run under the tool bar) as large as it goes without any UI cluster over it:
+  // the board's outline stays on screen and outside every cluster, and no cluster corner falls inside the board.
+  // The corner clusters leave the middle of the top edge free, so the board's far edge can rise between them.
   function refit() {
-    const w = innerWidth, h = innerHeight, r = safeRect();
+    const w = innerWidth, h = innerHeight, rects = blockers();
     camera.aspect = w / Math.max(1, h);
-    camera.setViewOffset(w, h, Math.round(w / 2 - (r.left + r.right) / 2), Math.round(h / 2 - (r.top + r.bottom) / 2), w, h);
-    camera.updateProjectionMatrix();
-    const padY = (r.bottom - r.top) * 0.01, pts = [[-12, 0, -12], [12, 0, -12], [12, 0, 12], [-12, 0, 12]];
-    let lo = 15, hi = 400;
-    for (let it = 0; it < 26; it++) {
-      const d = (lo + hi) / 2; let ok = true;
+    // the board's land as a polygon: the north edge, then down the east side, the shore column by column (stepped, 0.3 of
+    // a tile of water shown), and up the west side. The sea rows below the shore may run under the tool bar.
+    const shore = []; for (let x = 0; x < W; x++) { let y = 0; while (y < H && game.base[idx(x, y)] !== B.SEA) y++; shore.push(Math.min(12, y - H / 2 + 0.3)); }
+    const quad = [[-12, -12], [12, -12]];
+    for (let x = W - 1; x >= 0; x--) quad.push([x - W / 2 + 1, shore[x]], [x - W / 2, shore[x]]);
+    const edge = [];
+    for (let k = 0; k < quad.length; k++) { const a = quad[k], b = quad[(k + 1) % quad.length], n = Math.max(2, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2)); for (let t = 0; t < n; t++) edge.push([a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n]); }
+    const proj = (x, z) => { _p.set(x, 0, z).project(camera); return [(_p.x * 0.5 + 0.5) * w, (-_p.y * 0.5 + 0.5) * h]; };
+    const inside = (pt, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; };
+    const fits = (d) => {
       placeCamera(_p.set(0, 0, 0), d, PITCH);
-      for (const q of pts) {
-        _p.set(q[0], q[1], q[2]).project(camera);
-        const sx = (_p.x * 0.5 + 0.5) * w, sy = (-_p.y * 0.5 + 0.5) * h;
-        if (sx < r.left || sx > r.right || sy < r.top + padY || sy > r.bottom - padY) { ok = false; break; }
-      }
-      if (ok) hi = d; else lo = d;
+      for (const [x, z] of edge) { const [sx, sy] = proj(x, z); if (sx < 6 || sx > w - 6 || sy < 6 || sy > h - 6) return false; for (const r of rects) if (sx > r.l && sx < r.r && sy > r.t && sy < r.b) return false; }
+      const poly = quad.map(([x, z]) => proj(x, z));
+      for (const r of rects) for (const pt of [[r.l, r.t], [r.r, r.t], [r.r, r.b], [r.l, r.b]]) if (inside(pt, poly)) return false;
+      return true;
+    };
+    let best = { d: 400, ox: 0, oy: 0, cy: h / 2 };
+    const titleLike = uiPhase === 'title' || uiPhase === 'result';
+    const card = rects.length && titleLike && w > 760 && w > h ? rects[rects.length - 1] : null; // landscape only; in portrait the card is a bottom blocker
+    const cx = card ? (card.r + w) / 2 : w / 2; // beside the title/result card on wide screens
+    // the free band between the top and bottom clusters; when the board is width-bound (phones) it sits in the band's middle
+    const topB = Math.max(6, ...rects.filter((r) => r.b < h / 2).map((r) => r.b)), botB = Math.min(h - 6, ...rects.filter((r) => r.t > h / 2).map((r) => r.t));
+    const mid = (topB + botB) / 2;
+    for (let k = 0; k <= 40; k++) { // try vertical centres 1.25% of the height apart; keep the closest fit (ties: nearest the band's middle)
+      const cy = h * (0.25 + 0.0125 * k);
+      camera.setViewOffset(w, h, Math.round(w / 2 - cx), Math.round(h / 2 - cy), w, h); camera.updateProjectionMatrix();
+      let lo = 12, hi = 400;
+      if (!fits(hi)) continue;
+      for (let it = 0; it < 22; it++) { const d = (lo + hi) / 2; if (fits(d)) hi = d; else lo = d; }
+      const better = hi < best.d * 0.99 || (hi < best.d * 1.01 && Math.abs(cy - mid) < Math.abs(best.cy - mid));
+      if (better) best = { d: hi, ox: Math.round(w / 2 - cx), oy: Math.round(h / 2 - cy), cy };
     }
-    cam.fitDist = hi;
+    camera.setViewOffset(w, h, best.ox, best.oy, w, h); camera.updateProjectionMatrix();
+    cam.fitDist = best.d; cam.ox = best.ox; cam.oy = best.oy; cam.oyNow = closeupMode ? 0 : best.oy;
     placeCamera(cam.target, cam.dist, cam.pitch);
   }
   function applyQuality() {
@@ -174,15 +201,23 @@ async function boot() {
     const wantDist = close ? cam.closeDist : cam.fitDist * cam.zoom, wantPitch = close ? CLOSE_PITCH : PITCH;
     const focus = close ? closeupTarget : cam.target;
     cam.dist += (wantDist - cam.dist) * k; cam.pitch += (wantPitch - cam.pitch) * k;
+    // the fit's vertical view offset frames the whole board between the clusters; a close-up is centred instead
+    const oyT = close ? 0 : (cam.oy || 0);
+    if (Math.abs(oyT - (cam.oyNow ?? oyT)) > 0.5) {
+      cam.oyNow += (oyT - cam.oyNow) * k;
+      camera.setViewOffset(innerWidth, innerHeight, cam.ox || 0, Math.round(cam.oyNow), innerWidth, innerHeight); camera.updateProjectionMatrix();
+    }
     if (close) cam.target.lerp(closeupTarget, k);
     const shake = fx.shake, vshake = fx.shakeVertical;
     const sx = shake ? Math.sin(uiTime * 77) * shake * 0.35 : 0, sy = vshake ? Math.sin(uiTime * 91) * vshake * 0.28 : 0;
     camera.position.copy(cam.target).addScaledVector(camDir(cam.pitch), cam.dist);
     camera.position.x += sx; camera.position.y += sy;
     camera.lookAt(cam.target.x + sx * 0.4, cam.target.y + sy * 0.2, cam.target.z);
-    scene.fog.near = cam.dist + 40;
-    scene.fog.far = cam.dist + 150;
-    tilt.strength = close ? 26 : 40;
+    // aerial perspective: the land past the board fades into the haze, so the board (where you build) has the most contrast
+    // (Sakurai #030: stress what you can touch; Dorfromantik: check the value structure)
+    scene.fog.near = cam.dist + (close ? 30 : 6);
+    scene.fog.far = cam.dist + (close ? 140 : 72);
+    tilt.strength = close ? 26 : 30; // visual2: the fit is ~1.3x closer, so K 40 -> 30 keeps the board's near and far rows in the sharp band
     tilt.update(camera, focus, dt, snap);
   }
   function renderFrame(dt = 1 / 60) {
@@ -251,6 +286,20 @@ async function boot() {
     dom.previewCost.textContent = Number.isFinite(cost) ? `${comma(cost)}万円${n > 1 ? '・' + n + '区画' : ''}` : '—';
     dom.previewEffect.textContent = forceText || effect;
     dom.previewPanel.classList.remove('hidden');
+    placePreview(hoverCell.x + (selectedTool === 'coal' ? 0.5 : 0), hoverCell.y + (selectedTool === 'coal' ? 0.5 : 0));
+  }
+  // The preview tag sits just above the ghost lot (ISLANDERS shows the result where you are about to place),
+  // kept inside the screen and off the UI clusters; when there is no room above, it goes below the lot.
+  function placePreview(x, y) {
+    const p = city.tilePos(x, y, 0.15).project(camera), w = innerWidth, h = innerHeight;
+    const sx = (p.x * 0.5 + 0.5) * w, sy = (-p.y * 0.5 + 0.5) * h, el = dom.previewPanel;
+    const pw = el.offsetWidth || 220, ph = el.offsetHeight || 34, lift = matchMedia('(pointer: coarse)').matches ? 64 : 26;
+    const rects = [dom.townCard, dom.timeCard, dom.moneyCard, dom.toolBar, dom.advisor].filter(shown).map((e) => e.getBoundingClientRect());
+    const hit = (l, t) => rects.some((r) => l < r.right + 4 && l + pw > r.left - 4 && t < r.bottom + 4 && t + ph > r.top - 4);
+    let left = clamp(sx - pw / 2, 8, w - pw - 8), top = sy - lift - ph;
+    if (top < 8 || hit(left, top)) top = sy + 22;
+    if (top + ph > h - 8 || hit(left, top)) { top = clamp(sy - lift - ph, 8, h - ph - 8); }
+    el.style.left = Math.round(left + pw / 2) + 'px'; el.style.top = Math.round(top + ph) + 'px';
   }
   function showTaxPreview() {
     const now = taxEffect(game.tax), before = taxEffect(game.tax + (game.tax > 0 && arguments[0] < 0 ? 1 : game.tax < 20 && arguments[0] > 0 ? -1 : 0));
@@ -259,6 +308,8 @@ async function boot() {
     dom.previewTool.textContent = '税率';
     dom.previewCost.textContent = `${game.tax}%`;
     dom.previewEffect.textContent = `需要 ${d >= 0 ? '＋' : '−'}${Math.abs(d)}`;
+    const r = dom.moneyCard.getBoundingClientRect(), el = dom.previewPanel; // the answer appears under the buttons you pressed
+    el.style.left = Math.round(clamp(r.left + r.width / 2, el.offsetWidth / 2 + 8, innerWidth - el.offsetWidth / 2 - 8)) + 'px'; el.style.top = Math.round(r.bottom + 8 + el.offsetHeight) + 'px';
     schedule(() => updateGhost(), 1.5);
   }
 
@@ -268,14 +319,21 @@ async function boot() {
     dom.fundsText.textContent = fundsFormat(game.funds);
     dom.approvalText.textContent = `${Math.round(game.approval)}%`;
     dom.popText.textContent = `${comma(game.pop)}人`;
-    const left = Math.max(0, P.goalPop - game.pop);
-    dom.goalText.textContent = game.cityMonth >= 0 ? '市制施行済み' : `市まで あと${comma(left)}人`;
+    const left = Math.max(0, P.goalPop - game.pop), city = game.cityMonth >= 0;
+    dom.goalText.textContent = city ? '市制施行済み' : `市まで あと${comma(left)}人`;
     dom.goalFill.style.width = `${clamp(game.pop / P.goalPop * 100, 0, 100).toFixed(1)}%`;
-    const setValve = (el, v, max) => { // the zero line sits under the bar's 1px rule (see .rci div::before)
-      const colH = el.parentElement.clientHeight || 46, zeroTop = colH > 40 ? 15 : 10, half = zeroTop - 1;
-      const h = Math.max(1, Math.sqrt(clamp(Math.abs(v) / max, 0, 1)) * half); // square-root scale: a small demand still shows
-      if (v >= 0) { el.style.bottom = (colH - zeroTop) + 'px'; el.style.top = 'auto'; } else { el.style.top = zeroTop + 'px'; el.style.bottom = 'auto'; }
-      el.style.height = h.toFixed(1) + 'px';
+    dom.townName.textContent = city ? '鷺ノ浦市' : '鷺ノ浦町'; // the town card is renamed the month it becomes a city
+    dom.rankChip.textContent = city ? '市' : '町'; dom.rankChip.classList.toggle('city', city);
+    // this fiscal year's income minus upkeep so far (construction excluded); right after 決算, last year's
+    const y = game.year && (game.year.income || game.year.upkeep) ? game.year : game.lastYear, net = y ? y.income - y.upkeep : 0;
+    dom.flowLabel.textContent = y === game.year || !y ? '今年度の収支' : '前年度の収支';
+    dom.flowText.textContent = (net > 0 ? '＋' : net < 0 ? '' : '±') + fundsFormat(net);
+    dom.flowText.classList.toggle('minus', net < 0);
+    const setValve = (el, v, max) => { // demand meter on the zone tool: up from the middle = wanted, down = surplus
+      const half = (el.parentElement.clientHeight || 40) / 2, hgt = v ? Math.max(1.5, Math.sqrt(clamp(Math.abs(v) / max, 0, 1)) * (half - 1)) : 0;
+      el.classList.toggle('surplus', v < 0);
+      if (v >= 0) { el.style.bottom = half + 'px'; el.style.top = 'auto'; } else { el.style.top = half + 'px'; el.style.bottom = 'auto'; }
+      el.style.height = hgt.toFixed(1) + 'px';
     };
     setValve(dom.rciR, game.valve.r, P.valveR); setValve(dom.rciC, game.valve.c, P.valveCI); setValve(dom.rciI, game.valve.i, P.valveCI);
     const [dx, dy, wname] = windOf(game);
@@ -283,7 +341,6 @@ async function boot() {
     const deg = -Math.atan2(dx, dy) * 180 / Math.PI;
     dom.windArrow.style.transform = `rotate(${deg}deg)`;
     dom.legendWind.style.transform = `rotate(${deg}deg)`;
-    dom.speedLabel.textContent = speedMode === 'pause' ? '一時停止' : speedMode === 'normal' ? '普通' : '速い';
     dom.taxText.textContent = `税率 ${game.tax}%`;
     updateTicker();
   }
@@ -298,7 +355,7 @@ async function boot() {
     if (line !== tickerLine) { tickerLine = line; tickerUntil = uiTime + 6; tickerNext = uiTime + 30; }
     else if (line && uiTime >= tickerNext) { tickerUntil = uiTime + 6; tickerNext = uiTime + 30; }
     dom.tickerText.textContent = line;
-    dom.ticker.classList.toggle('hidden', !line || uiTime > tickerUntil || uiPhase === 'title' || uiPhase === 'result' || uiPhase === 'kessan' || uiPhase === 'city' || !dom.advisor.classList.contains('hidden')); // one voice at a time
+    dom.ticker.classList.toggle('hidden', !line || uiTime > tickerUntil || uiPhase === 'title' || uiPhase === 'result' || uiPhase === 'kessan' || uiPhase === 'city' || !dom.advisor.classList.contains('hidden') || !dom.previewPanel.classList.contains('hidden')); // one voice at a time
   }
   function updateAdvisor() {
     if (playerActions < ADVISOR.length && game.month <= 3 && uiPhase !== 'title') {
@@ -320,6 +377,7 @@ async function boot() {
   }
   function setOverlay(name) {
     overlayName = name;
+    dom.mapState.textContent = OVERLAY_NAME[name] || 'なし';
     city.setOverlay(name);
     updateOverlayLegend();
     audio.play('ui_tick');
@@ -545,6 +603,7 @@ async function boot() {
         dom.previewCost.textContent = `${comma(TOOLS[e.tool].cost)}万円${botPending.length > 1 ? '・' + botPending.length + '区画' : ''}`;
         dom.previewEffect.textContent = TOOL_EFFECT[e.tool] + (e.tool === 'ind' || e.tool === 'coal' ? '・' + windEffectLine() : '');
         dom.previewPanel.classList.remove('hidden');
+        placePreview(e.x + (e.tool === 'coal' ? 0.5 : 0), e.y + (e.tool === 'coal' ? 0.5 : 0));
         botGhostOn = true;
       }
       botTimer = e ? 0.45 : 0;
@@ -672,7 +731,7 @@ async function boot() {
     else if (e.code === 'Space' && uiPhase !== 'title') { setSpeed(speedMode === 'pause' ? 'normal' : 'pause'); e.preventDefault(); }
     else if (e.code === 'KeyF' && uiPhase !== 'title') cycleSpeed();
     else if (e.code === 'KeyM') { audio.toggleMute(); updateSoundLabel(); }
-    else if (e.code === 'KeyO' && uiPhase !== 'title') cycleOverlay();
+    else if ((e.code === 'KeyO' || e.code === 'Digit0') && uiPhase !== 'title') cycleOverlay(); // 0 too: after 1-9 the map key reads as the number row's 0
     else if (e.code === 'KeyR' && uiPhase === 'result') restartSame();
     else if (/^Digit[1-9]$/.test(e.code) && uiPhase !== 'title') selectTool(TOOL_ORDER[Number(e.code.slice(5)) - 1]);
     else if (e.code === 'Escape') { if (!dom.howScreen.classList.contains('hidden')) dom.howScreen.classList.add('hidden'); else if (uiPhase === 'kessan') hideKessan(); }
@@ -766,7 +825,7 @@ async function boot() {
   };
   window.__env = makeEnv(seed);
   window.__fx = fx;
-  window.__tilt = tilt; window.__composer = composer; window.__three = { renderer, scene, camera, cam, safeRect };
+  window.__tilt = tilt; window.__composer = composer; window.__three = { renderer, scene, camera, cam, blockers };
   window.__qa = {
     setSeed(n) { resetRun(n, false); return observe(game); },
     async setState(name) {

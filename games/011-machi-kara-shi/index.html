@@ -48,7 +48,7 @@
     <ol>
       <li>道具を選び、タップで確認、同じ敷地をもう一度タップ。</li>
       <li>道路と用途地域は引きずって連続指定。</li>
-      <li>住宅・商業・工業の需要を見て広げる。</li>
+      <li>住宅地・商業地・工業地の横の棒が需要。上に伸びている用途を広げる。</li>
       <li>発電所を先に。煙は風下へ流れる。</li>
       <li>12年以内に人口5万。資金不足は財政破綻。</li>
     </ol>
@@ -59,24 +59,36 @@
   </div>
 </section>
 
-<header id="hud" class="paper hidden" data-ga-hud>
-  <div class="hudCell dateCell"><div id="dateText" class="dateText">1年4月</div><div id="speedLabel" class="speedLabel">一時停止</div></div>
-  <div class="hudCell fundsCell"><span class="lbl">資金</span><b id="fundsText" class="num">1億5,000万円</b></div>
-  <div class="hudCell popCell">
-    <div class="popLine"><span class="lbl">人口</span><b id="popText" class="num">0人</b><span id="goalText" class="goalText num">市まで あと50,000人</span></div>
-    <div class="goalBar"><div id="goalFill"></div></div>
+<header id="hud" class="hidden" data-ga-hud>
+  <div class="hudLeft">
+    <section id="townCard" class="paper hudCard">
+      <div class="townHead"><b id="townName" class="townName">鷺ノ浦町</b><span id="rankChip" class="rankChip">町</span></div>
+      <div class="popLine"><span class="lbl">人口</span><b id="popText" class="num popNum">0人</b></div>
+      <div class="goalBar"><div id="goalFill"></div></div>
+      <div class="goalLine"><span id="goalText" class="goalText num">市まで あと50,000人</span><span class="apprBox"><span class="lbl">支持率</span><b id="approvalText" class="num">60%</b></span></div>
+    </section>
   </div>
-  <div class="hudCell rciCell">
-    <div class="rci" aria-label="需要">
-      <div><i id="rciR"></i><span>住</span></div>
-      <div><i id="rciC"></i><span>商</span></div>
-      <div><i id="rciI"></i><span>工</span></div>
-    </div>
-  </div>
-  <div class="hudCell apprCell"><span class="lbl">支持率</span><b id="approvalText" class="num">60%</b></div>
-  <div class="hudCell windCell">
-    <svg id="windArrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v26 M20 32l-7-7 M20 32l7-7" fill="none" stroke="#26231f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span id="windText">北西の風</span>
+  <div class="hudRight">
+    <section id="timeCard" class="paper hudCard">
+      <div class="dateBox">
+        <div id="dateText" class="dateText">1年4月</div>
+        <div class="windBox"><svg id="windArrow" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6v26 M20 32l-7-7 M20 32l7-7" fill="none" stroke="#26231f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="windText">北西の風</span></div>
+      </div>
+      <div class="speedBtns">
+        <button id="pauseBtn" class="miniBtn speed selected" data-mark="pause" data-ga-action="pause" aria-label="一時停止 Space"><svg viewBox="0 0 32 32"><path d="M11 7v18M21 7v18" stroke="#26231f" stroke-width="4" stroke-linecap="round"/></svg><span>一時停止</span></button>
+        <button id="normalBtn" class="miniBtn speed" data-mark="normal" data-ga-action="normal" aria-label="普通の速さ"><svg viewBox="0 0 32 32"><path d="M10 7v18l14-9z" fill="none" stroke="#26231f" stroke-width="2.7" stroke-linejoin="round"/></svg><span>普通</span></button>
+        <button id="fastBtn" class="miniBtn speed" data-mark="fast" data-ga-action="fast" aria-label="速い F"><svg viewBox="0 0 32 32"><path d="M5 7l10 9-10 9zM16 7l10 9-10 9z" fill="none" stroke="#26231f" stroke-width="2.5" stroke-linejoin="round"/></svg><span>速い</span></button>
+      </div>
+    </section>
+    <section id="moneyCard" class="paper hudCard">
+      <div class="fundsLine"><span class="lbl">資金</span><b id="fundsText" class="num fundsNum">1億5,000万円</b></div>
+      <div class="flowLine"><span id="flowLabel" class="lbl">今年度</span><b id="flowText" class="num">±0万円</b></div>
+      <div class="taxLine">
+        <button id="taxDown" class="miniBtn taxBtn" data-mark="tax-down" data-ga-action="taxDown" aria-label="税率を下げる"><svg viewBox="0 0 32 32"><path d="M7 16h18" stroke="#26231f" stroke-width="3" stroke-linecap="round"/></svg></button>
+        <div id="taxText" class="taxText num">税率 7%</div>
+        <button id="taxUp" class="miniBtn taxBtn" data-mark="tax-up" data-ga-action="taxUp" aria-label="税率を上げる"><svg viewBox="0 0 32 32"><path d="M7 16h18M16 7v18" stroke="#26231f" stroke-width="3" stroke-linecap="round"/></svg></button>
+      </div>
+    </section>
   </div>
 </header>
 
@@ -95,44 +107,26 @@
 
 <nav id="toolBar" class="paper hidden" data-ga-hud>
   <div class="toolGrid">
-    <button id="toolRoad" class="tool selected" data-mark="road" data-ga-action="road" data-tool="road" aria-label="道路 1">
-      <svg viewBox="0 0 40 32"><path d="M4 26h32M9 26L14 5M31 26L26 5M20 8v3M20 15v3M20 22v3" fill="none" stroke="#26231f" stroke-width="2.4" stroke-linecap="round"/></svg><span>道路</span>
-    </button>
-    <button id="toolRes" class="tool" data-mark="res" data-ga-action="res" data-tool="res" aria-label="住宅地 2">
-      <svg viewBox="0 0 40 32"><path d="M8 27V14l12-9 12 9v13h-8v-7h-8v7z" fill="#9cc16a" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round"/></svg><span>住宅地</span>
-    </button>
-    <button id="toolCom" class="tool" data-mark="com" data-ga-action="com" data-tool="com" aria-label="商業地 3">
-      <svg viewBox="0 0 40 32"><path d="M7 27V11h26v16zM7 16h26M13 27v-7h6v7M24 20h5v4h-5z" fill="#e39a9a" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span>商業地</span>
-    </button>
-    <button id="toolInd" class="tool" data-mark="ind" data-ga-action="ind" data-tool="ind" aria-label="工業地 4">
-      <svg viewBox="0 0 40 32"><path d="M5 27V14l8 5v-5l8 5v-5l8 5V5h5v22z" fill="#8fb4d6" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span>工業地</span>
-    </button>
-    <button id="toolCoal" class="tool" data-mark="coal" data-ga-action="coal" data-tool="coal" aria-label="火力発電所 5">
-      <svg viewBox="0 0 40 32"><path d="M6 27V15h14v12zM24 27V5h5v22M24 11h5M24 18h5M32 4c2 1 3 3 1 5" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span>火力</span>
-    </button>
-    <button id="toolHydro" class="tool" data-mark="hydro" data-ga-action="hydro" data-tool="hydro" aria-label="水力発電所 6">
-      <svg viewBox="0 0 40 32"><path d="M5 12h30v8H5zM10 12V7M20 12V7M30 12V7M7 25c3-2 5-2 8 0s5 2 8 0 5-2 8 0" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>水力</span>
-    </button>
-    <button id="toolPark" class="tool" data-mark="park" data-ga-action="park" data-tool="park" aria-label="公園 7">
-      <svg viewBox="0 0 40 32"><circle cx="15" cy="12" r="7" fill="#6f8f45" stroke="#26231f" stroke-width="2.2"/><path d="M15 19v8M25 27h9M26 27v-4h7v4M5 27h30" fill="none" stroke="#26231f" stroke-width="2.2" stroke-linecap="round"/></svg><span>公園</span>
-    </button>
-    <button id="toolPolice" class="tool" data-mark="police" data-ga-action="police" data-tool="police" aria-label="警察署 8">
-      <svg viewBox="0 0 40 32"><path d="M8 27V12h24v15zM16 27v-7h8v7M18 12V7h4v5" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round"/><rect x="18" y="4" width="4" height="3" fill="#b8402e"/></svg><span>警察署</span>
-    </button>
-    <button id="toolDoze" class="tool" data-mark="doze" data-ga-action="doze" data-tool="doze" aria-label="撤去 9">
-      <svg viewBox="0 0 40 32"><path d="M5 25h20v-8H9zM25 21h5l4 4M9 17l3-7h8l2 7M30 13l5 12" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span>撤去</span>
-    </button>
-    <button id="mapBtn" class="tool" data-mark="map" data-ga-action="map" aria-label="地図 O">
-      <svg viewBox="0 0 40 32"><path d="M6 8l9-3 10 3 9-3v20l-9 3-10-3-9 3zM15 5v20M25 8v20" fill="none" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span>地図</span>
-    </button>
-  </div>
-  <div class="controlGrid">
-    <button id="taxDown" class="miniBtn" data-mark="tax-down" data-ga-action="taxDown" aria-label="税率を下げる"><svg viewBox="0 0 32 32"><path d="M7 16h18" stroke="#26231f" stroke-width="3" stroke-linecap="round"/></svg><span>税率−</span></button>
-    <div id="taxText" class="taxText num">税率 7%</div>
-    <button id="taxUp" class="miniBtn" data-mark="tax-up" data-ga-action="taxUp" aria-label="税率を上げる"><svg viewBox="0 0 32 32"><path d="M7 16h18M16 7v18" stroke="#26231f" stroke-width="3" stroke-linecap="round"/></svg><span>税率＋</span></button>
-    <button id="pauseBtn" class="miniBtn speed selected" data-mark="pause" data-ga-action="pause"><svg viewBox="0 0 32 32"><path d="M11 7v18M21 7v18" stroke="#26231f" stroke-width="4" stroke-linecap="round"/></svg><span>一時停止</span></button>
-    <button id="normalBtn" class="miniBtn speed" data-mark="normal" data-ga-action="normal"><svg viewBox="0 0 32 32"><path d="M10 7v18l14-9z" fill="none" stroke="#26231f" stroke-width="2.7" stroke-linejoin="round"/></svg><span>普通</span></button>
-    <button id="fastBtn" class="miniBtn speed" data-mark="fast" data-ga-action="fast"><svg viewBox="0 0 32 32"><path d="M5 7l10 9-10 9zM16 7l10 9-10 9z" fill="none" stroke="#26231f" stroke-width="2.5" stroke-linejoin="round"/></svg><span>速い</span></button>
+    <div class="toolGroup">
+      <button id="toolRoad" class="tool selected" data-mark="road" data-ga-action="road" data-tool="road" aria-label="道路 1"><kbd class="keyBadge num">1</kbd><svg viewBox="0 0 40 32"><path d="M4 26h32M9 26L14 5M31 26L26 5M20 8v3M20 15v3M20 22v3" fill="none" stroke="#26231f" stroke-width="2.4" stroke-linecap="round"/></svg><span class="tlabel">道路</span><span class="cost num">10万</span></button>
+    </div>
+    <div class="toolGroup zoneGroup">
+      <button id="toolRes" class="tool" data-mark="res" data-ga-action="res" data-tool="res" aria-label="住宅地 2"><kbd class="keyBadge num">2</kbd><svg viewBox="0 0 40 32"><path d="M8 27V14l12-9 12 9v13h-8v-7h-8v7z" fill="#9cc16a" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round"/></svg><span class="tlabel">住宅地</span><span class="cost num">50万</span><i class="demand" aria-hidden="true"><i id="rciR"></i></i></button>
+      <button id="toolCom" class="tool" data-mark="com" data-ga-action="com" data-tool="com" aria-label="商業地 3"><kbd class="keyBadge num">3</kbd><svg viewBox="0 0 40 32"><path d="M7 27V11h26v16zM7 16h26M13 27v-7h6v7M24 20h5v4h-5z" fill="#e39a9a" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="tlabel">商業地</span><span class="cost num">50万</span><i class="demand" aria-hidden="true"><i id="rciC"></i></i></button>
+      <button id="toolInd" class="tool" data-mark="ind" data-ga-action="ind" data-tool="ind" aria-label="工業地 4"><kbd class="keyBadge num">4</kbd><svg viewBox="0 0 40 32"><path d="M5 27V14l8 5v-5l8 5v-5l8 5V5h5v22z" fill="#8fb4d6" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="tlabel">工業地</span><span class="cost num">50万</span><i class="demand" aria-hidden="true"><i id="rciI"></i></i></button>
+    </div>
+    <div class="toolGroup">
+      <button id="toolCoal" class="tool" data-mark="coal" data-ga-action="coal" data-tool="coal" aria-label="火力 5"><kbd class="keyBadge num">5</kbd><svg viewBox="0 0 40 32"><path d="M6 27V15h14v12zM24 27V5h5v22M24 11h5M24 18h5M32 4c2 1 3 3 1 5" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="tlabel">火力</span><span class="cost num">3,000万</span></button>
+      <button id="toolHydro" class="tool" data-mark="hydro" data-ga-action="hydro" data-tool="hydro" aria-label="水力 6"><kbd class="keyBadge num">6</kbd><svg viewBox="0 0 40 32"><path d="M5 12h30v8H5zM10 12V7M20 12V7M30 12V7M7 25c3-2 5-2 8 0s5 2 8 0 5-2 8 0" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tlabel">水力</span><span class="cost num">2,500万</span></button>
+    </div>
+    <div class="toolGroup">
+      <button id="toolPark" class="tool" data-mark="park" data-ga-action="park" data-tool="park" aria-label="公園 7"><kbd class="keyBadge num">7</kbd><svg viewBox="0 0 40 32"><circle cx="15" cy="12" r="7" fill="#6f8f45" stroke="#26231f" stroke-width="2.2"/><path d="M15 19v8M25 27h9M26 27v-4h7v4M5 27h30" fill="none" stroke="#26231f" stroke-width="2.2" stroke-linecap="round"/></svg><span class="tlabel">公園</span><span class="cost num">20万</span></button>
+      <button id="toolPolice" class="tool" data-mark="police" data-ga-action="police" data-tool="police" aria-label="警察署 8"><kbd class="keyBadge num">8</kbd><svg viewBox="0 0 40 32"><path d="M8 27V12h24v15zM16 27v-7h8v7M18 12V7h4v5" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round"/><rect x="18" y="4" width="4" height="3" fill="#b8402e"/></svg><span class="tlabel">警察署</span><span class="cost num">500万</span></button>
+    </div>
+    <div class="toolGroup">
+      <button id="toolDoze" class="tool" data-mark="doze" data-ga-action="doze" data-tool="doze" aria-label="撤去 9"><kbd class="keyBadge num">9</kbd><svg viewBox="0 0 40 32"><path d="M5 25h20v-8H9zM25 21h5l4 4M9 17l3-7h8l2 7M30 13l5 12" fill="none" stroke="#26231f" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="tlabel">撤去</span><span class="cost num">5万</span></button>
+      <button id="mapBtn" class="tool" data-mark="map" data-ga-action="map" aria-label="地図 O"><kbd class="keyBadge letter">O</kbd><svg viewBox="0 0 40 32"><path d="M6 8l9-3 10 3 9-3v20l-9 3-10-3-9 3zM15 5v20M25 8v20" fill="none" stroke="#26231f" stroke-width="2.2" stroke-linejoin="round"/></svg><span class="tlabel">地図</span><span id="mapState" class="cost">なし</span></button>
+    </div>
   </div>
 </nav>
 

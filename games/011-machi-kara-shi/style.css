@@ -4,7 +4,7 @@
 @font-face { font-family: 'AzeretMono-SemiBold'; src: url('fonts/AzeretMono-SemiBold.woff2') format('woff2'); font-weight: 600; font-display: swap; }
 :root {
   --sumi: #26231f; --kami: #ebe4d4; --wakanae: #a9b85c; --aota: #6f8f45; --sel: #dde4ae;
-  --sora: #c8d6dc; --namari: #6e6f6a; --shu: #c0392b; --beni: #b8402e; --slate: #9a968c;
+  --ink2: #5d574d; --sora: #c8d6dc; --namari: #6e6f6a; --shu: #c0392b; --beni: #b8402e; --slate: #9a968c;
   --zoneRes: #9cc16a; --zoneCom: #e39a9a; --zoneInd: #8fb4d6;
   --safeT: max(8px, env(safe-area-inset-top)); --safeB: max(8px, env(safe-area-inset-bottom));
   --safeL: max(8px, env(safe-area-inset-left)); --safeR: max(8px, env(safe-area-inset-right));
@@ -18,7 +18,6 @@ button { font-family: inherit; color: var(--sumi); }
 /* 町役場の書類: paper, 1.5px ink rule, square corners, a flat offset shadow (no blur) */
 .paper { background: var(--kami); border: 1.5px solid var(--sumi); border-radius: 0; box-shadow: 3px 3px 0 rgba(38,35,31,.22); }
 .num, b.num { font-family: 'AzeretMono-SemiBold', 'ZenKakuGothicNew-Medium', monospace; font-variant-numeric: tabular-nums; }
-.lbl { font-size: 13px; }
 
 /* ---- title / how / result ---- */
 .screen { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; }
@@ -37,39 +36,48 @@ h1 { font-family: 'Murecho-Black', sans-serif; font-size: clamp(56px, 11vw, 92px
 .howCard ol { margin: 0 0 18px; padding-left: 24px; }
 .howCard li { margin: 0 0 10px; font-size: 15px; line-height: 1.55; }
 
-/* ---- HUD: one strip of 町の台帳 ---- */
-#hud { position: fixed; z-index: 10; left: var(--safeL); right: var(--safeR); top: var(--safeT); height: 58px; display: flex; align-items: stretch; padding: 0; pointer-events: none; }
-.hudCell { display: flex; align-items: center; gap: 8px; padding: 0 14px; border-left: 1px solid rgba(38,35,31,.35); min-width: 0; }
-.hudCell:first-child { border-left: 0; }
-.dateCell { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 9px; min-width: 158px; padding-top: 2px; }
-.dateCell { align-self: center; }
-.dateText { font-family: 'Murecho-Black', sans-serif; font-size: 22px; line-height: 1.32; white-space: nowrap; }
-.speedLabel { font-size: 13px; line-height: 1.3; }
-.fundsCell b { font-size: 18px; white-space: nowrap; }
-.popCell { flex: 1 1 auto; flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; min-width: 250px; }
-.popLine { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-.popLine b { font-size: 18px; }
-.goalText { margin-left: auto; font-size: 16px; }
-.goalBar { height: 7px; border: 1px solid var(--sumi); background: var(--kami); }
-#goalFill { height: 100%; width: 0%; background: var(--zoneRes); border-right: 1px solid var(--sumi); }
-.rciCell { padding: 0 12px; }
-.rci { display: grid; grid-template-columns: repeat(3, 24px); gap: 6px; height: 46px; }
-.rci div { position: relative; height: 46px; display: flex; justify-content: center; align-items: flex-end; }
-.rci div::before { content: ''; position: absolute; left: 3px; right: 3px; top: 15px; height: 1px; background: var(--sumi); }
-.rci i { position: absolute; left: 5px; width: 14px; height: 0; bottom: 31px; border: 1px solid var(--sumi); border-width: 1px; }
-#rciR { background: var(--zoneRes); } #rciC { background: var(--zoneCom); } #rciI { background: var(--zoneInd); }
-.rci span { font-size: 13px; line-height: 14px; font-family: 'ZenKakuGothicNew-Bold', sans-serif; }
-.apprCell b { font-size: 18px; }
-.windCell { font-family: 'ZenKakuGothicNew-Bold', sans-serif; font-size: 15px; white-space: nowrap; }
-#windArrow { width: 30px; height: 30px; }
+/* ---- HUD: role clusters in the corners (visual2; Pocket City 2 / Town to City): 町の札 on the left, 時 and 財政 on the right ---- */
+#hud { position: fixed; z-index: 10; left: var(--safeL); right: var(--safeR); top: var(--safeT); display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.hudLeft, .hudRight { display: flex; align-items: flex-start; gap: 6px; }
+.hudCard { pointer-events: auto; padding: 8px 12px; }
+.lbl { font-size: 13px; color: var(--ink2); }
+#townCard { width: 304px; }
+.townHead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.townName { font-family: 'ZenKakuGothicNew-Bold', sans-serif; font-size: 15px; letter-spacing: .1em; line-height: 1.4; }
+.rankChip { font-family: 'Murecho-Black', sans-serif; font-size: 16px; line-height: 1.3; min-width: 28px; height: 28px; padding: 0 4px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--sumi); }
+.rankChip.city { color: var(--shu); border-color: var(--shu); }
+.popLine { display: flex; align-items: baseline; gap: 8px; }
+.popNum { font-size: 26px; line-height: 1.3; white-space: nowrap; }
+.goalBar { height: 10px; border: 1.5px solid var(--sumi); background: var(--kami); margin: 3px 0 5px; }
+#goalFill { height: 100%; width: 0%; background: var(--aota); }
+.goalLine { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; white-space: nowrap; }
+.goalText { font-size: 14px; }
+.apprBox { display: flex; align-items: baseline; gap: 5px; }
+.apprBox b { font-size: 15px; }
+#timeCard { display: flex; align-items: center; gap: 10px; padding: 5px 6px 5px 12px; }
+.dateBox { display: flex; flex-direction: column; min-width: 102px; }
+.dateText { font-family: 'Murecho-Black', sans-serif; font-size: 21px; line-height: 1.32; white-space: nowrap; }
+.windBox { display: flex; align-items: center; gap: 4px; font-family: 'ZenKakuGothicNew-Bold', sans-serif; font-size: 13px; line-height: 1.4; white-space: nowrap; }
+#windArrow { width: 20px; height: 20px; flex: 0 0 auto; }
+.speedBtns { display: flex; gap: 4px; }
+.miniBtn.speed { width: 52px; height: 48px; }
+#pauseBtn { width: 62px; }
+#moneyCard { width: 266px; }
+.fundsLine, .flowLine { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; white-space: nowrap; }
+.fundsNum { font-size: 22px; line-height: 1.3; }
+.flowLine b { font-size: 15px; }
+.flowLine b.minus { color: var(--beni); }
+.taxLine { display: flex; gap: 4px; margin-top: 6px; }
+.miniBtn.taxBtn { width: 46px; height: 38px; padding: 0; box-shadow: 2px 2px 0 rgba(38,35,31,.2); }
+.taxBtn svg { width: 18px; height: 18px; }
 
 #advisor { position: fixed; z-index: 11; left: var(--safeL); top: calc(var(--hudB, 72px) + 4px); max-width: min(470px, calc(100vw - 16px)); padding: 7px 12px; font-size: 15px; display: flex; gap: 10px; pointer-events: none; }
 #advisor b { font-family: 'ZenKakuGothicNew-Bold', sans-serif; white-space: nowrap; }
-#ticker { position: fixed; z-index: 9; left: 50%; bottom: calc(var(--safeB) + 78px); transform: translateX(-50%); max-width: calc(100vw - 20px); padding: 5px 12px; font-size: 14px; white-space: nowrap; pointer-events: none; }
-#previewPanel { position: fixed; z-index: 11; left: 50%; bottom: calc(var(--safeB) + 114px); transform: translateX(-50%); max-width: calc(100vw - 20px); padding: 6px 12px; display: flex; gap: 10px; align-items: baseline; font-size: 15px; white-space: nowrap; pointer-events: none; }
+#ticker { position: fixed; z-index: 9; left: 50%; bottom: calc(var(--safeB) + var(--toolH, 74px) + 8px); transform: translateX(-50%); max-width: calc(100vw - 20px); padding: 5px 12px; font-size: 14px; white-space: nowrap; pointer-events: none; }
+#previewPanel { position: fixed; z-index: 11; left: 50%; top: 50%; transform: translate(-50%, -100%); max-width: calc(100vw - 20px); padding: 6px 12px; display: flex; gap: 10px; align-items: baseline; font-size: 15px; white-space: nowrap; pointer-events: none; } /* placed beside the ghost by main.js (ISLANDERS: the result before you commit) */
 #previewPanel b { font-family: 'ZenKakuGothicNew-Bold', sans-serif; }
 
-#overlayLegend { position: fixed; z-index: 10; right: var(--safeR); top: calc(var(--hudB, 72px) + 4px); width: 188px; padding: 8px 10px; font-size: 14px; }
+#overlayLegend { position: fixed; z-index: 10; right: var(--safeR); top: calc(var(--hudBR, 72px) + 4px); width: 188px; padding: 8px 10px; font-size: 14px; }
 #overlayName { font-family: 'ZenKakuGothicNew-Bold', sans-serif; display: block; margin-bottom: 6px; font-size: 15px; }
 .legendSteps { display: grid; grid-template-columns: repeat(5, 1fr); height: 16px; border: 1px solid var(--sumi); }
 .legendSteps i { display: block; border-left: 1px solid rgba(38,35,31,.25); }
@@ -78,23 +86,36 @@ h1 { font-family: 'Murecho-Black', sans-serif; font-size: clamp(56px, 11vw, 92px
 #legendWind { width: 30px; height: 30px; position: absolute; right: 8px; top: 4px; display: none; }
 #overlayLegend.pollution #legendWind { display: block; }
 
-/* ---- tool bar: one row on desktop ---- */
-#toolBar { position: fixed; z-index: 10; left: 50%; bottom: var(--safeB); transform: translateX(-50%); width: min(1120px, calc(100vw - 16px)); padding: 5px; display: flex; gap: 8px; align-items: stretch; }
-.toolGrid { flex: 1 1 auto; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
-.tool { flex-direction: column; min-width: 0; padding: 3px 2px; gap: 0; font-size: 13px; line-height: 1.15; height: 56px; }
-.tool svg { width: 30px; height: 25px; }
-.tool.selected { background: var(--sel); outline: 2.5px solid var(--aota); outline-offset: -4px; }
-#mapBtn { border-left-width: 1.5px; }
-.controlGrid { display: grid; grid-template-columns: 50px 70px 50px 72px 52px 52px; gap: 4px; }
+/* ---- tool bar: grouped like the build menus of Pocket City 2 (道路 | 用途地域 | 発電所 | 施設 | 撤去・地図), key and cost tags ---- */
+#toolBar { position: fixed; z-index: 10; left: 50%; bottom: var(--safeB); transform: translateX(-50%); max-width: calc(100vw - 16px); padding: 5px 6px; display: flex; }
+.toolGrid { display: flex; align-items: stretch; }
+.toolGroup { display: flex; gap: 4px; }
+.toolGroup + .toolGroup { margin-left: 7px; padding-left: 7px; border-left: 1px solid rgba(38,35,31,.32); }
+.tool { position: relative; flex-direction: column; width: 66px; height: 62px; min-width: 0; padding: 5px 2px 3px; gap: 0; line-height: 1.15; }
+.tool svg { width: 30px; height: 24px; flex: 0 0 auto; }
+.tlabel { font-size: 13px; white-space: nowrap; }
+.cost { font-family: 'AzeretMono-SemiBold', 'ZenKakuGothicNew-Medium', monospace; font-size: 11px; line-height: 1.25; color: var(--ink2); white-space: nowrap; }
+.keyBadge { position: absolute; left: 4px; top: 3px; font-size: 10px; line-height: 1; color: var(--ink2); }
+.keyBadge.letter { font-family: 'ZenKakuGothicNew-Bold', sans-serif; font-size: 11px; }
+@media (pointer: coarse) { .keyBadge { display: none; } }
+/* demand (需要) as a meter on the zone tools themselves: up = wanted, down = surplus */
+.demand { position: absolute; right: 4px; top: 6px; bottom: 6px; width: 9px; border: 1px solid var(--sumi); background: var(--kami); }
+.demand::before { content: ''; position: absolute; left: -3px; right: -3px; top: 50%; height: 1px; background: var(--sumi); }
+.demand i { position: absolute; left: 0; right: 0; height: 0; }
+#rciR { background: var(--zoneRes); } #rciC { background: var(--zoneCom); } #rciI { background: var(--zoneInd); }
+.demand i.surplus { background: var(--slate); }
+.zoneGroup .tool { padding-right: 14px; } /* the label stays clear of the meter and its zero tick */
+/* selected = ink plate with paper marks: the one unmistakable state on the bar */
+.tool.selected, .miniBtn.selected { background: var(--sumi); color: var(--kami); }
+.tool.selected svg [stroke="#26231f"], .miniBtn.selected svg [stroke="#26231f"] { stroke: var(--kami); }
+.tool.selected .cost, .tool.selected .keyBadge { color: var(--kami); }
+.miniBtn { flex-direction: column; padding: 2px; gap: 1px; font-size: 12px; line-height: 1.15; min-width: 0; }
+.miniBtn svg { width: 20px; height: 18px; }
 .miniBtn span { white-space: nowrap; }
-.miniBtn { flex-direction: column; padding: 2px; gap: 0; font-size: 13px; line-height: 1.15; height: 56px; min-width: 0; }
-.miniBtn svg { width: 22px; height: 20px; }
-.miniBtn.selected { background: var(--sel); outline: 2.5px solid var(--aota); outline-offset: -4px; }
-.taxText { border: 1.5px solid var(--sumi); display: flex; align-items: center; justify-content: center; font-size: 14px; background: var(--kami); white-space: nowrap; }
-#pauseBtn { margin-left: 10px; }
+.taxText { border: 1.5px solid var(--sumi); display: flex; flex: 1 1 auto; align-items: center; justify-content: center; font-size: 15px; background: var(--kami); white-space: nowrap; }
 
 /* ---- 決算, 市制施行, result ---- */
-.kessanCard { position: fixed; z-index: 18; right: var(--safeR); top: calc(var(--hudB, 72px) + 4px); width: min(330px, calc(100vw - 16px)); padding: 13px 16px; cursor: pointer; }
+.kessanCard { position: fixed; z-index: 18; right: var(--safeR); top: calc(var(--hudBR, 72px) + 4px); width: min(266px, calc(100vw - 16px)); padding: 13px 16px; cursor: pointer; }
 .kessanCard h2 { font-size: 27px; }
 .kessanGrid { display: grid; grid-template-columns: 1fr auto; gap: 5px 15px; font-size: 15px; }
 .kessanGrid b, .resultGrid b { text-align: right; }
@@ -107,7 +128,14 @@ h1 { font-family: 'Murecho-Black', sans-serif; font-size: clamp(56px, 11vw, 92px
 .stamp { width: fit-content; margin: 0 auto 8px; min-width: 82px; height: 82px; padding: 0 14px; border: 5px solid var(--shu); color: var(--shu); display: flex; align-items: center; justify-content: center; font-family: 'Murecho-Black', sans-serif; font-size: 50px; line-height: 1; transform: rotate(7deg); white-space: nowrap; }
 .stamp.loss { color: var(--sumi); border-color: var(--sumi); font-size: 46px; }
 .stamp.long { font-size: 32px; }
-@media (min-width: 761px) { #titleScreen, #resultScreen { justify-content: flex-start; padding-left: max(28px, 4vw); } }
+@media (min-width: 761px) and (orientation: landscape) { #titleScreen, #resultScreen { justify-content: flex-start; padding-left: max(28px, 4vw); } }
+@media (min-width: 761px) and (orientation: portrait) { #titleScreen, #resultScreen { align-items: flex-end; padding-bottom: calc(var(--safeB) + 24px); } } /* portrait tablets: card below, town above */
+/* tablets (761-960 px): the top row cannot hold three cards, so 時 hangs under the town card again */
+@media (min-width: 761px) and (max-width: 960px) {
+  #hud { display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'town . money' 'time . .'; gap: 6px; align-items: start; }
+  .hudLeft, .hudRight { display: contents; }
+  #townCard { grid-area: town; } #timeCard { grid-area: time; justify-self: start; } #moneyCard { grid-area: money; }
+}
 .resultGrid { display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; width: min(360px, 100%); margin: 12px auto; text-align: left; font-size: 16px; }
 .resultGrid b { font-size: 18px; }
 .resultNote { font-size: 14px; margin: 5px 0 16px; }
@@ -116,44 +144,53 @@ h1 { font-family: 'Murecho-Black', sans-serif; font-size: clamp(56px, 11vw, 92px
 .floatPop { position: absolute; transform: translate(-50%, 0); background: var(--kami); border: 1.5px solid var(--sumi); padding: 3px 7px; font-family: 'AzeretMono-SemiBold', monospace; font-variant-numeric: tabular-nums; font-size: 15px; white-space: nowrap; }
 #err { position: fixed; z-index: 99; left: 10px; bottom: 10px; max-width: calc(100vw - 20px); padding: 10px; background: var(--kami); border: 2px solid var(--shu); font-size: 14px; white-space: pre-wrap; }
 
-/* ---- narrow screens (phones, portrait) ---- */
+/* ---- narrow screens (phones, portrait): 町の札 across the top, 時 and 財政 side by side, the tools in two rows ---- */
 @media (max-width: 760px) {
   .screen { padding: 12px; }
   h1 { font-size: clamp(50px, 14vw, 64px); }
-  #hud { height: auto; display: grid; grid-template-columns: auto 1fr auto; grid-template-areas: 'date funds appr' 'pop pop pop' 'rci wind wind'; padding: 4px 0 5px; row-gap: 4px; }
-  .hudCell { padding: 0 10px; border-left: 0; }
-  .dateCell { grid-area: date; min-width: 0; }
-  .dateText { font-size: 20px; line-height: 1.4; }
-  .rciCell { padding-bottom: 3px; }
-  .rci span { line-height: 1.35; }
-  .speedLabel { display: none; }
-  .fundsCell, .apprCell { white-space: nowrap; gap: 6px; }
-  .fundsCell { grid-area: funds; justify-content: flex-end; }
-  .fundsCell b { font-size: 16px; }
-  .apprCell { grid-area: appr; }
-  .apprCell b { font-size: 16px; }
+  #hud { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: 'town town' 'time money'; gap: 5px; }
+  .hudLeft, .hudRight { display: contents; }
+  .hudCard { padding: 6px 9px; }
   .lbl { font-size: 14px; }
-  .popCell { grid-area: pop; min-width: 0; border-top: 1px solid rgba(38,35,31,.3); padding-top: 4px; }
-  .popLine b { font-size: 16px; }
-  .goalText { font-size: 14px; }
-  .rciCell { grid-area: rci; }
-  .rci { grid-template-columns: repeat(3, 26px); height: 46px; }
-  .rci span { font-size: 14px; }
-  .windCell { grid-area: wind; justify-content: flex-end; font-size: 14px; }
-  #windArrow { width: 26px; height: 26px; }
+  #townCard { grid-area: town; width: auto; }
+  .townHead { position: absolute; }
+  #townCard { position: relative; }
+  .townHead { right: 9px; top: 6px; }
+  .townName { font-size: 14px; }
+  .rankChip { font-size: 15px; min-width: 26px; height: 26px; }
+  .popNum { font-size: 22px; }
+  .goalBar { margin: 2px 0 4px; margin-right: 0; }
+  .goalText, .apprBox b { font-size: 14px; }
+  #timeCard { grid-area: time; flex-direction: column; align-items: stretch; gap: 4px; padding: 5px 6px; }
+  .dateBox { flex-direction: row; align-items: baseline; justify-content: space-between; min-width: 0; gap: 6px; }
+  .dateText { font-size: 18px; line-height: 1.4; }
+  .windBox { font-size: 14px; }
+  #windArrow { width: 18px; height: 18px; }
+  .speedBtns { justify-content: space-between; }
+  .miniBtn.speed { width: 50px; height: 46px; font-size: 14px; }
+  .miniBtn.speed span { display: none; }
+  #pauseBtn { width: 50px; }
+  #moneyCard { grid-area: money; width: auto; padding: 5px 6px; display: flex; flex-direction: column; }
+  .fundsLine { flex-direction: column; align-items: flex-end; gap: 0; }
+  .fundsLine .lbl { display: none; }
+  .fundsNum { font-size: 18px; line-height: 1.4; }
+  .flowLine { display: none; }
+  .taxLine { margin-top: 3px; }
+  .miniBtn.taxBtn { width: 44px; height: 44px; }
+  .taxText { font-size: 14px; }
   #advisor { font-size: 14px; padding: 6px 9px; }
   #overlayLegend { width: 160px; font-size: 14px; padding: 6px 8px; }
-  #advisor:not(.hidden) ~ #overlayLegend { top: calc(var(--hudB, 130px) + 48px); }
-  #toolBar { flex-direction: column; width: calc(100vw - 10px); gap: 4px; padding: 4px; bottom: max(5px, env(safe-area-inset-bottom)); }
-  .toolGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .tool { height: 50px; font-size: 14px; }
+  #advisor:not(.hidden) ~ #overlayLegend { top: calc(var(--hudBR, 130px) + 48px); }
+  #toolBar { width: calc(100vw - 10px); padding: 4px; bottom: max(5px, env(safe-area-inset-bottom)); }
+  .toolGrid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; width: 100%; }
+  .toolGroup { display: contents; }
+  .toolGroup + .toolGroup { margin: 0; padding: 0; border: 0; }
+  .tool { width: auto; height: 52px; padding: 4px 2px 3px; }
   .tool svg { width: 26px; height: 22px; }
-  .controlGrid { grid-template-columns: 50px 1fr 50px 74px 54px 54px; }
-  .miniBtn { height: 48px; font-size: 14px; }
-  .miniBtn svg { width: 20px; height: 17px; }
-  #pauseBtn { margin-left: 4px; }
-  #ticker { bottom: calc(max(5px, env(safe-area-inset-bottom)) + 168px); font-size: 14px; }
-  #previewPanel { bottom: calc(max(5px, env(safe-area-inset-bottom)) + 204px); font-size: 14px; gap: 7px; padding: 5px 9px; }
+  .tlabel { font-size: 14px; }
+  .cost { display: none; }
+  .demand { right: 3px; top: 5px; bottom: 5px; width: 8px; }
+  #previewPanel { font-size: 14px; gap: 7px; padding: 5px 9px; }
   .kessanCard { left: 8px; right: 8px; width: auto; padding: 11px 13px; }
   .stamp { min-width: 66px; height: 66px; font-size: 40px; }
   .stamp.loss { font-size: 36px; }

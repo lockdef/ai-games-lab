@@ -28,11 +28,11 @@ const Composite = {
     tSharp: { value: null }, tBlurA: { value: null }, tBlurB: { value: null }, tDepth: { value: null },
     uNear: { value: 0.1 }, uFar: { value: 400 }, uFocusDist: { value: 70 }, uFocusV: { value: 0.5 }, uTilt: { value: 0.3 },
     uCocScale: { value: 40 }, uSharpPx: { value: 2.2 }, uMaxCoc: { value: 11 }, uDpr: { value: 1 },
-    uSaturation: { value: 1.25 }, uContrast: { value: 1.08 },
+    uSaturation: { value: 1.12 }, uContrast: { value: 1.06 }, uVignette: { value: 0.1 }, uAspect: { value: 1 },
   },
   vertexShader: VS,
   fragmentShader: `uniform sampler2D tSharp, tBlurA, tBlurB, tDepth;
-uniform float uNear, uFar, uFocusDist, uFocusV, uTilt, uCocScale, uSharpPx, uMaxCoc, uDpr, uSaturation, uContrast;
+uniform float uNear, uFar, uFocusDist, uFocusV, uTilt, uCocScale, uSharpPx, uMaxCoc, uDpr, uSaturation, uContrast, uVignette, uAspect;
 varying vec2 vUv;
 void main(){
   vec3 sharp = texture2D(tSharp, vUv).rgb;
@@ -47,6 +47,9 @@ void main(){
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(l), col, uSaturation);
   col = (col - 0.5) * uContrast + 0.5;
+  // a lens vignette, as on a view-camera print: the corners darken a little and the eye stays on the board
+  vec2 q = (vUv - 0.5) * vec2(uAspect, 1.0);
+  col *= 1.0 - uVignette * smoothstep(0.55, 1.0, length(q) / (0.5 * length(vec2(uAspect, 1.0)))); // 0 centre, 1 corner
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`,
 };
@@ -68,7 +71,7 @@ export class TiltShift {
     const bw = Math.max(1, Math.floor(w * s)), bh = Math.max(1, Math.floor(h * s));
     this.rtA.setSize(bw, bh); this.rtB.setSize(bw, bh);
     this.blurScale = s;
-    this.uniforms.uDpr.value = dpr;
+    this.uniforms.uDpr.value = dpr; this.uniforms.uAspect.value = w / Math.max(1, h);
   }
   update(camera, target, dt = 1 / 60, snap = false) {
     const wanted = camera.position.distanceTo(target);
