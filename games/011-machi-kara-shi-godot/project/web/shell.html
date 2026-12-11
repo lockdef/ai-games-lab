@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>町から市へ（Godot版）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f1ecdf'/%3E%3Cpath d='M6 25V12l7-5 7 5v13h-5v-7h-4v7zM22 25V9l5 4v12z' fill='%2326231f'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: 'Murecho-Black'; src: url('loader/Murecho-Black.woff2') format('woff2'); font-weight: 900; font-display: block; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #c8d6dc; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+#canvas { display: block; width: 100%; height: 100%; outline: none; }
+#canvas:focus { outline: none; }
+/* 町役場の書類: the loading card in the game's paper style (1.5 px ink rule, flat offset shadow, no blur) */
+#status { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #c8d6dc; }
+#card { background: #ebe4d4; border: 1.5px solid #26231f; box-shadow: 3px 3px 0 rgba(38,35,31,.22); padding: 26px 30px 24px; text-align: center; width: min(420px, calc(100vw - 40px)); box-sizing: border-box; color: #26231f; }
+#card h1 { font-family: 'Murecho-Black', sans-serif; font-weight: 900; font-size: clamp(44px, 12vw, 68px); line-height: 1.25; margin: 0 0 16px; letter-spacing: .02em; white-space: nowrap; }
+#bar { height: 10px; border: 1.5px solid #26231f; background: #ebe4d4; }
+#fill { height: 100%; width: 0%; background: #6f8f45; }
+#notice { display: none; margin-top: 14px; font: 14px/1.5 sans-serif; color: #b8402e; white-space: pre-wrap; text-align: left; }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas" aria-label="鷺ノ浦町の盤面"></canvas>
+<div id="status"><div id="card"><h1>町から市へ</h1><div id="bar"><div id="fill"></div></div><div id="notice"></div></div></div>
+<script src="$GODOT_URL"></script>
+<script>
+const GODOT_CONFIG = $GODOT_CONFIG;
+const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+const engine = new Engine(GODOT_CONFIG);
+// QA / env / record bridge: the game registers window.__godotCall; every call returns JSON through window.__godotRet.
+window.__gc = function (...args) { window.__godotRet = undefined; window.__godotCall(JSON.stringify(args)); const r = window.__godotRet; return r === undefined ? undefined : JSON.parse(r); };
+const rafs = (n) => new Promise((r) => { let k = 0; const f = () => (++k >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+window.__godotReady = function () {
+  const gc = window.__gc;
+  window.__game = { ready: true, renderer: 'godot-webgl2' };
+  window.__qa = {
+    async setState(name) { window.__stateDone = null; gc('setState', name); for (let i = 0; i < 3000 && window.__stateDone !== name; i++) await rafs(1); await rafs(3); return gc('snapshot'); },
+    snapshot: () => gc('snapshot'), metrics: () => gc('metrics'), setQuality: (q) => gc('setQuality', q),
+    cellScreen: (x, y) => gc('cellScreen', x, y), findLine: (t = 'road', n = 4) => gc('findLine', t, n), findBuild: (t = 'road') => gc('findBuild', t),
+    build: (t, x, y) => gc('build', t, x, y), paint: (t, x0, y0, x1, y1) => gc('paint', t, x0, y0, x1, y1),
+    setPausedForScreenshot: (v) => gc('setPaused', !!v), hideText: (v = true) => gc('hideText', !!v), uiVisible: (v) => gc('uiVisible', !!v),
+    tilt: (v) => gc('tilt', !!v), layout: () => gc('layout'), transientCount: () => gc('transients'),
+    async capture(step = 8, statsOnly = false) { await rafs(2); return gc('capture', step, statsOnly); },
+    portCheck: () => gc('portCheck'),
+  };
+  window.__env = { reset: (s = 7) => gc('envReset', s), legalActions: () => gc('envLegal'), step: (a = null) => gc('envStep', a), status: () => gc('envStatus') };
+  window.__rec = {
+    begin: () => gc('recBegin'), start: () => gc('recStart'), info: () => gc('recInfo'), log: () => gc('recLog'),
+    async next() { const before = gc('recInfo').filmed; const r = gc('recNext'); if (r.done) return { done: true }; for (let i = 0; i < 600 && gc('recInfo').filmed === before; i++) await rafs(1); await rafs(1); return gc('recInfo'); },
+  };
+};
+(function () {
+  const status = document.getElementById('status'), fill = document.getElementById('fill'), notice = document.getElementById('notice');
+  function fail(err) { console.error(err); notice.textContent = '読み込みエラー: ' + (err && err.message ? err.message : err); notice.style.display = 'block'; }
+  const missing = Engine.getMissingFeatures({ threads: GODOT_THREADS_ENABLED });
+  if (missing.length) { fail(missing.join('\n')); return; }
+  engine.startGame({
+    onProgress(current, total) { if (current > 0 && total > 0) fill.style.width = Math.round(100 * current / total) + '%'; },
+  }).then(() => { fill.style.width = '100%'; status.remove(); }, fail);
+}());
+</script>
+</body>
+</html>
