@@ -1,0 +1,97 @@
+{
+ "generated": "2026-12-11T02:22:30.664Z",
+ "platform": "darwin",
+ "engine": "Godot 4.7.2 Web (single-thread)",
+ "rows": [
+  {
+   "tier": "high",
+   "size": "1280x720@1",
+   "uncapped": false,
+   "frames": 240,
+   "avgMs": 16.66,
+   "p50": 16.6,
+   "p95": 20.4,
+   "calls": 60,
+   "tris": 243828
+  },
+  {
+   "tier": "high",
+   "size": "390x844@2",
+   "uncapped": false,
+   "frames": 240,
+   "avgMs": 16.68,
+   "p50": 16.6,
+   "p95": 20.5,
+   "calls": 60,
+   "tris": 243828
+  },
+  {
+   "tier": "low",
+   "size": "1280x720@1",
+   "uncapped": false,
+   "frames": 240,
+   "avgMs": 16.67,
+   "p50": 16.6,
+   "p95": 21.3,
+   "calls": 54,
+   "tris": 131162
+  },
+  {
+   "tier": "low",
+   "size": "390x844@2",
+   "uncapped": false,
+   "frames": 240,
+   "avgMs": 16.66,
+   "p50": 16.5,
+   "p95": 20.3,
+   "calls": 54,
+   "tris": 131162
+  },
+  {
+   "tier": "high",
+   "size": "1280x720@1",
+   "uncapped": true,
+   "frames": 240,
+   "avgMs": 3.48,
+   "p50": 3.2,
+   "p95": 4.6,
+   "calls": 60,
+   "tris": 243828
+  },
+  {
+   "tier": "high",
+   "size": "390x844@2",
+   "uncapped": true,
+   "frames": 240,
+   "avgMs": 3.51,
+   "p50": 3.5,
+   "p95": 3.8,
+   "calls": 60,
+   "tris": 243828
+  },
+  {
+   "tier": "low",
+   "size": "1280x720@1",
+   "uncapped": true,
+   "frames": 240,
+   "avgMs": 3.41,
+   "p50": 3.4,
+   "p95": 3.9,
+   "calls": 54,
+   "tris": 131162
+  },
+  {
+   "tier": "low",
+   "size": "390x844@2",
+   "uncapped": true,
+   "frames": 240,
+   "avgMs": 2.56,
+   "p50": 2.4,
+   "p95": 3.3,
+   "calls": 54,
+   "tris": 131162
+  }
+ ],
+ "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+ "uncappedDiffers": true
+}

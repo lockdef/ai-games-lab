@@ -1,0 +1,416 @@
+{
+  "generated": "2026-12-11T02:23:29.306Z",
+  "method": "Game-Anything-inspired six checks, re-implemented locally (Godot version: checks 4-6 on the GDScript core)",
+  "rows": [
+    {
+      "id": 1,
+      "name": "開いて遊べる",
+      "status": "PASS",
+      "summary": "errors=0, captures=28, Enter=true, tap=true, build mouse/touch=true/true, retry 185 ms",
+      "details": {
+        "errors": [],
+        "evidenceRun": "run-2026-12-11T02-21-07-780Z"
+      }
+    },
+    {
+      "id": 2,
+      "name": "文字なしでも分かる",
+      "status": "PASS",
+      "summary": "marks=15, actions overlay-cycle:0.285 paint-road:0.023 build-coal:0.023, resultDiff=0.372",
+      "details": {
+        "marks": [
+          {
+            "mark": "speed_pause",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "speed_normal",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "speed_fast",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tax_down",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tax_up",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_road",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_res",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_com",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_ind",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_coal",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_hydro",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_park",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_police",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "tool_doze",
+            "icon": true,
+            "visible": true
+          },
+          {
+            "mark": "map",
+            "icon": true,
+            "visible": true
+          }
+        ],
+        "actions": [
+          {
+            "name": "overlay-cycle",
+            "share": 0.2847,
+            "ok": true
+          },
+          {
+            "name": "paint-road",
+            "share": 0.0231,
+            "ok": true
+          },
+          {
+            "name": "build-coal",
+            "share": 0.023,
+            "ok": true
+          }
+        ],
+        "resultDiff": 0.3718,
+        "ok": true
+      }
+    },
+    {
+      "id": 3,
+      "name": "画風どおりきれい",
+      "status": "PASS",
+      "summary": "JPEG=28, palette min 92.6%, glow PASS",
+      "details": {
+        "paletteMin": 0.9261,
+        "glow": [
+          {
+            "file": "desktop-city-full.jpg",
+            "pass": true,
+            "neon": 0.0002,
+            "halo": 0
+          },
+          {
+            "file": "desktop-city.jpg",
+            "pass": true,
+            "neon": 0.0095,
+            "halo": 0
+          },
+          {
+            "file": "desktop-closeup.jpg",
+            "pass": true,
+            "neon": 0.0008,
+            "halo": 0
+          },
+          {
+            "file": "desktop-kessan.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-overlay-landvalue.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "desktop-overlay-pollution.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "desktop-play-early.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-play-mid.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-result-loss.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "desktop-result-win.jpg",
+            "pass": true,
+            "neon": 0.0008,
+            "halo": 0
+          },
+          {
+            "file": "desktop-title.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "mobile-city-full.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0.064
+          },
+          {
+            "file": "mobile-city.jpg",
+            "pass": true,
+            "neon": 0.0068,
+            "halo": 0.141
+          },
+          {
+            "file": "mobile-closeup.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0.074
+          },
+          {
+            "file": "mobile-kessan.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-overlay-landvalue.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0.016
+          },
+          {
+            "file": "mobile-overlay-pollution.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0.004
+          },
+          {
+            "file": "mobile-play-early.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0.104
+          },
+          {
+            "file": "mobile-play-mid.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0.039
+          },
+          {
+            "file": "mobile-result-loss.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "mobile-result-win.jpg",
+            "pass": true,
+            "neon": 0.0015,
+            "halo": 0
+          },
+          {
+            "file": "mobile-title.jpg",
+            "pass": true,
+            "neon": 0.0001,
+            "halo": 0
+          },
+          {
+            "file": "tablet-kessan.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "tablet-play-mid.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          },
+          {
+            "file": "tablet-result-win.jpg",
+            "pass": true,
+            "neon": 0.0011,
+            "halo": 0
+          },
+          {
+            "file": "tablet-title.jpg",
+            "pass": true,
+            "neon": 0.0002,
+            "halo": 0
+          },
+          {
+            "file": "tabletL-result-win.jpg",
+            "pass": true,
+            "neon": 0.0007,
+            "halo": 0
+          },
+          {
+            "file": "tabletL-title.jpg",
+            "pass": true,
+            "neon": 0,
+            "halo": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": 4,
+      "name": "一つだけでは勝てない",
+      "status": "PASS",
+      "summary": "mono road/res/ind city 0.0%/0.0%/0.0%, idle 0.0%",
+      "details": {
+        "idleCity": 0,
+        "mono": [
+          {
+            "city": 0,
+            "pop": 0,
+            "tool": "road"
+          },
+          {
+            "city": 0,
+            "pop": 0,
+            "tool": "res"
+          },
+          {
+            "city": 0,
+            "pop": 0,
+            "tool": "ind"
+          }
+        ],
+        "pass": true
+      }
+    },
+    {
+      "id": 5,
+      "name": "都市ルールが効く",
+      "status": "PASS",
+      "summary": "mis upwindIndustry:0.55/0.54 mixedZones:0.86/0.50 powerLate:0.38/0.58 highTax:0.00/0.58 onlyHouses:0.03/0.58; wind gap 21721→11797 (45.7%)",
+      "details": {
+        "mis": [
+          {
+            "city": 0.0416666666666667,
+            "cityGap": 0.541666666666667,
+            "name": "upwindIndustry",
+            "pass": true,
+            "pop": 26312.9166666667,
+            "popRatio": 0.547800591597922
+          },
+          {
+            "city": 0.0833333333333333,
+            "cityGap": 0.5,
+            "name": "mixedZones",
+            "pass": true,
+            "pop": 41247.9166666667,
+            "popRatio": 0.858727804234869
+          },
+          {
+            "city": 0,
+            "cityGap": 0.583333333333333,
+            "name": "powerLate",
+            "pass": true,
+            "pop": 18287.5,
+            "popRatio": 0.380721888255654
+          },
+          {
+            "city": 0,
+            "cityGap": 0.583333333333333,
+            "name": "highTax",
+            "pass": true,
+            "pop": 0,
+            "popRatio": 0
+          },
+          {
+            "city": 0,
+            "cityGap": 0.583333333333333,
+            "name": "onlyHouses",
+            "pass": true,
+            "pop": 1390,
+            "popRatio": 0.0289379863117079
+          }
+        ],
+        "noWindGap": 11796.6666666667,
+        "normalGap": 21720.8333333333,
+        "pass": true,
+        "windChange": 0.456896220985997,
+        "knowledgeBad": []
+      }
+    },
+    {
+      "id": 6,
+      "name": "再現できて学習できる",
+      "status": "PASS",
+      "summary": "hash true, saveRestore true, legal=3381; held means 8 < 22052 < 46038, CI u-r [18139,25948] i-u [17103,30869]; JS との一致 312 エピソード mismatch 0",
+      "details": {
+        "hashes": [
+          "af6ad721",
+          "af6ad721",
+          "af6ad721"
+        ],
+        "legal": 3381,
+        "pass": true,
+        "saveRestore": true,
+        "ciIU": [
+          17103.1513710304,
+          30869.3486289696
+        ],
+        "ciUR": [
+          18139.1436309405,
+          25947.5230357262
+        ],
+        "means": [
+          8.33333333333333,
+          22051.6666666667,
+          46037.9166666667
+        ],
+        "port": {
+          "episodes": 312,
+          "mismatch": 0,
+          "maps": 363,
+          "mapMismatch": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "determinism": true,
+  "engine": "4.7.2-stable (official)",
+  "env": true,
+  "episode_mismatch": 0,
+  "episodes": 312,
+  "fails": [],
+  "ga": {
+    "dominance": {
+      "idleCity": 0.0,
+      "mono": [
+        {
+          "city": 0.0,
+          "pop": 0.0,
+          "tool": "road"
+        },
+        {
+          "city": 0.0,
+          "pop": 0.0,
+          "tool": "res"
+        },
+        {
+          "city": 0.0,
+          "pop": 0.0,
+          "tool": "ind"
+        }
+      ],
+      "pass": true
+    },
+    "groundTruth": {
+      "mis": [
+        {
+          "city": 0.0416666666666667,
+          "cityGap": 0.541666666666667,
+          "name": "upwindIndustry",
+          "pass": true,
+          "pop": 26312.9166666667,
+          "popRatio": 0.547800591597922
+        },
+        {
+          "city": 0.0833333333333333,
+          "cityGap": 0.5,
+          "name": "mixedZones",
+          "pass": true,
+          "pop": 41247.9166666667,
+          "popRatio": 0.858727804234869
+        },
+        {
+          "city": 0.0,
+          "cityGap": 0.583333333333333,
+          "name": "powerLate",
+          "pass": true,
+          "pop": 18287.5,
+          "popRatio": 0.380721888255654
+        },
+        {
+          "city": 0.0,
+          "cityGap": 0.583333333333333,
+          "name": "highTax",
+          "pass": true,
+          "pop": 0.0,
+          "popRatio": 0.0
+        },
+        {
+          "city": 0.0,
+          "cityGap": 0.583333333333333,
+          "name": "onlyHouses",
+          "pass": true,
+          "pop": 1390.0,
+          "popRatio": 0.0289379863117079
+        }
+      ],
+      "noWindGap": 11796.6666666667,
+      "normalGap": 21720.8333333333,
+      "pass": true,
+      "windChange": 0.456896220985997
+    },
+    "mastery": {
+      "ciIU": [
+        17103.1513710304,
+        30869.3486289696
+      ],
+      "ciUR": [
+        18139.1436309405,
+        25947.5230357262
+      ],
+      "means": [
+        8.33333333333333,
+        22051.6666666667,
+        46037.9166666667
+      ],
+      "pass": true
+    },
+    "reproducible": {
+      "hashes": [
+        "af6ad721",
+        "af6ad721",
+        "af6ad721"
+      ],
+      "legal": 3381,
+      "pass": true,
+      "saveRestore": true
+    }
+  },
+  "golden_generated": "2026-12-10T22:34:55.079Z",
+  "hypot_mismatch": 0,
+  "map_mismatch": 0,
+  "maps": 363,
+  "ms": 293892,
+  "quick": false,
+  "save_restore": true,
+  "sin_mismatch": 40,
+  "suites": {
+    "abl:noWind": {
+      "cities": 10,
+      "episodes": 24,
+      "meanPop": 43857,
+      "mismatch": 0,
+      "ms": 30146
+    },
+    "abl:noWind+upwind": {
+      "cities": 3,
+      "episodes": 24,
+      "meanPop": 32060,
+      "mismatch": 0,
+      "ms": 24430
+    },
+    "idle": {
+      "cities": 0,
+      "episodes": 24,
+      "meanPop": 0,
+      "mismatch": 0,
+      "ms": 12431
+    },
+    "informed": {
+      "cities": 14,
+      "episodes": 24,
+      "meanPop": 48034,
+      "mismatch": 0,
+      "ms": 30167
+    },
+    "mis:highTax": {
+      "cities": 0,
+      "episodes": 24,
+      "meanPop": 0,
+      "mismatch": 0,
+      "ms": 13373
+    },
+    "mis:mixedZones": {
+      "cities": 2,
+      "episodes": 24,
+      "meanPop": 41248,
+      "mismatch": 0,
+      "ms": 26952
+    },
+    "mis:onlyHouses": {
+      "cities": 0,
+      "episodes": 24,
+      "meanPop": 1390,
+      "mismatch": 0,
+      "ms": 11185
+    },
+    "mis:powerLate": {
+      "cities": 0,
+      "episodes": 24,
+      "meanPop": 18288,
+      "mismatch": 0,
+      "ms": 17309
+    },
+    "mis:upwindIndustry": {
+      "cities": 1,
+      "episodes": 24,
+      "meanPop": 26313,
+      "mismatch": 0,
+      "ms": 23933
+    },
+    "mono:ind": {
+      "cities": 0,
+      "episodes": 24,
+      "meanPop": 0,
+      "mismatch": 0,
+      "ms": 13620
+    },
+    "mono:res": {
+      "cities": 0,
+      "episodes": 24,
+      "meanPop": 0,
+      "mismatch": 0,
+      "ms": 13545
+    },
+    "mono:road": {
+      "cities": 0,
+      "episodes": 24,
+      "meanPop": 0,
+      "mismatch": 0,
+      "ms": 12647
+    },
+    "random": {
+      "cities": 0,
+      "episodes": 24,
+      "meanPop": 0,
+      "mismatch": 0,
+      "ms": 2022
+    }
+  }
+}

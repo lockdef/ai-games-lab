@@ -1,0 +1,1224 @@
+{
+ "runId": "run-2026-12-11T02-21-07-780Z",
+ "base": "/games/011-machi-kara-shi-godot/",
+ "platform": "darwin",
+ "chrome": "Google Chrome",
+ "engine": "Godot 4.7.2 Web (single-thread)",
+ "captures": [
+  {
+   "tag": "desktop",
+   "state": "title",
+   "file": "desktop-title.jpg",
+   "bytes": 114631,
+   "quality": 80,
+   "pixel": {
+    "mean": 93.3,
+    "stddev": 69.4,
+    "colored": 0.935,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 4,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9263,
+    "pixels": 9216
+   },
+   "phase": "title",
+   "month": 0,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "play-early",
+   "file": "desktop-play-early.jpg",
+   "bytes": 103555,
+   "quality": 80,
+   "pixel": {
+    "mean": 94.4,
+    "stddev": 57.5,
+    "colored": 0.962,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 49,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9744,
+    "pixels": 9216
+   },
+   "phase": "play",
+   "month": 3,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "play-mid",
+   "file": "desktop-play-mid.jpg",
+   "bytes": 131550,
+   "quality": 80,
+   "pixel": {
+    "mean": 93,
+    "stddev": 57.2,
+    "colored": 0.937,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 45,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9567,
+    "pixels": 9216
+   },
+   "phase": "play",
+   "month": 52,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "overlay-pollution",
+   "file": "desktop-overlay-pollution.jpg",
+   "bytes": 139201,
+   "quality": 80,
+   "pixel": {
+    "mean": 105.6,
+    "stddev": 59.9,
+    "colored": 0.916,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 48,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9757,
+    "pixels": 9216
+   },
+   "phase": "play",
+   "month": 64,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "overlay-landvalue",
+   "file": "desktop-overlay-landvalue.jpg",
+   "bytes": 140614,
+   "quality": 80,
+   "pixel": {
+    "mean": 107.4,
+    "stddev": 59.8,
+    "colored": 0.936,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 48,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9758,
+    "pixels": 9216
+   },
+   "phase": "play",
+   "month": 64,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "kessan",
+   "file": "desktop-kessan.jpg",
+   "bytes": 125552,
+   "quality": 80,
+   "pixel": {
+    "mean": 100.6,
+    "stddev": 65.8,
+    "colored": 0.943,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 56,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.958,
+    "pixels": 9216
+   },
+   "phase": "kessan",
+   "month": 36,
+   "stamp": false,
+   "kessan": true
+  },
+  {
+   "tag": "desktop",
+   "state": "city",
+   "file": "desktop-city.jpg",
+   "bytes": 134412,
+   "quality": 80,
+   "pixel": {
+    "mean": 99.3,
+    "stddev": 60.9,
+    "colored": 0.937,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 45,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9642,
+    "pixels": 9216
+   },
+   "phase": "city",
+   "month": 96,
+   "stamp": true,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "city-full",
+   "file": "desktop-city-full.jpg",
+   "bytes": 142736,
+   "quality": 80,
+   "pixel": {
+    "mean": 94.4,
+    "stddev": 57.4,
+    "colored": 0.925,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 45,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9621,
+    "pixels": 9216
+   },
+   "phase": "play",
+   "month": 144,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "closeup",
+   "file": "desktop-closeup.jpg",
+   "bytes": 145158,
+   "quality": 80,
+   "pixel": {
+    "mean": 96.1,
+    "stddev": 60,
+    "colored": 0.801,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 45,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9511,
+    "pixels": 9216
+   },
+   "phase": "play",
+   "month": 144,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "result-win",
+   "file": "desktop-result-win.jpg",
+   "bytes": 111956,
+   "quality": 80,
+   "pixel": {
+    "mean": 101.8,
+    "stddev": 72,
+    "colored": 0.962,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 12,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9261,
+    "pixels": 9216
+   },
+   "phase": "result",
+   "month": 144,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "desktop",
+   "state": "result-loss",
+   "file": "desktop-result-loss.jpg",
+   "bytes": 82229,
+   "quality": 80,
+   "pixel": {
+    "mean": 100.9,
+    "stddev": 70.8,
+    "colored": 0.983,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 12,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.937,
+    "pixels": 9216
+   },
+   "phase": "result",
+   "month": 12,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "title",
+   "file": "mobile-title.jpg",
+   "bytes": 50606,
+   "quality": 80,
+   "pixel": {
+    "mean": 117.8,
+    "stddev": 77.5,
+    "colored": 0.935,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 4,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9894,
+    "pixels": 13182
+   },
+   "phase": "title",
+   "month": 0,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "play-early",
+   "file": "mobile-play-early.jpg",
+   "bytes": 51437,
+   "quality": 80,
+   "pixel": {
+    "mean": 111.4,
+    "stddev": 74.4,
+    "colored": 0.896,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 26,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9964,
+    "pixels": 13182
+   },
+   "phase": "play",
+   "month": 3,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "play-mid",
+   "file": "mobile-play-mid.jpg",
+   "bytes": 59921,
+   "quality": 80,
+   "pixel": {
+    "mean": 108.4,
+    "stddev": 73.2,
+    "colored": 0.885,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 22,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9854,
+    "pixels": 13182
+   },
+   "phase": "play",
+   "month": 52,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "overlay-pollution",
+   "file": "mobile-overlay-pollution.jpg",
+   "bytes": 63225,
+   "quality": 80,
+   "pixel": {
+    "mean": 121.2,
+    "stddev": 74.2,
+    "colored": 0.865,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 25,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9948,
+    "pixels": 13182
+   },
+   "phase": "play",
+   "month": 64,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "overlay-landvalue",
+   "file": "mobile-overlay-landvalue.jpg",
+   "bytes": 63741,
+   "quality": 80,
+   "pixel": {
+    "mean": 122.4,
+    "stddev": 73.9,
+    "colored": 0.882,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 25,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9952,
+    "pixels": 13182
+   },
+   "phase": "play",
+   "month": 64,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "kessan",
+   "file": "mobile-kessan.jpg",
+   "bytes": 53358,
+   "quality": 80,
+   "pixel": {
+    "mean": 150.4,
+    "stddev": 82,
+    "colored": 0.878,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 33,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9885,
+    "pixels": 13182
+   },
+   "phase": "kessan",
+   "month": 36,
+   "stamp": false,
+   "kessan": true
+  },
+  {
+   "tag": "mobile",
+   "state": "city",
+   "file": "mobile-city.jpg",
+   "bytes": 61112,
+   "quality": 80,
+   "pixel": {
+    "mean": 111.3,
+    "stddev": 74.5,
+    "colored": 0.892,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 22,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9886,
+    "pixels": 13182
+   },
+   "phase": "city",
+   "month": 96,
+   "stamp": true,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "city-full",
+   "file": "mobile-city-full.jpg",
+   "bytes": 64668,
+   "quality": 80,
+   "pixel": {
+    "mean": 108.7,
+    "stddev": 73.1,
+    "colored": 0.879,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 22,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9862,
+    "pixels": 13182
+   },
+   "phase": "play",
+   "month": 144,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "closeup",
+   "file": "mobile-closeup.jpg",
+   "bytes": 57806,
+   "quality": 80,
+   "pixel": {
+    "mean": 111.7,
+    "stddev": 75.4,
+    "colored": 0.755,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 22,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9514,
+    "pixels": 13182
+   },
+   "phase": "play",
+   "month": 144,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "result-win",
+   "file": "mobile-result-win.jpg",
+   "bytes": 50808,
+   "quality": 80,
+   "pixel": {
+    "mean": 128.4,
+    "stddev": 78.9,
+    "colored": 0.949,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 11,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9882,
+    "pixels": 13182
+   },
+   "phase": "result",
+   "month": 144,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "mobile",
+   "state": "result-loss",
+   "file": "mobile-result-loss.jpg",
+   "bytes": 40921,
+   "quality": 80,
+   "pixel": {
+    "mean": 126.2,
+    "stddev": 78.4,
+    "colored": 0.957,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 11,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9957,
+    "pixels": 13182
+   },
+   "phase": "result",
+   "month": 12,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "tablet",
+   "state": "title",
+   "file": "tablet-title.jpg",
+   "bytes": 119974,
+   "quality": 80,
+   "pixel": {
+    "mean": 102.3,
+    "stddev": 67.4,
+    "colored": 0.923,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 4,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9841,
+    "pixels": 7931
+   },
+   "phase": "title",
+   "month": 0,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "tablet",
+   "state": "play-mid",
+   "file": "tablet-play-mid.jpg",
+   "bytes": 120751,
+   "quality": 80,
+   "pixel": {
+    "mean": 95.2,
+    "stddev": 59.4,
+    "colored": 0.931,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 45,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9765,
+    "pixels": 7931
+   },
+   "phase": "play",
+   "month": 52,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "tablet",
+   "state": "kessan",
+   "file": "tablet-kessan.jpg",
+   "bytes": 115914,
+   "quality": 80,
+   "pixel": {
+    "mean": 106.2,
+    "stddev": 68,
+    "colored": 0.935,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 56,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9816,
+    "pixels": 7931
+   },
+   "phase": "kessan",
+   "month": 36,
+   "stamp": false,
+   "kessan": true
+  },
+  {
+   "tag": "tablet",
+   "state": "result-win",
+   "file": "tablet-result-win.jpg",
+   "bytes": 115416,
+   "quality": 80,
+   "pixel": {
+    "mean": 111.8,
+    "stddev": 72,
+    "colored": 0.949,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 12,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9789,
+    "pixels": 7931
+   },
+   "phase": "result",
+   "month": 144,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "tabletL",
+   "state": "title",
+   "file": "tabletL-title.jpg",
+   "bytes": 86546,
+   "quality": 80,
+   "pixel": {
+    "mean": 93.7,
+    "stddev": 72.4,
+    "colored": 0.937,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 4,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.9515,
+    "pixels": 7931
+   },
+   "phase": "title",
+   "month": 0,
+   "stamp": false,
+   "kessan": false
+  },
+  {
+   "tag": "tabletL",
+   "state": "result-win",
+   "file": "tabletL-result-win.jpg",
+   "bytes": 84189,
+   "quality": 80,
+   "pixel": {
+    "mean": 102.7,
+    "stddev": 75.8,
+    "colored": 0.96,
+    "ok": true
+   },
+   "layout": {
+    "offscreen": [],
+    "overlaps": [],
+    "clipped": [],
+    "small": [],
+    "tinyButtons": [],
+    "texts": 12,
+    "ok": true
+   },
+   "palette": {
+    "share": 0.939,
+    "pixels": 7931
+   },
+   "phase": "result",
+   "month": 144,
+   "stamp": false,
+   "kessan": false
+  }
+ ],
+ "errors": [],
+ "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2 Max, Unspecified Version)",
+ "perf": {
+  "high": {
+   "calls": 60,
+   "triangles": 243828,
+   "mainCalls": 44,
+   "shadowCalls": 16,
+   "uiCalls": 105,
+   "tier": "high",
+   "dpr": 1,
+   "frames": 120
+  },
+  "low": {
+   "calls": 54,
+   "triangles": 131162,
+   "mainCalls": 41,
+   "shadowCalls": 13,
+   "uiCalls": 105,
+   "tier": "low",
+   "dpr": 1,
+   "frames": 120
+  },
+  "lowPhone": {
+   "calls": 54,
+   "triangles": 131162,
+   "mainCalls": 41,
+   "shadowCalls": 13,
+   "uiCalls": 65,
+   "tier": "low",
+   "dpr": 2,
+   "frames": 120
+  }
+ },
+ "inputDesktop": {
+  "enterToPlay": true,
+  "tapPreviewTap": true,
+  "dragPaint": 4,
+  "overlays": [
+   "use",
+   "power",
+   "traffic",
+   "pollution",
+   "landvalue",
+   "crime",
+   "none"
+  ],
+  "overlaysOk": true,
+  "legendShown": true,
+  "legendWind": true,
+  "mute": true,
+  "unmute": true,
+  "spaceRuns": true,
+  "fast": true,
+  "kessan": {
+   "month": 12,
+   "date": "2年4月",
+   "ms": 7174
+  },
+  "kessanAt12": true,
+  "kessanTapClose": true,
+  "retryMs": 185,
+  "retry": true
+ },
+ "inputPhone": {
+  "tapStart": true,
+  "tapPreviewTap": true,
+  "toolTap": true,
+  "touchDragPaint": 4
+ },
+ "notextTextsLeft": 45,
+ "notext": {
+  "marks": [
+   {
+    "mark": "speed_pause",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "speed_normal",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "speed_fast",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tax_down",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tax_up",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_road",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_res",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_com",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_ind",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_coal",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_hydro",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_park",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_police",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "tool_doze",
+    "icon": true,
+    "visible": true
+   },
+   {
+    "mark": "map",
+    "icon": true,
+    "visible": true
+   }
+  ],
+  "actions": [
+   {
+    "name": "overlay-cycle",
+    "share": 0.2847,
+    "ok": true
+   },
+   {
+    "name": "paint-road",
+    "share": 0.0231,
+    "ok": true
+   },
+   {
+    "name": "build-coal",
+    "share": 0.023,
+    "ok": true
+   }
+  ],
+  "resultDiff": 0.3718,
+  "ok": true
+ },
+ "audio": {
+  "buses": 4,
+  "cues": 12,
+  "loaded": 15,
+  "names": [
+   "place_road",
+   "place_zone",
+   "place_plant",
+   "bulldoze",
+   "build_up",
+   "ui_tick",
+   "month_tick",
+   "kessan",
+   "city_fanfare",
+   "alert",
+   "result_good",
+   "result_bad",
+   "amb_town",
+   "bgm_town",
+   "bgm_result"
+  ],
+  "short": []
+ },
+ "env": {
+  "obs": true,
+  "legal": 3381,
+  "step": true,
+  "status": true,
+  "ok": true
+ },
+ "portBrowser": {
+  "maps": 40,
+  "mapsOk": true,
+  "episodes": [
+   {
+    "seed": 2,
+    "ms": 1187,
+    "ok": true
+   },
+   {
+    "seed": 7,
+    "ms": 1232,
+    "ok": true
+   }
+  ],
+  "ok": true
+ },
+ "rec": {
+  "filmed": 90,
+  "cityMonth": 82,
+  "last": {
+   "calls": 97,
+   "film": true,
+   "month": 2,
+   "phase": "play",
+   "transients": 1
+  },
+  "month": 2,
+  "audioCalls": 11,
+  "seams": 0,
+  "seamTransients": [],
+  "ok": true
+ },
+ "rows": [
+  {
+   "id": "R01",
+   "verdict": "built",
+   "evidence": "desktop-title.jpg / mobile-title.jpg",
+   "how": "desktop:px mobile:px",
+   "assumed": "題字の美しさは未確認"
+  },
+  {
+   "id": "R02",
+   "verdict": "built",
+   "evidence": "evidence.json inputDesktop.enterToPlay / inputPhone.tapStart",
+   "how": "Enter=true tap はじめる=true",
+   "assumed": "実機の指では未確認"
+  },
+  {
+   "id": "R03",
+   "verdict": "built",
+   "evidence": "evidence.json input*.tapPreviewTap",
+   "how": "1回目はプレビューのみ・2回目で建設: mouse=true touch=true, 道具のタップ=true",
+   "assumed": ""
+  },
+  {
+   "id": "R04",
+   "verdict": "built",
+   "evidence": "evidence.json dragPaint",
+   "how": "mouse drag 4 区画, touch drag 4 区画",
+   "assumed": ""
+  },
+  {
+   "id": "R05",
+   "verdict": "built",
+   "evidence": "desktop-overlay-*.jpg + evidence.json overlays",
+   "how": "O key: use>power>traffic>pollution>landvalue>crime>none; 地図ボタンで凡例=true, 公害で風の矢印=true; desktop:px mobile:px",
+   "assumed": "凡例の読みやすさは未確認"
+  },
+  {
+   "id": "R06",
+   "verdict": "built",
+   "evidence": "evidence.json inputDesktop.kessan + desktop-kessan.jpg",
+   "how": "速いで実時間 7174 ms, month=12, クリックで閉じる=true; desktop:px mobile:px",
+   "assumed": ""
+  },
+  {
+   "id": "R07",
+   "verdict": "built",
+   "evidence": "desktop-city.jpg / mobile-city.jpg",
+   "how": "desktop:px mobile:px",
+   "assumed": "ヒットストップの手応えは未確認"
+  },
+  {
+   "id": "R08",
+   "verdict": "built",
+   "evidence": "desktop-result-*.jpg + retry",
+   "how": "勝ち/負けの画面差 0.3718; R でもう一度 185 ms",
+   "assumed": ""
+  },
+  {
+   "id": "R09",
+   "verdict": "built",
+   "evidence": "evidence.json captures[].layout",
+   "how": "11状態×2サイズ＋タブレット 768x1024 の4状態と 1024x768 の2状態で画面外・重なり・はみ出し 0、スマホ文字14px以上・ボタン44px以上",
+   "assumed": ""
+  },
+  {
+   "id": "R10",
+   "verdict": "built",
+   "evidence": "evidence.json errors",
+   "how": "error / exception 0",
+   "assumed": ""
+  },
+  {
+   "id": "R11",
+   "verdict": "built",
+   "evidence": "evidence.json perf",
+   "how": "HIGH 60 calls/243828 tris; LOW 54/131162; phone LOW 54/131162（3D の本描画＋影。UI の 2D は HIGH 105 回）",
+   "assumed": "フレーム時間は qa/bench.json（vsync 解除）"
+  },
+  {
+   "id": "R12",
+   "verdict": "built",
+   "evidence": "evidence.json audio",
+   "how": "15/15 loaded (ogg, length > 0.02 s), mix cues 12",
+   "assumed": "音量バランスは人の耳では未確認"
+  },
+  {
+   "id": "R13",
+   "verdict": "built",
+   "evidence": "evidence.json captures[].palette",
+   "how": "盤面の画素（UIを隠して）のパレット ΔE12 以内の最小割合 92.6%",
+   "assumed": "写真としての色味は未確認"
+  },
+  {
+   "id": "R14",
+   "verdict": "built",
+   "evidence": "evidence.json notext",
+   "how": "marks 15 (all with an icon: true), actions overlay-cycle 28.47%, paint-road 2.31%, build-coal 2.30%",
+   "assumed": ""
+  },
+  {
+   "id": "R15",
+   "verdict": "built",
+   "evidence": "evidence.json env",
+   "how": "legal=3381",
+   "assumed": ""
+  },
+  {
+   "id": "R16",
+   "verdict": "built",
+   "evidence": "evidence.json rec",
+   "how": "filmed 90 frames, audio calls 11, seams 0 (transients )",
+   "assumed": "動画としての編集感は未確認"
+  },
+  {
+   "id": "R17",
+   "verdict": "built",
+   "evidence": "evidence.json inputDesktop",
+   "how": "M=true/true Space=true F=true",
+   "assumed": ""
+  },
+  {
+   "id": "R18",
+   "verdict": "未確認",
+   "evidence": "qa/evidence/run-2026-12-11T02-21-07-780Z/",
+   "how": "本城直季風ミニチュアに見えるかは機械では判定しない（Opus 見た目レビューで判定）",
+   "assumed": "人の目では未確認"
+  },
+  {
+   "id": "R19",
+   "verdict": "未確認",
+   "evidence": "project/sound/*.ogg",
+   "how": "SE と BGM の聞こえ方は機械では判定しない",
+   "assumed": "人の耳では未確認"
+  },
+  {
+   "id": "R20",
+   "verdict": "built",
+   "evidence": "evidence.json portBrowser",
+   "how": "WebAssembly 上で地図 40 seed 一致=true、上手なボット12年 seed2=true(1187ms) seed7=true(1232ms)",
+   "assumed": ""
+  }
+ ],
+ "ms": 82833
+}
