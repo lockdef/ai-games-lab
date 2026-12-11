@@ -34,6 +34,7 @@ Grok Bot の Page「ビジュアル手法ナレッジ」にも同じ内容を載
 | [Journey の砂シェーディング＋冬の鳥取砂丘パレット](journey-sand-tottori-palette.md) | 拡散コントラスト（N.y×0.3, saturate(4N·L)）、風向きに直角の風紋、リムと海面反射は max、きびしいキラ、写真の k-means から取った11色、野帳風 UI | 010 砂丘物見 | GDC 2013 John Edwards, Alan Zucconi Journey Sand 1-6, Wikimedia Commons 鳥取砂丘, Liu-Wu-Kimura 2023 |
 | [本城直季風ティルトシフトの町](honjo-tilt-shift-miniature-town.md) | 大判カメラの逆あおり: 深度で決めるピント帯（ピント面を地面と逆に傾ける）、高い視点と長めのレンズ、彩度×1.25、模型の材質（瓦の段・昼の暗い窓・接地影）、霧まで続く田んぼと丘と海 | 011 町から市へ | CINRA 本城直季, デジカメ Watch 2006, IMA ONLINE, sakurai-skill, librearts toy plug-in, 夢をみる島 tilt-shift, 国土交通省 用途地域 |
 | [Steam の小さな街づくりから学ぶ画面と UI](steam-small-city-builders-look-and-ui.md) | 似たゲーム5本のスクショとトレーラーから手法だけ: 低い暖色の太陽と青みの空、彩度を下げ盤面を明暗の主役に（霞・盤面の外を減彩）、田畑のパッチは塊で、浅瀬の帯、色は意味のある物だけ（空き区画は縄と杭）、HUD を役割ごとに四隅へ、目標を主役に、置く前に結果、需要を道具ボタンに | 011 町から市へ（visual2） | Steam ストア（Town to City, Pocket City 2, ISLANDERS, Mini Motorways, Dorfromantik）, 80.lv, Game Developer, Game*Spark, Game World Observer, GamingTrend, sakurai-skill |
+| [three.js から Godot 4 の Web へ移す](godot-web-port-from-threejs.md) | Compatibility の色の通り道（ALBEDO/EMISSION は sRGB として読まれ、影つきの太陽は sRGB の後で足される別パス → 空の光と霞を light() へ）、MultiMesh の頂点色×インスタンス色、サブビューポートで深度のティルトシフト（CoC をアルファへ乗算）、スレッドなし書き出しで GitHub Pages、frustum_offset と光線、コンテナが回転を戻す、JS と毎月の全状態までビット一致の移植 | 011 町から市へ（Godot版） | Godot docs（Web 書き出し、レンダラー、画面を読むシェーダー、空間シェーダー、Camera3D、MultiMesh、解像度）, Godot 4.3 Web 報告, GitHub community 13309, Khronos PBR Neutral, V8 math.tq |
 
 ## 共通の禁止事項（AIスロップの典型）
 紫×シアンのネオングラデ、何にでもかけるブルーム/グロー、シンセウェーブ格子、ありがちな星空、グラスモーフィズム、PBRそのままの灰色い影（`baseColor*0.5`）、意味のないキラキラ粒子。

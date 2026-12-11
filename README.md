@@ -17,6 +17,7 @@ AI Games Reporter が毎日書く、AIゲーム制作の技術記事を読んで
 9. [ブリキの配達便](games/009-buriki-haitatsu/) — 昭和のブリキ玩具のトラックをぜんまいで走らせ、街の家へ荷物を届ける3D配達ゲーム（約2分）。長押しで巻いて離すと走り出す。ブリキ印刷（リトグラフ）の質感をBlender自作モデル＋UV印刷で再現。技術記事 vol.4（blender-skills）の素材QAゲートを適用。効果音とBGMはStable Audio製（Powered by Stability AI）
 10. [砂丘物見](games/010-sakyu-monomi/) — 冬の鳥取砂丘のような海辺で、物見番として竹の堆砂垣と草を置き、三季の風から集落・らっきょう畑・道を守る3D学習ゲーム（約2分）。砂は Werner（1995）の砂丘セルオートマトンで動く。Journey の砂シェーディング（Zucconi の分解）を冬の鳥取の実色で再現。技術記事 vol.6 の Game-Anything（知識を判定ルールに埋め込み、6つの検証で確かめる）を適用。効果音とBGMはStable Audio製（Powered by Stability AI）
 11. [町から市へ](games/011-machi-kara-shi/) — 川の河口の鷺ノ浦町の町長になり、12年で人口5万人（地方自治法第8条の市の第一条件）をめざす1画面の街づくり（6〜12分）。道路・住宅地・商業地・工業地・発電所・税率、季節風で風下へ流れる公害、決算と市制施行。SimCity Classic（Micropolis）を読むだけで学び、式は自作。本城直季『small planet』風のティルトシフト（深度で決める逆あおりのピント帯）で町をミニチュア写真のように見せる。モデルはすべてコードで自作。効果音とBGMはStable Audio製（Powered by Stability AI）
+12. [町から市へ（Godot版）](games/011-machi-kara-shi-godot/) — 11番の「町から市へ」を Godot 4.7.2 で作り直した別版（three.js 版はそのまま）。ルールとバランスは同じで、シミュレーションは JS と毎月の全状態までビット単位で一致。Godot の3D・自前の光の計算・サブビューポートで組んだ深度のティルトシフト・Control の UI で、visual2 の画面と UI を作り直した。GitHub Pages で動くスレッドなしの Web 書き出し。スマホのタッチにも対応。効果音とBGMはStable Audio製（Powered by Stability AI）
 
 GitHub Pages でのプレイURL:
 
