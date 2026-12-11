@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技術記事 vol.10｜エフェクトを「テキスト1枚」でAIに作らせる：Godot 4 の Sparkwright</title>
+  <style>
+/* AI Games Lab — shared styles for daily reports and technical articles.
+   Each edition's index.html also inlines this file so the page stays self-contained.
+   Last updated: 2026-12-03 (JST) */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f3f0ea;
+  --fg: #1c1a16;
+  --muted: #5f594f;
+  --card: #fffdf8;
+  --border: #d8d0c2;
+  --accent: #0a6b68;
+  --accent-soft: #dceeed;
+  --link: #0a5a86;
+  --code-bg: #ece7dc;
+  --code-fg: #1c1a16;
+  --info-bg: #e7f3f2;
+  --info-border: #9bc9c6;
+  --warn-bg: #f8edd8;
+  --warn-border: #d4b06a;
+  --danger-bg: #f8e4e2;
+  --pro-bg: #e8f3ea;
+  --con-bg: #f8e9e6;
+  --shadow: 0 1px 2px rgba(28, 26, 22, 0.06), 0 8px 24px rgba(28, 26, 22, 0.06);
+  --radius: 14px;
+  --max: 1080px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", "Source Han Code JP", ui-monospace, Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #101214;
+    --fg: #eee9e2;
+    --muted: #a8a197;
+    --card: #1a1d20;
+    --border: #31363b;
+    --accent: #6ed4cf;
+    --accent-soft: #1a3332;
+    --link: #8fd0ee;
+    --code-bg: #141618;
+    --code-fg: #e8e2d6;
+    --info-bg: #16302f;
+    --info-border: #2e6b67;
+    --warn-bg: #3a2f16;
+    --warn-border: #8a7030;
+    --danger-bg: #3a221f;
+    --pro-bg: #1a2e20;
+    --con-bg: #32201d;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.65;
+}
+a { color: var(--link); }
+img { max-width: 100%; height: auto; display: block; background: var(--accent-soft); }
+header.site, main, footer.site {
+  width: min(100% - 32px, var(--max));
+  margin-inline: auto;
+}
+header.site {
+  padding: 28px 0 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+header.site nav { display: flex; flex-wrap: wrap; gap: 12px 16px; font-size: 0.92rem; }
+.eyebrow {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+h1 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.3; margin: 0 0 10px; }
+h2 { font-size: 1.35rem; margin: 2.4rem 0 0.8rem; padding-top: 8px; scroll-margin-top: 16px; }
+h3 { font-size: 1.05rem; margin: 1.4rem 0 0.5rem; }
+.lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 1.2rem; max-width: 46em; }
+.toc {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  list-style: none; padding: 0; margin: 0 0 1.6rem;
+}
+.toc a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--fg);
+  background: var(--card);
+  font-size: 0.88rem;
+}
+.toc a:hover { border-color: var(--accent); }
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 0 0 1.2rem;
+}
+.metric {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.metric .value { font-size: 1.6rem; font-weight: 700; color: var(--accent); }
+.metric .label { font-weight: 600; }
+.metric .detail { color: var(--muted); font-size: 0.88rem; }
+.grid {
+  display: grid;
+  gap: 16px;
+  margin: 0 0 1.2rem;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+.card .thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #222;
+}
+.card .thumb img { width: 100%; height: 100%; object-fit: cover; }
+.card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.card h3 { margin: 0; font-size: 1rem; line-height: 1.4; }
+.card .meta { color: var(--muted); font-size: 0.82rem; }
+.card .summary { font-size: 0.92rem; margin: 0; }
+.card .go { font-size: 0.85rem; margin-top: auto; padding-top: 8px; color: var(--link); font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figure figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+.callout {
+  border: 1px solid var(--info-border);
+  background: var(--info-bg);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 1rem 0 1.2rem;
+}
+.callout.warn { border-color: var(--warn-border); background: var(--warn-bg); }
+.callout .lead { font-weight: 700; margin: 0 0 4px; }
+.callout p { margin: 0; }
+.table-wrap { overflow-x: auto; margin: 0 0 1.2rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; background: var(--card); }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th { font-size: 0.8rem; letter-spacing: 0.02em; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+pre, code { font-family: var(--mono); font-size: 0.85rem; }
+pre {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  line-height: 1.5;
+  margin: 0 0 1.1rem;
+}
+.pipeline, .loop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.step {
+  flex: 1 1 140px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+.step strong { display: block; color: var(--accent); }
+.step span { color: var(--muted); font-size: 0.88rem; }
+.arrow {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 1.2rem;
+  flex: 0 0 auto;
+}
+.back-note { color: var(--muted); font-size: 0.9rem; margin: 0 0 1.2rem; }
+.steps-list { padding-left: 1.2rem; }
+.steps-list li { margin: 0 0 10px; }
+.steps-list strong { display: block; }
+.procon { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 1.2rem; }
+.procon ul { margin: 0; padding-left: 1.2rem; }
+.pro, .con { border-radius: var(--radius); padding: 14px 16px; border: 1px solid var(--border); }
+.pro { background: var(--pro-bg); }
+.con { background: var(--con-bg); }
+.links { display: grid; gap: 8px; margin: 0 0 1.2rem; }
+.links a {
+  display: block;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  text-decoration: none;
+  color: inherit;
+}
+.links a:hover { border-color: var(--accent); }
+.links .site { color: var(--muted); font-size: 0.82rem; }
+footer.site { padding: 2rem 0 3rem; color: var(--muted); font-size: 0.85rem; }
+.note { color: var(--muted); font-size: 0.9rem; }
+
+@media (max-width: 800px) {
+  .metrics, .grid.cols-3, .grid.cols-2, .procon { grid-template-columns: 1fr; }
+  .arrow { display: none; }
+}
+
+  </style>
+</head>
+<body>
+  <header class="site">
+    <a href="../../index.html">AI Games Lab</a>
+    <nav>
+      <a href="../../reports/2026-12-12/">レポート 12/12</a>
+      <a href="../../articles/2026-12-12-sparkwright-godot-vfx-agent/">技術記事 vol.10</a>
+      <a href="../../reports/2026-12-11/">レポート 12/11</a>
+      <a href="../../articles/2026-12-11-opengame-remix-playtest-agent/">技術記事 vol.9</a>
+      <a href="../../reports/2026-12-10/">レポート 12/10</a>
+      <a href="../../articles/2026-12-10-charakuru-vrm-agent-pipeline/">技術記事 vol.8</a>
+      <a href="../../reports/2026-12-09/">レポート 12/09</a>
+      <a href="../../articles/2026-12-09-sprite-stacking-agent-skill/">技術記事 vol.7</a>
+      <a href="../../reports/2026-12-08/">レポート 12/08</a>
+      <a href="../../articles/2026-12-08-game-anything-learning-games/">技術記事 vol.6</a>
+      <a href="../../reports/2026-12-07/">レポート 12/07</a>
+      <a href="../../articles/2026-12-07-forma-agent-3d-modeling/">技術記事 vol.5</a>
+      <a href="../../reports/2026-12-06/">レポート 12/06</a>
+      <a href="../../articles/2026-12-06-blender-agent-skills/">技術記事 vol.4</a>
+      <a href="../../reports/2026-12-05/">レポート 12/05</a>
+      <a href="../../articles/2026-12-05-evidence-qa-harness/">技術記事 vol.3</a>
+      <a href="../../reports/2026-12-04/">レポート 12/04</a>
+      <a href="../../articles/2026-12-04-agent-skills-gamedev/">技術記事 vol.2</a>
+      <a href="../../reports/2026-12-03/">レポート 12/03</a>
+      <a href="../../articles/2026-12-03-ai-agent-game-dev-guide/">技術記事 vol.1</a>
+    </nav>
+  </header>
+  <main>
+    <p class="eyebrow">技術記事 vol.10 · 2026-12-12（日本時間）</p>
+    <h1>技術記事 vol.10｜エフェクトを「テキスト1枚」でAIに作らせる：Godot 4 の Sparkwright</h1>
+    <p class="lede">ゲームの VFX を JSON（.vfx）で書き、Godot のノードに変換し、画像と数値で AI に自己チェックさせるオープンソースの道具箱。しくみと入れ方。</p>
+<nav><ul class="toc"><li><a href="#s0">3行でいうと</a></li><li><a href="#s1">しくみ：書く→描く→測る</a></li><li><a href="#s2">.vfx ファイルの中身</a></li><li><a href="#s3">MCP ツール 8本</a></li><li><a href="#s4">入れ方（約5分）</a></li><li><a href="#s5">AI に渡す「ターゲット」</a></li><li><a href="#s6">どれくらい使える？</a></li><li><a href="#s7">VRChat / Unity 勢へのヒント</a></li><li><a href="#s8">今日試せること</a></li><li><a href="#s9">出典</a></li></ul></nav>
+<section id="s0"><h2>3行でいうと</h2>
+<figure>
+  <img src="https://pbs.twimg.com/amplify_video_thumb/2131305334408888320/img/mlb0VO5AlswEgR8G.jpg" alt="Sparkwright のデモ動画のサムネイル" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>作者 @mertcobanov のデモ動画より</figcaption>
+</figure>
+<ul><li>エフェクト1個 = 小さな JSON ファイル（.vfx）。人も AI も同じファイルを直す。</li><li>Godot 標準のノード（GPUParticles3D など）に変換。独自レンダラーは使わない。</li><li>描画結果を「コンタクトシート画像＋数値」で返すので、AI が自分で見て直せる。</li></ul>
+<p>12/11 に作者 @mertcobanov が X で公開。コードは MIT、素材は CC0。</p>
+<div class="metrics">
+<div class="metric"><div class="value">25種</div><div class="label">同梱のひな形</div><div class="detail">爆発・斬撃・回復など</div></div>
+<div class="metric"><div class="value">8本</div><div class="label">MCP ツール</div><div class="detail">作成→パッチ→描画</div></div>
+<div class="metric"><div class="value">13/20</div><div class="label">AI 評価の合格</div><div class="detail">2026-12-04 の基準値</div></div>
+<div class="metric"><div class="value">v0.4.0</div><div class="label">最新リリース</div><div class="detail">12/11 08:56（日本時間）</div></div>
+</div>
+</section><section id="s1"><h2>しくみ：書く→描く→測る</h2>
+<p>ポイントは「AI がエフェクトを“見て”判断できる」こと。</p>
+<div class="pipeline">
+<div class="step"><strong>ブリーフ</strong><span>「剣が当たった火花」</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>ひな形から作成</strong><span>vfx_create</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>パッチ</strong><span>vfx_patch（最大8操作）</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>描画＋数値</strong><span>vfx_render</span></div>
+<div class="arrow" aria-hidden="true">→</div>
+<div class="step"><strong>目標どおり？</strong><span>はい→Godot ノード</span></div>
+</div>
+<p class="back-note">いいえ → パッチに戻ってくり返す</p>
+<figure>
+  <img src="https://raw.githubusercontent.com/cobanov/sparkwright/main/docs/images/archetypes.png" alt="Sparkwright のひな形プレビュー一覧" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:2048/1024;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>同梱のひな形（公式 README の画像）。ここから選んで作るのが基本。</figcaption>
+</figure>
+</section><section id="s2"><h2>.vfx ファイルの中身</h2>
+<p>エンジンの設定値ではなく「意図」を書く：24発のバースト、40度に広がる、重力で落ちる。</p>
+<pre><code>{
+  &quot;format&quot;: 0,
+  &quot;id&quot;: &quot;impact_spark&quot;,
+  &quot;description&quot;: &quot;Hard-surface bullet or melee impact: star flash, a cone of stretched sparks, a puff of dust and a light pulse.&quot;,
+  &quot;duration&quot;: 0.7,
+  &quot;bounds_radius&quot;: 1.5,
+  &quot;importance&quot;: &quot;basic&quot;,
+  &quot;params&quot;: {
+    &quot;tint&quot;:  { &quot;type&quot;: &quot;color&quot;, &quot;default&quot;: &quot;#ffb040&quot;, &quot;description&quot;: &quot;Main color&quot; },
+    &quot;power&quot;: { &quot;type&quot;: &quot;float&quot;, &quot;default&quot;: 3.0, &quot;min&quot;: 1, &quot;max&quot;: 6, &quot;description&quot;: &quot;Spark brightness&quot; }
+  },
+  &quot;layers&quot;: [
+    {
+      &quot;id&quot;: &quot;sparks&quot;,
+      &quot;type&quot;: &quot;particles&quot;,
+      &quot;role&quot;: &quot;primary&quot;,
+      &quot;emit&quot;: { &quot;burst&quot;: 24, &quot;shape&quot;: { &quot;type&quot;: &quot;sphere&quot;, &quot;radius&quot;: 0.05 }, &quot;direction&quot;: [0, 1, 0], &quot;spread&quot;: 40 },
+      &quot;lifetime&quot;: { &quot;min&quot;: 0.2, &quot;max&quot;: 0.4 },
+      &quot;motion&quot;: { &quot;speed&quot;: { &quot;min&quot;: 2, &quot;max&quot;: 3.5 }, &quot;gravity&quot;: [0, -12, 0], &quot;drag&quot;: 2.5, &quot;align&quot;: &quot;velocity&quot;, &quot;stretch&quot;: 5 }
+    }
+  ]
+}</code></pre>
+<p>公式ひな形 impact_spark.vfx の抜粋（火花レイヤーだけ残し、行をまとめた）。</p>
+<figure>
+  <img src="https://raw.githubusercontent.com/cobanov/sparkwright/main/docs/images/showcase.gif" alt="Sparkwright のショーケースデモ（GIF）" loading="lazy" referrerpolicy="no-referrer" style="aspect-ratio:16/9;object-fit:cover;width:100%;border-radius:12px;border:1px solid var(--border)">
+  <figcaption>公式 README のショーケース GIF。魔法陣・渦・光の柱も同じ形式で書ける。</figcaption>
+</figure>
+</section><section id="s3"><h2>MCP ツール 8本</h2>
+<div class="table-wrap"><table><thead><tr><th>ツール</th><th>やること</th></tr></thead><tbody><tr><td>vfx_catalog</td><td>テクスチャ・メッシュ・シェーダー・ひな形の一覧</td></tr><tr><td>vfx_schema</td><td>レイヤー1種類のスキーマ</td></tr><tr><td>vfx_create</td><td>ひな形から新しいエフェクト</td></tr><tr><td>vfx_get</td><td>エフェクトと版番号（rev）を取得</td></tr><tr><td>vfx_patch</td><td>最大8操作を一括適用。古い rev なら拒否</td></tr><tr><td>vfx_validate</td><td>スキーマ・lint・コスト</td></tr><tr><td>vfx_render</td><td>コンタクトシート＋数値。前後比較も可</td></tr><tr><td>vfx_export</td><td>Godot プロジェクトへコピー</td></tr></tbody></table></div>
+<div class="callout"><p class="lead">安全設計</p><p>パスは --root の中だけ。.vfx はただのデータで実行されない。パッチはエラーなら何も書き込まない。</p></div>
+</section><section id="s4"><h2>入れ方（約5分）</h2>
+<ol class="steps-list"><li><strong>アドオンを入れる</strong>：最新リリースの <code>sparkwright-addon-0.4.0.zip</code> をプロジェクト直下に展開 → <code>res://addons/sparkwright/</code></li><li><strong>有効化</strong>：Godot 4.7 で Project → Project Settings → Plugins → Sparkwright をオン</li><li><strong>ひな形をコピー</strong>：<code>library/archetypes/impact_spark.vfx</code> を <code>res://fx/</code> に貼り付け。右上のドックで再生</li><li><strong>シーンに置く</strong>：Camera3D のある 3D シーンへドラッグして F6。暗い背景＋Glow の WorldEnvironment 推奨</li><li><strong>コードから出す</strong>：下の GDScript。プールで使い回される</li></ol>
+<pre><code>func _unhandled_input(event: InputEvent) -&gt; void:
+    if event is InputEventMouseButton and event.pressed:
+        Sparkwright.spawn(&amp;&quot;impact_spark&quot;, Transform3D(Basis(), Vector3(0, 0.5, 0)), {tint = Color.CYAN})</code></pre>
+<p>AI につなぐ（Node 22.18+ と Godot 4.7 が PATH に必要）：</p>
+<pre><code>npm install -g https://github.com/cobanov/sparkwright/releases/download/v0.2.0/sparkwright-godot-0.2.0.tgz https://github.com/cobanov/sparkwright/releases/download/v0.2.0/sparkwright-godot-mcp-0.2.0.tgz</code></pre>
+<div class="callout warn"><p class="lead">版に注意</p><p>MCP の README の例は v0.2.0。リリースページには 0.4.0 の同名パッケージ（sparkwright-godot-0.4.0.tgz / sparkwright-godot-mcp-0.4.0.tgz）がある。npm レジストリにはまだ無い。</p></div>
+<pre><code>claude mcp add sparkwright -- sparkwright-mcp --root .</code></pre>
+<pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;sparkwright&quot;: {
+      &quot;command&quot;: &quot;sparkwright-mcp&quot;,
+      &quot;args&quot;: [&quot;--root&quot;, &quot;/path/to/your/godot/project&quot;]
+    }
+  }
+}</code></pre>
+<p>描画を速くするなら <code>sparkwright daemon start</code>。クローンから CLI を直接使う例：</p>
+<pre><code>node tools/cli/src/cli.ts new my_spark --archetype impact_spark --dir fx --project .
+node tools/cli/src/cli.ts render fx/my_spark.vfx --project .</code></pre>
+</section><section id="s5"><h2>AI に渡す「ターゲット」</h2>
+<p>同梱スキルの決まりごと：ファイルを触る前に目標を書き出す。空のファイルからは作らない。</p>
+<div class="table-wrap"><table><thead><tr><th>項目</th><th>例</th></tr></thead><tbody><tr><td>ゲームでの一文</td><td>何が・どこで・どれくらい・いつ</td></tr><tr><td>重要度</td><td>ambient 〜 ultimate</td></tr><tr><td>主役（primary）</td><td>一文を背負う要素は1つ。他は secondary</td></tr><tr><td>ビート</td><td>予兆 → 衝撃 → 消えていく</td></tr><tr><td>ピーク／終了時刻</td><td>秒で指定</td></tr><tr><td>大きさ・色・予算</td><td>ピーク時の半径（m）、主色、small / medium / large</td></tr></tbody></table></div>
+<p>描画後に見る数値の例：<code>peak_brightness_time</code>（一番明るい時刻）、<code>last_visible_time</code>（消える時刻）、<code>max_extent_m</code>（最大の広がり）。</p>
+</section><section id="s6"><h2>どれくらい使える？</h2>
+<div class="table-wrap"><table><thead><tr><th>基準値の評価（2026-12-04）</th><th>結果</th></tr></thead><tbody><tr><td>ブリーフ数</td><td>20</td></tr><tr><td>数値チェック合格</td><td>19</td></tr><tr><td>目視ルーブリック 3以上</td><td>14</td></tr><tr><td>総合合格</td><td>13</td></tr></tbody></table></div>
+<p>条件：スキル＋CLI、エージェント4体×ブリーフ5本。目視は .vfx を見ない別コンテキストが採点。</p>
+<div class="procon"><div class="pro"><h3>よい点</h3><ul><li>1ファイルが唯一の正解。差分も読める</li><li>Godot の光・ポスト処理・プロファイラがそのまま効く</li><li>AI が画像と数値で自己チェックできる</li></ul></div><div class="con"><h3>注意点</h3><ul><li>形式は version 0（変更時は移行あり）</li><li>検証は Godot 4.7 のみ</li><li>公開直後で GitHub ★16（12/12 朝）</li></ul></div></div>
+</section><section id="s7"><h2>VRChat / Unity 勢へのヒント</h2>
+<p>Sparkwright は Godot 専用。でも「意図を JSON で書く → 描画 → 数値で判定」という型は、Unity の Particle System や VRChat 用のエフェクト・シェーダー作りでも AI に任せる時の手本になる（応用アイデア）。</p>
+</section><section id="s8"><h2>今日試せること</h2>
+<ul><li>☐ リリースの showcase ビルドで 28 種のエフェクトを眺める（Godot 不要）</li><li>☐ Godot 4.7 にアドオンを入れ、impact_spark の tint を変えてみる</li><li>☐ <code>claude mcp add</code> で MCP をつなぎ「回復オーラを作って」と頼む</li><li>☐ vfx_render のコンタクトシートで、AI の直し前／直し後を比べる</li></ul>
+</section><section id="s9"><h2>出典</h2>
+<div class="links">
+<a href="https://github.com/cobanov/sparkwright" rel="noopener"><strong>cobanov/sparkwright（README）</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/cobanov/sparkwright/blob/main/tools/mcp/README.md" rel="noopener"><strong>MCP サーバーの README</strong><div class="site">GitHub</div></a>
+<a href="https://github.com/cobanov/sparkwright/releases/tag/v0.4.0" rel="noopener"><strong>リリース v0.4.0</strong><div class="site">GitHub · 2026-12-11</div></a>
+<a href="https://github.com/cobanov/sparkwright/blob/main/evals/README.md" rel="noopener"><strong>評価スイートと結果</strong><div class="site">GitHub</div></a>
+<a href="https://x.com/mertcobanov/status/2131306007724716506" rel="noopener"><strong>作者の紹介ポスト（@mertcobanov）</strong><div class="site">X · 2026-12-11</div></a>
+</div>
+</section>
+  </main>
+  <footer class="site">
+    <p>公開日: 2026-12-12（日本時間）。画像は各サービスのオリジナルを直接参照しています（第三者の画像はリポジトリに再配布していません）。ホットリンクが切れた場合は、その版のフォルダにコピーを置く運用です。</p>
+    <p><a href="../../index.html">ラボ入口に戻る</a> · <a href="https://github.com/lockdef/ai-games-lab">GitHub</a></p>
+  </footer>
+</body>
+</html>
